@@ -146,9 +146,9 @@ html.studio h2{font-size:36px}
 html.studio .legend{font-size:15px;max-width:340px}
 html.studio .tip{font-size:17px}
 html.studio .fig path.u{stroke:#00000080}
-#tele{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:4}
+#tele{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;touch-action:none;z-index:50}
 #tele.on{pointer-events:auto;cursor:crosshair}
-.pen{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+.pen{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
 .pen button{font:600 15px Oswald,sans-serif;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px}
 .pen button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:#fff}
 .pen .c{width:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid transparent}
@@ -622,7 +622,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
   else{prevTheme?root.setAttribute('data-theme',prevTheme):root.removeAttribute('data-theme');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
   setTimeout(()=>{window.dispatchEvent(new Event('resize'));size();window.__wall&&__wall.recolor()},80)}
  sb.onclick=()=>studio();
- const cv=document.getElementById('tele'),cx=cv.getContext('2d'),pen=document.getElementById('pen'),on=document.getElementById('penon');
+ const cv=document.getElementById('tele');document.body.appendChild(cv);document.body.appendChild(document.getElementById('pen'));const _cx=0,cx=cv.getContext('2d'),pen=document.getElementById('pen'),on=document.getElementById('penon');
  let strokes=[],cur=null,col='#ffd400',drawing=false;
  function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);paint()}
  function line(s){const p=s.p;if(!p.length)return;cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.shadowColor='#000a';cx.shadowBlur=6;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);
