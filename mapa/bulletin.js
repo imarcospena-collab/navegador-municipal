@@ -148,7 +148,9 @@
       }
       const label = (kind === 'alc' ? 'Alcalde ' : 'Director ') + (code || '?') + (r.munName && kind === 'alc' ? ' ' + r.munName.trim() : '');
       if (!code) { issues.push({ lvl: 'error', msg: `${label}: no se encontró el código de la unidad.` }); continue; }
-      const u = maps[kind].get(code);
+      let u = maps[kind].get(code);
+      if (u === undefined && r.munName) { const nn = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); const want = nn(kind === 'dir' && r.dmName ? r.dmName : r.munName), pv = r.prov ? String(parseInt(r.prov, 10)).padStart(2, '0') : null;
+        data[kind].units.forEach((x, i) => { if (u === undefined && nn(x.n) === want && (!pv || x.p === pv)) u = i; }); }
       if (u === undefined) { issues.push({ lvl: 'error', msg: `${label}: código sin unidad en el tablero; se omite.` }); continue; }
       const name = data[kind].units[u].n; const L = `${kind === 'alc' ? 'Alcalde' : 'Director'} ${name}`;
       if (isNaN(r.computed)) { issues.push({ lvl: 'error', msg: `${L}: falta el número de colegios computados.` }); continue; }
