@@ -418,9 +418,10 @@ function classroom(parts,N,title){const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/
       `<rect x="${tx}" y="${y-15}" width="${tw}" height="30" rx="6" fill="var(--ink)"/><text x="${tx+tw/2}" y="${y-1}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--bg)">${t}</text><text x="${tx+tw/2}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--bg)">${lab}</text>`};
   o+=tag(maj,'MAYORÍA',true,false)+tag(two,'2/3',false,true)+'</svg>';
   return o+`<div class="thr"><span>Escaños llenados desde el frente hacia atrás: el recuadro marca el escaño ${maj}, que da la mayoría simple (50% + 1), y el ${two}, que da los dos tercios.</span></div>`}
-function thresholds(parts,N,lv){const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),block=N-two+1,[lf,ln]=parts[0]||['',0],rest=N-ln;
+function thresholds(parts,N,lv){const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),block=N-two+1,[lf,ln]=parts[0]||['',0],A=parts.reduce((s,p)=>s+p[1],0),rest=A-ln,un=N-A;
   const verdict=ln>=two?`<b style="color:${colOf(lf)}">${esc(lf)}</b> tiene <b>dos tercios</b>: ${ln} escaños, el umbral es ${two}`:ln>=maj?`<b style="color:${colOf(lf)}">${esc(lf)}</b> tiene <b>mayoría simple</b>; le faltan ${two-ln} para los dos tercios`:`Nadie tiene mayoría: <b style="color:${colOf(lf)}">${esc(lf)}</b> necesita ${maj-ln} más`;
-  const opp=rest>=block?`La oposición junta (${rest}) <b>puede bloquear</b> los dos tercios (hacen falta ${block}).`:`La oposición junta (${rest}) <b>no alcanza</b> para bloquear los dos tercios: necesitaría ${block}.`;
+  const opp=rest>=block?`La oposición junta (${rest}) <b>puede bloquear</b> los dos tercios (hacen falta ${block}).`:`La oposición junta (${rest}) <b>no alcanza</b> para bloquear los dos tercios: necesitaría ${block}.`+(un?` Quedan ${un} escaños por asignar.`:'');
+  if(!A)return `<div style="position:relative;margin:26px 0 24px"><div class="meter" style="margin:0"></div><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${maj/N*100}%"></span><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${two/N*100}%"></span><span class="ml" style="left:${maj/N*100}%;top:-20px">mayoría ${maj}</span><span class="ml" style="left:${two/N*100}%">${two} dos tercios</span></div><div class="st">0 de ${N} escaños asignados.<br><span class="note" style="font-size:14px">La mayoría simple se alcanza con ${maj} y los dos tercios con ${two}.</span></div>`;
   return `<div style="position:relative;margin:26px 0 24px"><div class="meter" style="margin:0">${parts.map(([f,n])=>`<i style="display:block;width:${n/N*100}%;background:${colOf(f)}"></i>`).join('')}</div><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${maj/N*100}%"></span><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${two/N*100}%"></span><span class="ml" style="left:${maj/N*100}%;top:-20px">mayoría ${maj}</span><span class="ml" style="left:${two/N*100}%">${two} dos tercios</span></div>
    <div class="st">${verdict}.<br><span class="note" style="font-size:14px">${opp}</span></div>`}
 
@@ -442,7 +443,9 @@ function pane(){const P=$('pane'),y=S.year,lv=S.lv;
   let h=`<h2>${L[lv].n} · ${y}</h2>`;
   const reported=allIds().filter(id=>rec(lv,y,id)).length;
   if(y==='2028'&&!reported){h+=`<div class="wait"><b>Aún no hay votos de 2028</b>${L[lv].gen?'21 de mayo':'20 de febrero'} de 2028 · faltan ${days(L[lv].gen?GEN_DAY:MUNI_DAY)} días. Toca cualquier ${L[lv].u==='mun'?'municipio':'provincia'} para ver su historial.</div>`;
-    const py=prevYear(lv);h+=`<h3>Punto de partida: ${py}</h3>`+natBlock(lv,py);P.innerHTML=h;afterNat(lv,py);return}
+    const py=prevYear(lv);
+    if(L[lv].gen){h+=(lv==='pres'?'':natBlock(lv,'2028'))+`<p><button class="btn" id="seeprev">Ver el resultado de ${py}</button></p>`;P.innerHTML=h;afterNat(lv,'2028');const sp=$('seeprev');if(sp)sp.onclick=()=>{S.year=py;yrBar();recolor();pane()};return}
+    h+=`<h3>Punto de partida: ${py}</h3>`+natBlock(lv,py);P.innerHTML=h;afterNat(lv,py);return}
   h+=natBlock(lv,y);P.innerHTML=h;afterNat(lv,y)}
 
 function projPane(){const P=$('pane'),lv=S.lv,kind=lv,N=NP.D[kind].units.length,showProj=NP.mode==='ens'||NP.bul.length;
