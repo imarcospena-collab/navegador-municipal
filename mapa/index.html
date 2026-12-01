@@ -520,13 +520,24 @@ function unitPane(){const P=$('pane'),lv=S.lv,id=S.sel,p=nameOf(id),ys=years(lv)
   if($('cmp'))$('cmp').onchange=e=>{S.cmp=e.target.value;unitPane()};
   hist($('hs'),$('hk'),lv,id)}
 
-function fichaHTML(id){const d=FICHA[id];if(!d)return '';const nf=n=>n==null?'–':Math.round(n).toLocaleString('es-DO'),pc_=n=>n==null?'–':(n*100).toFixed(1)+'%';
-  const g=d.pop10?d.pop22/d.pop10-1:null,dens=d.area?d.pop22/d.area:null,b=d.b26||{},e=d.e25||{},pcap=b.total&&d.pop22?b.total/d.pop22:null;
-  return `<details class="st" style="margin-top:6px"><summary style="font-size:15px">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'} 2024–2028: <b>${esc(d.officer||'–')}</b> <span class="sw" style="background:${swBg(d.officerParty)}"></span> ${esc(d.officerParty||'')}</summary>
-   <div class="facts"><div><span>Habitantes 2022</span><b>${nf(d.pop22)}</b></div><div><span>Desde 2010</span><b>${g==null?'–':(g>0?'+':'')+pc_(g)}</b></div><div><span>Hab. por km²</span><b>${nf(dens)}</b></div>
-   <div><span>SISMAP</span><b>${d.sismap==null?'–':Math.round(d.sismap*100)}</b><span>${esc(d.sismapRank||'')}</span></div><div><span>Presupuesto 2026</span><b>${b.total?'RD$'+nf(b.total/1e6)+' M':'–'}</b><span>${pcap?'RD$'+nf(pcap)+' por habitante':''}</span></div><div><span>Ingresos propios 2025</span><b>${e.own?'RD$'+nf(e.own/1e6)+' M':'–'}</b><span>${e.rec&&e.own?pc_(e.own/e.rec)+' de lo recibido':''}</span></div></div>
-   ${d.council?`<p class="note">${esc(d.council.body)}: ${d.council.seats} · ${d.council.blocs.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`:''}
-   <p class="note">Ficha del Navegador Municipal (piloto de 5 provincias): ONE, censos 2022 y 2010; MAP, SISMAP; DIGEPRES, presupuesto 2026 y ejecución 2025; JCE.${d.note?' '+esc(d.note):''}</p></details>`}
+function fichaHTML(id){const d=FICHA[id];if(!d)return '';const nf=n=>n==null?'–':Math.round(n).toLocaleString('es-DO'),pc_=n=>n==null?'–':(n*100).toFixed(1)+'%',M_=n=>'RD$'+nf(n/1e6)+' M';
+  const isDM=dmIdx(id)>=0,pilot=!!d.officer;
+  let who='';if(pilot)who=`${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'} 2024–2028: <b>${esc(d.officer)}</b> <span class="sw" style="background:${swBg(d.officerParty)}"></span> ${esc(d.officerParty||'')}`;
+  else{const r=isDM?dirRec(dmIdx(id)):rec('alc','2024',id),t=tally(r);if(t&&t.win){const p=t.win.lead;who=`${isDM?'Director(a)':'Alcaldía'} 2024–2028: ganó <span class="sw" style="background:${swBg(p)}"></span> <b>${esc(t.win.lab||p)}</b>`}else who=isDM?'Distrito municipal':'Ayuntamiento'}
+  const g=d.pop10&&d.pop22?d.pop22/d.pop10-1:null,dens=d.area&&d.pop22?d.pop22/d.area:null,b=d.b26||{},e=d.e25||{},pcap=b.total&&d.pop22?b.total/d.pop22:null;
+  const F=[];if(d.pop22)F.push(['Habitantes 2022',nf(d.pop22)]);if(g!=null)F.push(['Desde 2010',(g>0?'+':'')+pc_(g)]);if(dens)F.push(['Hab. por km²',nf(dens)]);
+  if(d.sismap!=null)F.push(['SISMAP',Math.round(d.sismap*100),esc(d.sismapRank||'')]);
+  if(b.total)F.push(['Presupuesto 2026',M_(b.total),pcap?'RD$'+nf(pcap)+' por habitante':(b.ley?pc_(b.ley/b.total)+' por transferencia de ley':'')]);
+  if(b.own!=null&&b.total)F.push(['Ingresos propios previstos 2026',M_(b.own),pc_(b.own/b.total)+' del presupuesto']);
+  if(e.own!=null&&e.rec)F.push(['Ingresos propios cobrados 2025',M_(e.own),pc_(e.own/e.rec)+' de lo recibido']);
+  if(e.spent)F.push(['Gastado en 2025',M_(e.spent),e.rec?pc_(e.spent/e.rec)+' de lo recibido':'']);
+  let cons='';if(d.council)cons=`${esc(d.council.body)}: ${d.council.seats} · ${d.council.blocs.map(([k,n])=>esc(k)+' '+n).join(' · ')}`;
+  else if(!isDM){const t=tally(rec('reg','2024',id));if(t&&t.seats){const S_=Object.entries(t.byParty||{}).length?null:null;const sp=t.arr.filter(a=>a.seats).map(a=>esc(a.k)+' '+a.seats).join(' · ');cons=`Concejo municipal 2024–2028: ${t.seats} regidores · ${sp}`}}
+  const src=['JCE']; if(d.pop22)src.push('ONE, censos 2022 y 2010');if(d.sismap!=null)src.push('MAP, SISMAP');if(b.total||e.rec)src.push('DIGEPRES, presupuesto 2026 y ejecución 2025');
+  return `<details class="st" style="margin-top:6px"><summary style="font-size:15px">${who}</summary>
+   ${F.length?`<div class="facts">${F.map(([a,v,s])=>`<div><span>${a}</span><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`).join('')}</div>`:''}
+   ${cons?`<p class="note">${cons}</p>`:''}
+   <p class="note">Fuentes: ${src.join('; ')}.${d.note?' '+esc(d.note):''}</p></details>`}
 function cmpTable(lv,id,a,b){const A=tally(rec(lv,a,id)),B=tally(rec(lv,b,id));if(!B)return '';
   if(!A)return `<p class="note">En ${b}: ${esc(B.win.lab)} ${B.seatMode?`${B.win.seats} de ${B.seats} escaños`:pct(B.win.s)}.</p>`;
   const ks=[...new Set([...A.arr,...B.arr].map(c=>c.lead))].slice(0,7);const get=(T,k)=>T.arr.filter(c=>c.lead===k).reduce((o,c)=>({s:o.s+c.s,seats:o.seats+(c.seats||0)}),{s:0,seats:0});
