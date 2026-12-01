@@ -233,7 +233,7 @@ const SIGN={'F.AMPLIO':'FAMP','F. AMPLIO':'FAMP','AMPLIO':'FAMP','FRENTE AMPLIO'
 const MUNI_DAY=new Date('2028-02-20T06:00:00-04:00'),GEN_DAY=new Date('2028-05-21T06:00:00-04:00');
 const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1},dip:{n:'Diputados',u:'prov',ys:['2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1},dir:{n:'Directores DM',u:'dm',ys:['2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2020','2024'],seat:1}};
 const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:true,ensayo:false,showYear:null};
-let MUN,PRV,DATA,X,CONG,FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
+let MUN,PRV,DATA,X,CONG,DMSHP={type:'FeatureCollection',features:[]},FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
 try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
 const saveLive=()=>{try{localStorage.setItem('rd-wall-live',JSON.stringify(LIVE))}catch(e){}};
 const locked=lv=>L[lv].gen&&Date.now()<GEN_DAY&&!S.ensayo;
@@ -316,7 +316,7 @@ function npLoad(){if(NP.D||NP.loading)return NP.loading;NP.loading=fetch('noche-
 function npPlay(on){NP.playing=on;clearInterval(NP.timer);if(on){if(NP.pct>=100)NP.pct=0;NP.timer=setInterval(()=>{NP.pct=Math.min(100,NP.pct+1);if(NP.pct>=100)npPlay(false);status();recolor();pane()},450)}pane()}
 
 /* ---------- map ---------- */
-const svg=d3.select('#map'),g=svg.append('g'),gu=g.append('g'),gp=g.append('g'),gd=g.append('g');let curK=1;
+const svg=d3.select('#map'),g=svg.append('g'),gu=g.append('g'),gds=g.append('g'),gp=g.append('g'),gd=g.append('g');let curK=1;
 svg.append('defs').html(Object.entries(STRIPE).map(([k,[a,b]])=>`<pattern id="st-${k}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="${a}"/><rect width="3" height="8" fill="${b}"/></pattern>`).join(''));
 const proj=d3.geoMercator(),path=d3.geoPath(proj),fig=$('fig'),tip=$('tip');
 const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK)});svg.call(zoom);
@@ -341,12 +341,17 @@ function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!MUN)return;pr
   gu.selectAll('path').data(units(),d=>d.properties.id).join(en=>en.append('path').attr('class','u').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
     .attr('d',d=>path(geoOf(d))).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);
   gp.selectAll('path').data(L[S.lv].u!=='prov'?PRV.features:[]).join('path').attr('class','pv').attr('d',path);
-  const dms=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.map((p,i)=>({dm:1,xy:proj([p[0],p[1]]),properties:{id:'dm:'+i}})).filter(d=>!(hideLVdm()&&d.properties.id==='dm:'+LVDM)):[];
+  const isDmL=L[S.lv].u==='dm'&&NP.D,hasShp=new Set(DMSHP.features.map(f=>f.properties.id));
+  const shp=isDmL?DMSHP.features.filter(f=>!(hideLVdm()&&f.properties.id==='dm:'+LVDM)):[];
+  gds.selectAll('path').data(shp,d=>d.properties.id).join(en=>en.append('path').attr('class','u dms').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
+    .attr('d',path).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);
+  gds.selectAll('path.sel').raise();
+  const dms=isDmL?NP.D.geo.dir.map((p,i)=>({dm:1,xy:proj([p[0],p[1]]),properties:{id:'dm:'+i}})).filter(d=>!hasShp.has(d.properties.id)&&!(hideLVdm()&&d.properties.id==='dm:'+LVDM)):[];
   gd.selectAll('circle').data(dms,d=>d.properties.id).join(en=>en.append('circle').attr('class','dm').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
     .attr('cx',d=>d.xy[0]).attr('cy',d=>d.xy[1]).attr('r',5.5/curK).attr('stroke-width',1.2/curK).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);
   gu.selectAll('path').style('pointer-events',L[S.lv].u==='dm'?'none':null);
   gu.selectAll('path.sel').raise();legend()}
-function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gu.selectAll('path.sel').raise();legend()}
+function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();legend()}
 function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
   let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
   if(r&&r.proj&&t&&t.win){s+=r.has?`Proyección: ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
@@ -526,14 +531,14 @@ function fichaHTML(id){const d=FICHA[id];if(!d)return '';const nf=n=>n==null?'�
   else{const r=isDM?dirRec(dmIdx(id)):rec('alc','2024',id),t=tally(r);if(t&&t.win){const p=t.win.lead;who=`${isDM?'Director(a)':'Alcaldía'} 2024–2028: ganó <span class="sw" style="background:${swBg(p)}"></span> <b>${esc(t.win.lab||p)}</b>`}else who=isDM?'Distrito municipal':'Ayuntamiento'}
   const g=d.pop10&&d.pop22?d.pop22/d.pop10-1:null,dens=d.area&&d.pop22?d.pop22/d.area:null,b=d.b26||{},e=d.e25||{},pcap=b.total&&d.pop22?b.total/d.pop22:null;
   const F=[];if(d.pop22)F.push(['Habitantes 2022',nf(d.pop22)]);if(g!=null)F.push(['Desde 2010',(g>0?'+':'')+pc_(g)]);if(dens)F.push(['Hab. por km²',nf(dens)]);
-  if(d.sismap!=null)F.push(['SISMAP',Math.round(d.sismap*100),esc(d.sismapRank||'')]);
+  if(d.sismap!=null)F.push(['SISMAP, junio 2026',Math.round(d.sismap*100),esc(d.sismapRank||'')]);
   if(b.total)F.push(['Presupuesto 2026',M_(b.total),pcap?'RD$'+nf(pcap)+' por habitante':(b.ley?pc_(b.ley/b.total)+' por transferencia de ley':'')]);
   if(b.own!=null&&b.total)F.push(['Ingresos propios previstos 2026',M_(b.own),pc_(b.own/b.total)+' del presupuesto']);
   if(e.own!=null&&e.rec)F.push(['Ingresos propios cobrados 2025',M_(e.own),pc_(e.own/e.rec)+' de lo recibido']);
   if(e.spent)F.push(['Gastado en 2025',M_(e.spent),e.rec?pc_(e.spent/e.rec)+' de lo recibido':'']);
   let cons='';if(d.council)cons=`${esc(d.council.body)}: ${d.council.seats} · ${d.council.blocs.map(([k,n])=>esc(k)+' '+n).join(' · ')}`;
   else if(!isDM){const t=tally(rec('reg','2024',id));if(t&&t.seats){const S_=Object.entries(t.byParty||{}).length?null:null;const sp=t.arr.filter(a=>a.seats).map(a=>esc(a.k)+' '+a.seats).join(' · ');cons=`Concejo municipal 2024–2028: ${t.seats} regidores · ${sp}`}}
-  const src=['JCE']; if(d.pop22)src.push('ONE, censos 2022 y 2010');if(d.sismap!=null)src.push('MAP, SISMAP');if(b.total||e.rec)src.push('DIGEPRES, presupuesto 2026 y ejecución 2025');
+  const src=['JCE']; if(d.pop22)src.push('ONE, censos 2022 y 2010');if(d.sismap!=null)src.push('MAP, informe SISMAP Municipal de junio de 2026');if(b.total||e.rec)src.push('DIGEPRES, presupuesto 2026 y ejecución 2025');
   return `<details class="st" style="margin-top:6px"><summary style="font-size:15px">${who}</summary>
    ${F.length?`<div class="facts">${F.map(([a,v,s])=>`<div><span>${a}</span><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`).join('')}</div>`:''}
    ${cons?`<p class="note">${cons}</p>`:''}
@@ -621,7 +626,7 @@ $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
 window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L};
 /* ---------- load ---------- */
-Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi])=>{FICHA=fi;
+Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi,ds])=>{FICHA=fi;DMSHP=ds;for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
   for(const Lv in j.data)for(const y in j.data[Lv]){DATA[Lv][y]={};for(const id in j.data[Lv][y]){const r=j.data[Lv][y][id];DATA[Lv][y][id]={...r,lines:r.lines.map(([party,bloc,votes,ap])=>({party,bloc,votes,ap:!!ap}))}}}
   for(const y in X.pres)for(const id in X.pres[y]){const r=X.pres[y][id];if(!r.blocs){r.lines=r.lines.map(([party,bloc,votes])=>({party,bloc,votes}))}else r.lines=r.lines.map(([party,bloc,votes])=>({party,bloc,votes}))}
