@@ -54,9 +54,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .fig path.sel{stroke:var(--pick)!important;stroke-width:3.5!important}
 .fig circle.dm{stroke:var(--bg);cursor:pointer}.fig circle.dm.sel{stroke:var(--pick)}.fig circle.dm:hover{stroke:var(--ink)}
 .fig path.pv{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
-.zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
-.zoom button{font:500 14px Oswald,sans-serif;min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.mode{position:absolute;left:76px;top:12px}
+.zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;max-width:calc(100% - 300px)}
+.zoom button{font:500 15px Oswald,sans-serif;padding:0 14px;min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.mode{position:absolute;left:12px;top:64px}
 .legend{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;max-width:280px}
 .legend .k{display:flex;align-items:center;gap:6px;margin:2px 0}
 .ramp{height:10px;border-radius:3px;margin:4px 0}
@@ -139,7 +139,7 @@ html.studio .yrs{gap:10px}
 html.studio .yrs button{min-height:58px;min-width:88px;font-size:21px}
 html.studio .zoom{gap:10px;left:16px;top:16px}
 html.studio .zoom button{min-width:70px;min-height:60px;font-size:19px;border-radius:12px}
-html.studio .mode{left:100px;top:16px}html.studio .mode select{min-height:56px;font-size:19px}
+html.studio .mode{left:16px;top:88px}html.studio .mode select{min-height:56px;font-size:19px}
 html.studio .btn{min-height:56px;font-size:18px;padding:0 18px}
 html.studio .back{font-size:19px;min-height:50px}
 html.studio h2{font-size:36px}
@@ -168,7 +168,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
 <main class="wall">
   <div class="fig" id="fig">
     <svg id="map" role="img" aria-label="Mapa electoral"></svg>
-    <div class="zoom"><button data-z="all" title="Todo el país">RD</button><button data-z="gsd" title="Gran Santo Domingo">GSD</button><button data-z="stg" title="Santiago">STI</button></div>
+    <div class="zoom"><button data-z="all">República Dominicana</button><button data-z="gsd">Gran Santo Domingo</button><button data-z="stg">Santiago</button></div>
     <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
       <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
     <div class="legend" id="legend"></div>
