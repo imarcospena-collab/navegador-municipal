@@ -15,6 +15,10 @@ El sitio es un único archivo, `index.html`, con los datos y el mapa incluidos. 
 - `scripts/build_page.py`: une la plantilla y los datos en `index.html`.
 - `scripts/build_asp.py`: convierte la pestaña Personas en `data/asp.json`.
 
+## Mapa electoral (`mapa/`)
+
+Pared electoral interactiva: resultados de la JCE 2016–2024 por municipio, provincia y distrito municipal; balanza del Congreso con D'Hondt; proyección de la noche municipal 2028; modo estudio y dibujo sobre el mapa. Se publica en `/mapa/`. Todos los recursos (d3, fuentes Oswald y Barlow, pdf.js) están incluidos en la carpeta, sin dependencias externas.
+
 ## Fuentes
 
 JCE, ONE, MAP (SISMAP Municipal), DIGEPRES y FEDOMU. Detalle, definiciones y limitaciones en la página «Metodología y fuentes» del sitio.

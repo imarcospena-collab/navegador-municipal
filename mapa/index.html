@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa electoral RD</title>
+<style>
+@font-face{font-family:'Oswald';font-weight:400;font-display:swap;src:url(fonts/o400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Oswald';font-weight:400;font-display:swap;src:url(fonts/ox400.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Oswald';font-weight:500;font-display:swap;src:url(fonts/o500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Oswald';font-weight:500;font-display:swap;src:url(fonts/ox500.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Oswald';font-weight:600;font-display:swap;src:url(fonts/o600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Oswald';font-weight:600;font-display:swap;src:url(fonts/ox600.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Oswald';font-weight:700;font-display:swap;src:url(fonts/o700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Oswald';font-weight:700;font-display:swap;src:url(fonts/ox700.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/b400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/bx400.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/b500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/bx500.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/b600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/bx600.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* VOICE: election-night analyst at the wall: calm, exact, fast to read across a studio
+   IDEA: the broadcast "magic wall": a survey map you touch to pull up any town, any race, any year
+   PICTURE: the island's municipios filling the screen; a control rail on the right with the five races
+   COLOUR and TYPE: sea #bfe3ee, land #fbfbf2, ink #13242e, selection magenta #d6127e; party colours from the 2024 JCE ballot; Oswald + Barlow
+   LAYOUT: status bar, map + right rail (race picker, years, national or local card), live-results drawer */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#10303d);--land:light-dark(#cfd3c8,#22343e);
+--ink:light-dark(#13242e,#e3edf1);--mute:light-dark(#5b6b73,#93a6ae);--line:light-dark(#d5d9cf,#2a4350);--panel:light-dark(#ffffff,#132834);
+--pick:#d6127e;--warn:light-dark(#fff1c7,#3b3216);--warnink:light-dark(#6b4e00,#f3d98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.2px;font-size:clamp(22px,2.4vw,32px);line-height:1.05;margin:0}
+h2{font-family:Oswald,sans-serif;font-weight:600;font-size:28px;line-height:1.1;margin:0}
+h3{font-family:Oswald,sans-serif;font-weight:500;font-size:19px;margin:16px 0 6px}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:10px max(2vw,12px);border-bottom:1px solid var(--line)}
+.ev{font-size:15px;color:var(--mute)}.ev b{color:var(--ink)}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pick);margin-right:6px;vertical-align:1px}
+select,input[type=search]{font:16px Oswald,sans-serif;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.btn{font:600 15px Oswald,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wall{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100vh - 64px);min-height:600px}
+.fig{position:relative;background:var(--sea);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.fig path.u{stroke:#5b6b7380;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.fig path.u:hover{stroke:var(--ink);stroke-width:1.8}
+.fig path.sel{stroke:var(--pick)!important;stroke-width:3.5!important}
+.fig circle.dm{stroke:var(--bg);cursor:pointer}.fig circle.dm.sel{stroke:var(--pick)}.fig circle.dm:hover{stroke:var(--ink)}
+.fig path.pv{fill:none;stroke:var(--ink);stroke-opacity:.5;stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
+.zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{font:500 14px Oswald,sans-serif;min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.mode{position:absolute;left:76px;top:12px}
+.legend{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;max-width:280px}
+.legend .k{display:flex;align-items:center;gap:6px;margin:2px 0}
+.ramp{height:10px;border-radius:3px;margin:4px 0}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:14px;box-shadow:0 4px 14px #0003;display:none;max-width:260px}
+.rail{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px 24px}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lv button{font:500 16px Oswald,sans-serif;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
+.lv button small{font-weight:600;font-size:12px;color:var(--mute)}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.lv button[aria-pressed=true] small{color:inherit;opacity:.8}
+.lv button.lock{opacity:.55}
+.lv button:last-child:nth-child(odd){grid-column:1/-1}
+.yrs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.yrs button{font:500 16px Oswald,sans-serif;min-height:44px;min-width:66px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 14px}
+.yrs button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:#fff}
+.sw{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px #0003;flex:none;display:inline-block;vertical-align:-2px}
+.chip{font-family:Oswald,sans-serif;font-size:16px!important;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;margin:0 4px 4px 0}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:3px 8px;align-items:center;margin:8px 0;font-size:16px}
+.row .bar{grid-column:2/4;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.row .bar i{display:block;height:100%}
+.num{font-family:Oswald,sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.facts b{display:block;font-family:Oswald,sans-serif;font-size:26px;font-variant-numeric:tabular-nums}.facts span{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.wait{background:var(--warn);color:var(--warnink);border-radius:12px;padding:12px 14px;margin:10px 0}
+.wait b{font-size:20px;display:block}
+.back{all:unset;cursor:pointer;color:var(--mute);font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.back:focus-visible{outline:3px solid var(--pick)}
+.hist{position:relative;height:150px}.hist svg{position:absolute;inset:0;width:100%;height:100%}
+.hemi{position:relative;aspect-ratio:2/1.1}.hemi svg{position:absolute;inset:0;width:100%;height:100%}
+.sq{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.sq i{width:16px;height:16px;border-radius:3px;display:block}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+table.t th,table.t td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{font-size:12px;color:var(--mute);font-weight:600}
+table.t td.w{color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+.up{color:#15803d;font-weight:700}.dn{color:#b91c1c;font-weight:700}
+.jl{list-style:none;padding:0;margin:6px 0}.jl li{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.band{padding:18px max(2vw,12px)}
+details.box{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);margin-bottom:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+textarea{width:100%;min-height:130px;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px}
+.opts label{display:flex;gap:8px;align-items:center;margin:6px 0;min-height:36px}
+.opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--pick)}
+.extra{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cls{width:100%;height:auto;display:block}
+.thr{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0}
+.thr span{display:flex;align-items:center;gap:6px}
+.st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.st b{font-size:18px}
+.meter{position:relative;height:18px;border-radius:5px;overflow:hidden;display:flex}
+.meter .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.ml{position:absolute;top:22px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+@media(max-width:980px){.wall{grid-template-columns:minmax(0,1fr);height:auto}.fig{height:62vh;min-height:360px}.rail{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.legend{max-width:170px;font-size:12px}.mode{left:12px;top:auto;bottom:12px}}
+
+
+.brandwrap{display:flex;align-items:center;gap:14px}
+#blogo{height:44px;width:auto;max-width:200px;object-fit:contain}
+.topbar.branded{background:var(--brand);color:var(--bink);border-bottom:0}
+.topbar.branded .ev,.topbar.branded .ev b{color:var(--bink);opacity:.85}
+html.studio #blogo{height:46px}
+.marca{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.marca legend{font:600 14px Oswald,sans-serif;padding:0 4px}
+.marca input[type=text]{font:16px Barlow,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px}
+.marca input[type=color]{width:48px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--panel);vertical-align:middle}
+.marca .note{flex-basis:100%;margin:0}
+/* Modo estudio: oscuro, pantalla completa 16:9, controles grandes para tocar */
+.studiobtn{display:flex;gap:8px;align-items:center}
+html.studio body{font-size:19px}
+html.studio .band{display:none}
+html.studio .topbar{padding:8px 20px}
+html.studio .topbar h1{font-size:28px}
+html.studio .wall{height:calc(100vh - 62px);min-height:0;grid-template-columns:minmax(0,1fr) clamp(440px,30vw,560px)}
+html.studio .rail{padding:18px 20px 28px}
+html.studio .lv{gap:10px}
+html.studio .lv button{min-height:70px;font-size:21px;border-radius:14px;padding:8px 16px}
+html.studio .lv button small{font-size:14px}
+html.studio .yrs{gap:10px}
+html.studio .yrs button{min-height:58px;min-width:88px;font-size:21px}
+html.studio .zoom{gap:10px;left:16px;top:16px}
+html.studio .zoom button{min-width:70px;min-height:60px;font-size:19px;border-radius:12px}
+html.studio .mode{left:100px;top:16px}html.studio .mode select{min-height:56px;font-size:19px}
+html.studio .btn{min-height:56px;font-size:18px;padding:0 18px}
+html.studio .back{font-size:19px;min-height:50px}
+html.studio h2{font-size:36px}
+html.studio .legend{font-size:15px;max-width:340px}
+html.studio .tip{font-size:17px}
+html.studio .fig path.u{stroke:#00000080}
+#tele{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:4}
+#tele.on{pointer-events:auto;cursor:crosshair}
+.pen{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+.pen button{font:600 15px Oswald,sans-serif;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px}
+.pen button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:#fff}
+.pen .c{width:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid transparent}
+.pen .c[aria-pressed=true]{border-color:var(--ink);background:inherit}
+.pen .x{display:none}.pen.open .x{display:inline-block}
+html.studio .pen{left:16px;bottom:16px;padding:8px;gap:10px}
+html.studio .pen button{min-height:60px;min-width:60px;font-size:19px}
+html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brandwrap"><img id="blogo" alt="" hidden><div><h1 id="btitle">Mapa electoral de la República Dominicana</h1><div class="ev" id="ev"></div></div></div>
+  <div class="studiobtn"><input type="search" id="q" list="names" placeholder="Buscar municipio o provincia…" aria-label="Buscar">
+  <datalist id="names"></datalist><button class="btn" id="studio" title="Modo estudio (tecla E)" aria-pressed="false">Modo estudio</button></div>
+</header>
+<main class="wall">
+  <div class="fig" id="fig">
+    <svg id="map" role="img" aria-label="Mapa electoral"></svg>
+    <div class="zoom"><button data-z="all" title="Todo el país">RD</button><button data-z="gsd" title="Gran Santo Domingo">GSD</button><button data-z="stg" title="Santiago">STI</button></div>
+    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
+      <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+    <canvas id="tele" aria-hidden="true"></canvas>
+    <div class="pen" id="pen" role="group" aria-label="Dibujar sobre el mapa">
+      <button id="penon" aria-pressed="false" title="Dibujar (tecla D)">✎ Dibujar</button>
+      <button class="c x" data-c="#ffd400" style="background:#ffd400" aria-pressed="true" aria-label="Amarillo"></button>
+      <button class="c x" data-c="#d6127e" style="background:#d6127e" aria-pressed="false" aria-label="Magenta"></button>
+      <button class="c x" data-c="#ffffff" style="background:#ffffff" aria-pressed="false" aria-label="Blanco"></button>
+      <button class="x" id="penundo" title="Deshacer el último trazo">Deshacer</button>
+      <button class="x" id="penclear" title="Borrar todo (tecla C)">Borrar</button>
+    </div>
+  </div>
+  <aside class="rail" aria-live="polite">
+    <div class="lv" id="lv" role="group" aria-label="Elección"></div>
+    <div class="yrs" id="yr" role="group" aria-label="Año"></div>
+    <div id="pane"></div>
+  </aside>
+</main>
+<section class="band">
+  <details class="box" id="livebox"><summary>Resultados en vivo 2028: pegar boletín de la JCE</summary>
+    <p class="note">Copia el texto de cualquier boletín de la JCE (alcalde, director de distrito, regidores, senador, diputados o presidente) y pégalo aquí, o sube el PDF. Los boletines de alcaldes y directores alimentan la proyección. Se reconocen el nivel, la provincia, el municipio o la circunscripción y el porcentaje de colegios computados. Los datos quedan guardados en este navegador.</p>
+    <textarea id="paste" placeholder="ALCALDE(SA)&#10;Provincia : 01DISTRITO NACIONAL&#10;Municipio : 001DISTRITO NACIONAL&#10;COLEGIOS COMPUTADOS : 412 54.71%&#10;01 PRM Y ALIADOS 51,762 …"></textarea>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="apply">Aplicar boletín</button><label class="btn" style="display:inline-flex;align-items:center">Subir PDF, CSV o texto<input type="file" id="bfile" accept=".pdf,.txt,.csv" multiple hidden></label><button class="btn" id="rehearse">Ensayo: repetir 2024 como noche en vivo</button><button class="btn" id="clearlive">Borrar resultados 2028</button></p>
+    <p class="note" id="pmsg"></p>
+  </details>
+  <details class="box opts"><summary>Ajustes</summary>
+    <label><select id="cby"><option value="lead">Color: partido que más votos aportó a la candidatura</option><option value="head">Color: partido que encabeza la boleta (etiqueta JCE)</option></select></label>
+    <label><input type="checkbox" id="ghost" checked> En 2028, mostrar el último resultado en tono claro donde aún no hay votos</label>
+    <fieldset class="marca"><legend>Marca del canal (solo en este navegador)</legend>
+      <label class="btn" style="display:inline-flex;align-items:center">Cargar logo (PNG o SVG)<input type="file" id="mlogo" accept="image/*" hidden></label>
+      <label>Color de la barra <input type="color" id="mcol" value="#13242e"></label>
+      <label>Título <input type="text" id="mtit" placeholder="Mapa electoral de la República Dominicana" size="34"></label>
+      <button class="btn" id="mclear" type="button">Quitar marca</button>
+      <p class="note">El logo y los colores se guardan solo en este navegador y no se publican. Para usarlos en la presentación, configúralos en el portátil que vas a llevar.</p></fieldset>
+    <label><input type="checkbox" id="ensayo"> Modo ensayo: desbloquear Presidencial, Senado y Diputados antes del 21 de mayo de 2028</label>
+  </details>
+  <p class="note">Resultados: Junta Central Electoral, relaciones generales definitivas del cómputo (2016: libro «Resultados Electorales 2016»; municipales: marzo 2020 y febrero 2024; presidenciales y congresuales: julio 2020 y mayo 2024; presidencial 2024: detalle por colegio). En 2020 la JCE no publicó en estos archivos el voto presidencial por municipio. Regidores y diputados: método D'Hondt; el cálculo reproduce los 164 repartos de regidores de 2020 y 2024 y los 48 de diputados de 2024. Los 5 diputados nacionales se muestran como los declaró la JCE. En 2016 el libro imprimió tres cifras de partido sin su último dígito (DN, Santiago, SDE); se reconstruyeron, con ±3 votos en el DN. Límites: geoBoundaries (gbOpen, CC BY 4.0); 154 polígonos para 158 municipios.</p>
+</section>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="engine.js"></script>
+<script src="bulletin.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const COL={"PRM":"#014a9d","PLD":"#7c1b7d","FP":"#009f45","PRD":"#ffffff","PRSC":"#e0000d","ALPAIS":"#3ab1ab","DXC":"#02aaed","PUN":"#00933b","BIS":"#4a86c8","PHD":"#d9c400","PCR":"#aec802","PRSD":"#0177c5","MODA":"#034d38","FAMP":"#fdec01","APD":"#b9b9b9","PP":"#0b3a7e","PLR":"#0b6b3a","PPC":"#f68e01","PQDC":"#f2d400","UDC":"#0d63b5","PAL":"#2f6fb0","FNP":"#002f6c","PRI":"#01933b","PDP":"#0155a2","PNVC":"#e1000d","PASOVE":"#b9c701","PPT":"#fdd201","GENS":"#77cbe0","OD":"#4b2b1e","PSC":"#e0000d","PDI":"#ec7301","PED":"#eeae12","PPG":"#13366f","JS":"#294397","OTROS":"#9aa4a8"};
+const EXTRA=['#e07b00','#c2185b','#00897b','#7cb342','#795548','#5c6bc0','#ef5350','#26a69a','#8e24aa','#9e9d24','#3e2723','#f06292'];let nx=0;
+const colOf=p=>COL[p]||(COL[p]=nx<EXTRA.length?EXTRA[nx++]:'#9aa4a8');
+const STRIPE={PP:['#0b3a7e','#219731'],PLR:['#019745','#fdec01'],BIS:['#01489a','#ffffff'],PUN:['#00933b','#01489a'],PAL:['#004e99','#fdec01'],UDC:['#0d63b5','#e0000d'],PRSD:['#0177c5','#ffffff'],PSC:['#e0000d','#ffffff'],PNVC:['#e1000d','#004396'],PCR:['#aec802','#e0000d'],PDP:['#0155a2','#ffffff'],PRI:['#01933b','#ffffff'],MODA:['#034d38','#f68e01'],PPG:['#13366f','#ffffff']};
+const swBg=p=>STRIPE[p]?`repeating-linear-gradient(135deg,${STRIPE[p][0]} 0 4px,${STRIPE[p][1]} 4px 7px)`:colOf(p);
+const mapFill=p=>STRIPE[p]?`url(#st-${p})`:colOf(p);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const fmt=n=>n==null||isNaN(n)?'–':Math.round(n).toLocaleString('es-DO');
+const pct=n=>n==null||isNaN(n)?'–':(n*100).toFixed(1)+'%';
+const $=id=>document.getElementById(id);
+const PALIAS={'la estrelleta':'Elías Piña','elias pina':'Elías Piña','salcedo':'Hermanas Mirabal','hermanas':'Hermanas Mirabal','el seybo':'El Seibo','bahoruco':'Baoruco','montecristi':'Monte Cristi','dn':'Distrito Nacional','santo domingo de guzman':'Distrito Nacional'};
+const MALIAS={'santiago':'Santiago de los Caballeros','higuey':'Salvaleón de Higüey','la vega':'Concepción de la Vega','puerto plata':'San Felipe de Puerto Plata','montecristi':'San Fernando de Monte Cristi','monte cristi':'San Fernando de Monte Cristi','barahona':'Santa Cruz de Barahona','el seibo':'Santa Cruz del Seybo','el seybo':'Santa Cruz del Seybo','samana':'Santa Bárbara de Samaná','sabaneta':'San Ignacio de Sabaneta','hato mayor':'Hato Mayor del Rey','azua':'Azua de Compostela','san juan':'San Juan de la Maguana','neyba':'Neiba','comendador':'Comendador','elias pina':'Comendador','yaguate':'San Gregorio de Yaguate','tabara arriba':'Tábara Arriba','villa tabara arriba':'Tábara Arriba','haina':'Bajos de Haina','bajos de haina':'Bajos de Haina','cotui':'Cotuí','jimani':'Jimaní','eugenio maria de hostos':'Hostos','villa vasquez':'Villa Vázquez','villa isabela':'La Isabela','villa montellano':'Montellano','san gregorio de nigua':'Nigua','villa la mata':'La Mata','villa los almacigos':'Los Almácigos','san antonio de guerra':'Guerra'};
+const SIGN={'F.AMPLIO':'FAMP','F. AMPLIO':'FAMP','AMPLIO':'FAMP','FRENTE AMPLIO':'FAMP','VERDE':'PASOVE'};
+const MUNI_DAY=new Date('2028-02-20T06:00:00-04:00'),GEN_DAY=new Date('2028-05-21T06:00:00-04:00');
+const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1},dip:{n:'Diputados',u:'prov',ys:['2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1},dir:{n:'Directores DM',u:'dm',ys:['2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2020','2024'],seat:1}};
+const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:true,ensayo:false,showYear:null};
+let MUN,PRV,DATA,X,CONG,FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
+try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
+const saveLive=()=>{try{localStorage.setItem('rd-wall-live',JSON.stringify(LIVE))}catch(e){}};
+const locked=lv=>L[lv].gen&&Date.now()<GEN_DAY&&!S.ensayo;
+const years=lv=>[...L[lv].ys,'2028'];
+const prevYear=lv=>L[lv].ys[L[lv].ys.length-1];
+
+/* ---------- records ---------- */
+function rec(lv,y,id){
+  if(lv==='dir')return y==='2028'?projRec('dir',dmIdx(id)):(y==='2024'?dirRec(dmIdx(id)):null);
+  if(lv==='alc'&&y==='2028'&&NP.D)return projRec('alc',NP.alcIdx[id]);
+  if(y==='2028'){if(lv==='dip'){const C=Object.values(LIVE.dip).filter(c=>c.prov===id);return C.length?{circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead})),pct:C[0].pct}:null}return LIVE[lv][id]||null}
+  if(lv==='alc')return DATA.alcalde[y]?.[id]||null;
+  if(lv==='sen')return DATA.senador[y]?.[id]||null;
+  if(lv==='pres')return X.pres[y]?.[id]||null;
+  if(lv==='reg'){const c=X.reg[y]?.[id];return c?{circs:c}:null}
+  if(lv==='dip')return dipProv(y,id);
+  return null}
+function dipProv(y,id,live){const C=y?CONG[y].circs.filter(c=>c.prov===id):Object.values(live||{});if(!C.length)return null;return {circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead}))}}
+function dh(agr,k){const q=[];agr.forEach(([s,,n])=>{for(let d=1;d<=k;d++)q.push({s,d,q:n/d,n})});q.sort((a,b)=>b.q-a.q||b.n-a.n);
+  const win=q.slice(0,k),seats={};agr.forEach(([s])=>seats[s]=0);win.forEach(x=>seats[x.s]++);const last=win[k-1];let flip=null;
+  for(const [s,,n] of agr){if(!last||s===last.s)continue;const need=Math.floor(last.q*(seats[s]+1)-n)+1;if(need>0&&(!flip||need<flip.n))flip={s,n:need}}
+  return {seats,win,last,flip}}
+const ck=(k,lead)=>S.cby==='lead'?((lead&&lead[k])||k):k;
+function tally(r){if(!r)return null;
+  if(r.circs){const c={},v={};let tot=0,seats=0,al={};for(const ci of r.circs){const d=dh(ci.agr,ci.seats);for(const [s,a,n] of ci.agr){v[s]=(v[s]||0)+n;tot+=n;if(a)al[s]=1}for(const s in d.seats){c[s]=(c[s]||0)+d.seats[s];seats+=d.seats[s]}}
+    const lead=r.circs[0].lead||{};
+    const arr=Object.keys(v).map(k=>({k,lab:k+(al[k]?' y aliados':''),lead:ck(k,lead),v:v[k],s:tot?v[k]/tot:0,seats:c[k]||0})).sort((a,b)=>b.seats-a.seats||b.v-a.v);
+    return {arr,tot,win:arr[0],seats,mar:arr.length>1?arr[0].s-arr[1].s:1,seatMode:1}}
+  const c={},al={};let tot=0;
+  if(r.blocs){for(const [k,a,v] of r.blocs){if(a)al[k]=1;c[k]=(c[k]||0)+v;tot+=v}}else for(const l of r.lines){const [p,b,v]=Array.isArray(l)?l:[l.party,l.bloc,l.votes];const k=b||p;if(b)al[k]=1;c[k]=(c[k]||0)+v;tot+=v}
+  const arr=Object.entries(c).map(([k,v])=>({k,v,s:tot?v/tot:0,lab:k+(al[k]?' y aliados':''),lead:ck(k,r.lead)})).sort((a,b)=>b.v-a.v);
+  return {arr,tot,win:arr[0],mar:arr.length>1?arr[0].s-arr[1].s:arr[0]?.s||0,turn:r.reg&&r.emit?r.emit/r.reg:(r.reg&&r.val?r.val/r.reg:null),pct:r.pct}}
+function lines(r){if(!r||!r.lines)return [];return r.lines.map(l=>Array.isArray(l)?{party:l[0],bloc:l[1],votes:l[2],ap:!!l[3]}:l)}
+function share(r,p){if(!r)return null;const t=tally(r);if(!t)return null;if(r.circs){const c=t.arr.find(z=>z.lead===p||z.k===p);return c?c.s:0}
+  const ls=lines(r);if(!ls.length||r.blocs&&!ls.some(l=>l.party===p)){const c=t.arr.find(z=>z.k===p);return c?c.s:0}let v=0;for(const l of ls)if(l.party===p)v+=l.votes;return t.tot?v/t.tot:null}
+
+/* ---------- projection engine (from Noche Municipal) ---------- */
+const NP={D:null,mode:'live',pct:30,playing:false,timer:null,bul:[],cfgVer:0,cfgCache:{},mc:{},alcIdx:{},truth:{}};
+try{const b=JSON.parse(localStorage.getItem('rd-wall-bul')||'[]');if(Array.isArray(b))NP.bul=b}catch(e){}
+const saveBul=()=>{try{localStorage.setItem('rd-wall-bul',JSON.stringify(NP.bul))}catch(e){}};
+const dmIdx=id=>id&&id.startsWith('dm:')?+id.slice(3):-1;
+const titleCase=s=>String(s).toLowerCase().replace(/(^|[\s(])([a-záéíóúñü])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y)\b/g,w=>w.toLowerCase()).replace(/^./,c=>c.toUpperCase());
+function npEnsureBloc(lb){let i=NP.D.blocs.indexOf(lb);if(i<0){NP.D.blocs.push(lb);i=NP.D.blocs.length-1;NP.cfgVer++}return i}
+function npEnsureParty(s){if(NP.D.parties.indexOf(s)<0){NP.D.parties.push(s);if(NP.D.blocs.indexOf(s)<0)NP.D.blocs.push(s);NP.cfgVer++}}
+function npCfg(mode,kind){const k=mode+kind+NP.cfgVer;if(!NP.cfgCache[k]){const c0=Engine.buildCfg(NP.D,kind,mode==='ens'?'b20':'b24');NP.cfgCache[k]=kind==='alc'?Engine.blendBase(c0,NP.D.pres[mode==='ens'?'p20':'p24'].alc,0.25,NP.D.parties):c0}return NP.cfgCache[k]}
+const npCal=kind=>({cEdges:NP.D.cal.cEdges,mEdges:NP.D.cal.mEdges,acc:NP.D.cal.byKind[kind].acc});
+const npOwn=()=>{const o=new Int32Array(NP.D.parties.length);for(let i=0;i<o.length;i++)o[i]=NP.D.blocs.indexOf(NP.D.parties[i]);return o};
+function npLive(kind){const D=NP.D,cfg=npCfg('live',kind),P=cfg.P,U=cfg.units.length,st=[],ov=new Array(U).fill(null);
+  for(let u=0;u<U;u++)st[u]={computed:0,total:D[kind].units[u].col24,votes:new Float64Array(P)};
+  for(const b of NP.bul)for(const r of b.recs){if(r.kind!==kind)continue;const s=st[r.u];if(r.computed<s.computed)continue;s.computed=r.computed;s.total=r.total;s.votes=new Float64Array(P);const o={};let has=false;
+    for(const [sig,v,bl] of r.parties){const i=D.parties.indexOf(sig);if(i<0)continue;s.votes[i]+=v;if(bl){o[i]=bl;has=true}}ov[r.u]=has?o:null}
+  const units=cfg.units.map((un,u)=>{if(!ov[u])return un;const pact=Int32Array.from(un.pact);for(const i in ov[u])pact[i]=npEnsureBloc(ov[u][i]);return Object.assign({},un,{pact})});
+  return {st,cfg:Object.assign({},cfg,{units,B:D.blocs.length,ownBloc:npOwn()})}}
+function npModel(kind){if(!NP.D)return null;const N=NP.D.ens[kind].u.length;const key=NP.mode==='ens'?'e'+kind+NP.pct+NP.cfgVer:'l'+kind+NP.bul.length+'|'+NP.cfgVer;
+  if(NP.mc[kind]&&NP.mc[kind].key===key)return NP.mc[kind].M;let M;
+  if(NP.mode==='ens'){const cfg=npCfg('ens',kind),k=Math.round(N*NP.pct/100),st=Engine.stateFromColegios(NP.D,kind,k,cfg.P);M={cfg,st,out:Engine.project(cfg,st,null,npCal(kind)),k,N}}
+  else{const ls=npLive(kind);M={cfg:ls.cfg,st:ls.st,out:Engine.project(ls.cfg,ls.st,null,npCal(kind))}}
+  NP.mc[kind]={key,M};return M}
+function npTruth(kind){if(!NP.truth[kind]){const cfg=npCfg('ens',kind),N=NP.D.ens[kind].u.length;NP.truth[kind]=Engine.project(cfg,Engine.stateFromColegios(NP.D,kind,N,cfg.P)).res.map(r=>r.leader)}return NP.truth[kind]}
+function npClass(r){if(r.final)return 'cerrado';if(r.conf==null)return 'reñido';if(r.conf>=.97)return 'seguro';if(r.conf>=.85)return 'probable';if(r.conf>=.65)return 'inclinado';return 'reñido'}
+const NP_CLS={cerrado:'Cerrado',seguro:'Seguro',probable:'Probable',inclinado:'Inclinado','reñido':'Reñido'};
+const NP_OP={cerrado:1,seguro:1,probable:.8,inclinado:.6,'reñido':.42};
+function linesFromShares(cfg,un,share,tot){const D=NP.D,mem={};for(let i=0;i<cfg.P;i++){if(share[i]<=0)continue;const b=un.pact[i]>=0?un.pact[i]:cfg.ownBloc[i];(mem[b]=mem[b]||[]).push(i)}
+  const ls=[],lead={};for(const b in mem){const lab=D.blocs[b],grp=mem[b],al=grp.length>1||D.parties[grp[0]]!==lab;let best=grp[0];
+    for(const i of grp){if(share[i]>share[best])best=i;if(share[i]*tot>=.5)ls.push([D.parties[i],al?lab:'',Math.round(share[i]*tot)])}lead[lab]=D.parties[best]}
+  return {lines:ls,lead}}
+function projRec(kind,u){if(!NP.D||u==null||u<0)return null;const M=npModel(kind);if(!M)return null;const r=M.out.res[u],st=M.st[u];if(NP.mode==='live'&&!r.has)return null;
+  const un=M.cfg.units[u],tot=r.projVal||un.baseVal||1000,{lines,lead}=linesFromShares(M.cfg,un,r.share,tot),cls=r.has?npClass(r):'sin datos';
+  return {proj:1,lines,lead,pct:Math.round((st.total?st.computed/st.total:0)*1000)/10,comp:st.computed,totc:st.total||un.totalCol,conf:r.conf,final:r.final,cls,has:r.has,u,kind,obs:r.obsVotes}}
+function dirRec(u){if(!NP.D||u<0)return null;const D=NP.D,un=D.dir.units[u],b=D.dir.b24[u],P=D.parties.length,v=new Float64Array(P);for(const [i,x] of b.v)v[i]=x;
+  const pact=new Int32Array(P).fill(-1);for(const [i,bb] of un.pact)pact[i]=bb;const cfg={P,ownBloc:npOwn()};const tot=b.val;const sh=Array.from(v,x=>x/tot);
+  const {lines,lead}=linesFromShares(cfg,{pact},sh,tot);return {lines,lead,val:b.val}}
+function dmName(u){const un=NP.D.dir.units[u];return {name:titleCase(un.n),prov:titleCase(un.mn)+' · '+titleCase(un.pn)}}
+function npLoad(){if(NP.D||NP.loading)return NP.loading;NP.loading=fetch('noche-data.json').then(r=>r.json()).then(d=>{NP.D=d;d.geo.alc.forEach((id,u)=>NP.alcIdx[id]=u);
+  ['JS','PPG','PNVC','PASOVE','PHD','MODA','APD','PAL','PPC','PCR','PUN'].forEach(colOf);all()});return NP.loading}
+function npPlay(on){NP.playing=on;clearInterval(NP.timer);if(on){if(NP.pct>=100)NP.pct=0;NP.timer=setInterval(()=>{NP.pct=Math.min(100,NP.pct+1);if(NP.pct>=100)npPlay(false);status();recolor();pane()},450)}pane()}
+
+/* ---------- map ---------- */
+const svg=d3.select('#map'),g=svg.append('g'),gu=g.append('g'),gp=g.append('g'),gd=g.append('g');let curK=1;
+svg.append('defs').html(Object.entries(STRIPE).map(([k,[a,b]])=>`<pattern id="st-${k}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="${a}"/><rect width="3" height="8" fill="${b}"/></pattern>`).join(''));
+const proj=d3.geoMercator(),path=d3.geoPath(proj),fig=$('fig'),tip=$('tip');
+const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK)});svg.call(zoom);
+const units=()=>L[S.lv].u==='prov'?PRV.features:MUN.features;
+const allIds=()=>L[S.lv].u==='dm'?(NP.D?NP.D.dir.units.map((_,i)=>'dm:'+i):[]):L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties.id),...Object.keys(EXTRA_U)]:PRV.features.map(f=>f.properties.id);
+function nameOf(id){if(dmIdx(id)>=0&&NP.D)return dmName(dmIdx(id));const f=[...MUN.features,...PRV.features].find(f=>f.properties.id===id);return f?f.properties:(EXTRA_U[id]||{name:id})}
+const shownYear=()=>S.year;
+function fill(f){const id=f.properties.id,y=shownYear();if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
+  if(!r&&y==='2028'&&S.ghost){r=rec(S.lv,prevYear(S.lv),id);ghost=true}
+  const t=tally(r);if(!t||!t.win)return 'var(--land)';
+  let c;if(!ghost&&S.mode==='str'&&L[S.lv].vote){const s=share(r,S.party);c=d3.interpolateRgb('#f4f4f0',colOf(S.party))(Math.min((s||0)/.6,1))}
+  else if(!ghost&&S.mode==='swg'&&L[S.lv].vote){const a=share(rec(S.lv,S.from,id),S.party),b=share(r,S.party);if(a==null||b==null)return 'var(--land)';const d=b-a;c=d>=0?d3.interpolateRgb('#f4f4f0',colOf(S.party))(Math.min(d/.25,1)):d3.interpolateRgb('#f4f4f0','#8a5a2b')(Math.min(-d/.25,1))}
+  else if(!ghost&&S.mode==='mar'){c=d3.interpolateRgb('#f4f4f0',colOf(t.win.lead))(.3+.7*Math.min((t.seatMode?(t.win.seats/(t.seats||1)-.3):t.mar)/.3,1))}
+  else c=ghost||(y==='2028'&&r.pct!=null&&r.pct<100)?colOf(t.win.lead):mapFill(t.win.lead);
+  if(r&&r.proj){if(r.has&&(r.cls==='cerrado'||r.cls==='seguro'))return mapFill(t.win.lead);return d3.interpolateRgb('#f4f4f0',colOf(t.win.lead))(r.has?NP_OP[r.cls]:.22)}
+  if(y==='2028'&&r.pct!=null&&r.pct<100)return d3.interpolateRgb('#f4f4f0',c)(.45+.55*r.pct/100);
+  return c}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches},GOP=()=>isDark()?.62:.3;
+function isGhost(f){if(L[S.lv].u==='dm'&&!f.dm)return false;return S.year==='2028'&&S.ghost&&!rec(S.lv,'2028',f.properties.id)}
+function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!MUN)return;proj.fitExtent([[20,70],[W-20,H-20]],PRV);
+  gu.selectAll('path').data(units(),d=>d.properties.id).join(en=>en.append('path').attr('class','u').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
+    .attr('d',path).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);
+  gp.selectAll('path').data(L[S.lv].u!=='prov'?PRV.features:[]).join('path').attr('class','pv').attr('d',path);
+  const dms=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.map((p,i)=>({dm:1,xy:proj([p[0],p[1]]),properties:{id:'dm:'+i}})):[];
+  gd.selectAll('circle').data(dms,d=>d.properties.id).join(en=>en.append('circle').attr('class','dm').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
+    .attr('cx',d=>d.xy[0]).attr('cy',d=>d.xy[1]).attr('r',5.5/curK).attr('stroke-width',1.2/curK).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);
+  gu.selectAll('path').style('pointer-events',L[S.lv].u==='dm'?'none':null);
+  gu.selectAll('path.sel').raise();legend()}
+function recolor(){gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gu.selectAll('path.sel').raise();legend()}
+function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
+  let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
+  if(r&&r.proj&&t&&t.win){s+=r.has?`Proyección: ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
+  if(t&&t.win)s+=t.seatMode?`${esc(t.win.lab)}: ${t.win.seats} de ${t.seats} escaños`:`${esc(t.win.lab)} ${pct(t.win.s)} · margen ${pct(t.mar)}`+(r.pct!=null&&r.pct<100?` · ${r.pct}% escrutado`:'');
+  else if(shownYear()==='2028'){const p=tally(rec(S.lv,prevYear(S.lv),id));s+=`<span class="note">Sin votos 2028${p&&p.win?` · en ${prevYear(S.lv)}: ${esc(p.win.lab)}`:''}</span>`}
+  else s+='<span class="note">Sin datos</span>';
+  tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px'}
+function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
+  if(vote&&S.mode==='str'&&y){Lg.innerHTML=`<b>% de ${esc(S.party)} · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>0%</span><span>60%+</span></div>`;return}
+  if(vote&&S.mode==='swg'){Lg.innerHTML=`<b>${esc(S.party)}: ${S.from} → ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#8a5a2b,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>−25 pts</span><span>+25 pts</span></div>`;return}
+  if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
+    Lg.innerHTML=`<b>Proyección · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} seguro → reñido</div>`;return}
+  const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
+  Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':'Ganador'} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
+   (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
+function zoomTo(fs,max){const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds({type:'FeatureCollection',features:fs});
+  const k=Math.min(max||40,.85/Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
+  svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*cx,H/2-k*cy).scale(k))}
+document.querySelectorAll('.zoom button').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='all')return svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
+  zoomTo(PRV.features.filter(f=>(z==='gsd'?['Distrito Nacional','Santo Domingo']:['Santiago']).includes(f.properties.id)))});
+
+/* ---------- rail ---------- */
+function days(d){return Math.ceil((d-Date.now())/864e5)}
+function status(){const y=S.year,E=$('ev');const gen=L[S.lv].gen,day=gen?GEN_DAY:MUNI_DAY;
+  if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const M=npModel(S.lv);let c=0,t=0,h=0;M.st.forEach((s,u)=>{c+=s.computed;t+=s.total||M.cfg.units[u].totalCol;if(s.computed)h++});
+    E.innerHTML=`<span class="live"></span><b>${NP.mode==='ens'?'Ensayo con la noche del 18 de febrero de 2024':'En vivo · '+L[S.lv].n+' 2028'}</b> · ${(c/Math.max(t,1)*100).toFixed(1)}% de colegios · ${h} de ${M.st.length} con datos`;return}
+  if(y!=='2028'){E.innerHTML=`<b>${L[S.lv].n} ${y}</b> · resultados oficiales de la JCE`;return}
+  const ids=allIds(),rep=ids.filter(id=>LIVE[S.lv][id]||(S.lv==='dip'&&Object.keys(LIVE.dip).length)).length;
+  E.innerHTML=rep?`<span class="live"></span><b>En vivo · ${L[S.lv].n} 2028</b> · ${rep} de ${ids.length} con resultados`:`<b>${gen?'Elecciones presidenciales y congresuales':'Elecciones municipales'} · ${gen?'21 de mayo':'20 de febrero'} de 2028</b> · ${days(day)>0?`faltan ${days(day)} días`:'sin resultados cargados'}`}
+function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-l="${k}" aria-pressed="${S.lv===k}" class="${locked(k)?'lock':''}">${v.n}<small>${locked(k)?'🔒 desde el 21 de mayo de 2028':v.gen?'Mayo 2028':'Febrero 2028'}</small></button>`).join('');
+  $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lv=b.dataset.l;if(!years(S.lv).includes(S.year))S.year='2028';S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
+function yrBar(){const lk=locked(S.lv);$('yr').innerHTML=lk?'':years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}">${y}</button>`).join('');
+  $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
+function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=!vote&&o.value!=='win'&&o.value!=='mar');if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
+  const ps=new Set();for(const y of L[S.lv].ys)for(const id of allIds()){const r=rec(S.lv,y,id);for(const l of lines(r))ps.add(l.party);if(r&&r.blocs)r.blocs.forEach(b=>ps.add(b[0]))}
+  const P=[...ps].sort();if(!P.includes(S.party))S.party=P.includes('PRM')?'PRM':P[0];
+  $('party').innerHTML=P.map(p=>`<option ${p===S.party?'selected':''}>${esc(p)}</option>`).join('');$('party').hidden=!(vote&&(S.mode==='str'||S.mode==='swg'));
+  const F=years(S.lv).filter(y=>y!==S.year&&y!=='2028');if(!F.includes(S.from))S.from=F[F.length-1];$('from').innerHTML=F.map(y=>`<option ${y===S.from?'selected':''}>${y}</option>`).join('');$('from').hidden=!(vote&&S.mode==='swg')}
+$('mode').onchange=e=>{S.mode=e.target.value;modeBar();recolor()};$('party').onchange=e=>{S.party=e.target.value;recolor()};$('from').onchange=e=>{S.from=e.target.value;recolor()};
+
+function bars(t,max){return t.arr.slice(0,max||8).map((c,i)=>`<div class="row"><span class="sw" style="background:${swBg(c.lead)}"></span><span>${i===0?'<b>':''}${esc(c.lab)}${i===0?' ✓</b>':''}${c.lead!==c.k?` <span class="note">más votos: ${esc(c.lead)}</span>`:''}</span><span class="num">${t.seatMode?`<b>${c.seats}</b> esc. · `:''}${pct(c.s)} · ${fmt(c.v)}</span><span class="bar"><i style="width:${(c.s*100).toFixed(1)}%;background:${colOf(c.lead)}"></i></span></div>`).join('')}
+function seatSq(t){return `<div class="sq">${t.arr.flatMap(c=>Array(c.seats).fill(`<i style="background:${colOf(c.lead)}" title="${esc(c.lab)}"></i>`)).join('')}</div>`}
+function dhTable(ci){const r=dh(ci.agr,ci.seats),wq=new Set(r.win.map(w=>w.s+'|'+w.d)),k=ci.seats,tot=ci.agr.reduce((a,b)=>a+b[2],0);
+  return `<div class="scroll"><table class="t"><tr><th>${esc(ci.circ?(String(ci.circ).includes('·')?ci.circ:'Circ. '+ci.circ):'')}</th><th>Votos</th>${[...Array(Math.min(k,12))].map((_,i)=>`<th>÷${i+1}</th>`).join('')}<th>Esc.</th></tr>`+
+   ci.agr.slice().sort((a,b)=>b[2]-a[2]).filter(a=>a[2]/tot>.004||r.seats[a[0]]).map(([s,al,n])=>`<tr><td><span class="sw" style="background:${swBg(ck(s,ci.lead))}"></span> ${esc(s)}${al?'+':''}</td><td>${fmt(n)}</td>${[...Array(Math.min(k,12))].map((_,i)=>{const w=wq.has(s+'|'+(i+1));return `<td class="${w?'w':''}" style="${w?'background:'+colOf(ck(s,ci.lead)):''}">${fmt(n/(i+1))}</td>`}).join('')}<td><b>${r.seats[s]||0}</b></td></tr>`).join('')+'</table></div>'+
+   (r.flip?`<p class="note">Último escaño: <b>${esc(r.last.s)}</b>. ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos para quitárselo.</p>`:'')}
+
+function hemi(svg,cols,label){const dr=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const N=cols.length;let R=Math.min(W/2-4,H-26),r0=R*.36;
+  for(let pass=0;pass<2;pass++){
+  var rows=1,ns;for(rows=1;rows<30;rows++){const sp=(R-r0)/Math.max(rows-1,1)||R;const rs=[...Array(rows)].map((_,i)=>rows===1?(R+r0)/2:r0+(R-r0)*i/(rows-1));
+    const cap=rs.map(r=>Math.floor(Math.PI*r/(rows===1?R/3:sp))+1);if(cap.reduce((a,b)=>a+b,0)>=N){const tc=cap.reduce((a,b)=>a+b,0);ns=rs.map((r,i)=>({r,n:Math.floor(N*cap[i]/tc)}));let left=N-ns.reduce((a,b)=>a+b.n,0);for(let i=ns.length-1;left>0;i=(i-1+ns.length)%ns.length){ns[i].n++;left--}break}}
+  var sp=(R-r0)/Math.max(rows-1,1),dot=Math.min(sp*.42,R/8);if(pass===0){R=Math.min(W/2-dot-4,H-26-2*dot);r0=R*.36}}
+  const cx=W/2,cy=H-20-dot,pts=[];
+  for(const {r,n} of ns)for(let j=0;j<n;j++){const a=Math.PI-(n===1?Math.PI/2:Math.PI*j/(n-1));pts.push({a,x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)})}
+  pts.sort((p,q)=>q.a-p.a||Math.hypot(p.x-cx,p.y-cy)-Math.hypot(q.x-cx,q.y-cy));
+  svg.innerHTML=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${dot.toFixed(1)}" fill="${cols[i]||'var(--line)'}"/>`).join('')+
+   `<line x1="${cx}" x2="${cx}" y1="${cy-R-dot}" y2="${cy-r0+dot}" stroke="var(--ink)" stroke-dasharray="3 3" stroke-width="1.2"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="${Math.max(18,Math.min(40,r0*.55))}" font-weight="800" fill="var(--ink)">${label}</text>`};
+  requestAnimationFrame(dr);if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._dr&&svg._dr());svg._ro.observe(svg)}svg._dr=dr}
+
+
+/* classroom-style chamber: dais in front, rows of seats, centre aisle; stepped lines at 50%+1 and 2/3 */
+function classroom(parts,N,title){const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),sen=N<=40;
+  const cols=sen?8:Math.ceil(Math.sqrt(N*1.9)),rows=Math.ceil(N/cols),half=Math.ceil(cols/2),s=sen?22:12,g=sen?3:2.2,dh=sen?6:4,rg=sen?14:7,pg=sen?10:0,aisle=sen?46:30,th=(sen?13:9)*Math.PI/180;
+  const seq=parts.flatMap(([f,n])=>Array(n).fill(f)),pts=[];
+  for(let i=0;i<N;i++){const r=Math.floor(i/cols),c=i%cols,left=c<half,d=left?half-1-c:c-half;
+    const off=aisle/2+d*(s+g)+Math.floor(d/2)*pg+s/2,x=left?-off:off,y=r*(s+dh+rg)+s/2+dh,px=left?-aisle/2:aisle/2,a=left?-th:th;
+    pts.push({i,f:seq[i],x,y:y+Math.abs(x-px)*Math.tan(th),deg:a*180/Math.PI})}
+  const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),maxY=Math.max(...pts.map(p=>p.y));
+  const M=sen?66:72,top=54,ox=M-minX+s,W=maxX-minX+2*s+2*M,H=top+maxY+s+12,cx=ox;
+  let o=`<svg class="cls" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="${esc(title)}: ${N} escaños, mayoría ${maj}, dos tercios ${two}">`;
+  o+=`<path d="M${cx-aisle/2+3} ${top-8}H${cx+aisle/2-3}V${H}H${cx-aisle/2+3}Z" fill="#b4232e" opacity=".13"/>`;
+  const dw=Math.min(W*.36,170);o+=`<rect x="${cx-dw/2}" y="10" width="${dw}" height="24" rx="4" fill="var(--line)"/><text x="${cx}" y="26.5" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mute)">Presidencia</text>`;
+  const flag=x=>`<g transform="translate(${x},12)"><rect width="9" height="6" fill="#002d62"/><rect x="9" width="9" height="6" fill="#ce1126"/><rect y="6" width="9" height="6" fill="#ce1126"/><rect x="9" y="6" width="9" height="6" fill="#002d62"/><rect x="8" width="2" height="12" fill="#fff"/><rect y="5" width="18" height="2" fill="#fff"/></g>`;
+  o+=flag(cx-dw/2-26)+flag(cx+dw/2+8);
+  for(const p of pts){o+=`<g transform="translate(${(p.x+ox).toFixed(1)},${(p.y+top).toFixed(1)}) rotate(${p.deg.toFixed(1)})"><rect x="${-s/2-g/2-(sen&&p.i%2?pg/2:0)}" y="${-s/2-dh-1}" width="${s+g+(sen?pg/2:0)}" height="${dh}" rx="1" fill="var(--mute)" opacity=".45"/><rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s/4}" fill="${p.f?colOf(p.f):'var(--line)'}"><title>${esc(p.f||'Sin asignar')} · escaño ${p.i+1}</title></rect></g>`}
+  const tag=(t,lab,left,dash)=>{const p=pts[t-1],x=p.x+ox,y=p.y+top,tw=M-10,tx=left?4:W-4-tw;
+    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${p.deg.toFixed(1)})"><rect x="${-s/2-3}" y="${-s/2-3}" width="${s+6}" height="${s+6}" rx="${s/3}" fill="none" stroke="var(--ink)" stroke-width="2.5" ${dash?'stroke-dasharray="4 3"':''}/></g>`+
+      `<line x1="${left?tx+tw:tx}" x2="${left?x-s/2-4:x+s/2+4}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" ${dash?'stroke-dasharray="4 3"':''}/>`+
+      `<rect x="${tx}" y="${y-15}" width="${tw}" height="30" rx="6" fill="var(--ink)"/><text x="${tx+tw/2}" y="${y-1}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--bg)">${t}</text><text x="${tx+tw/2}" y="${y+11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--bg)">${lab}</text>`};
+  o+=tag(maj,'MAYORÍA',true,false)+tag(two,'2/3',false,true)+'</svg>';
+  return o+`<div class="thr"><span>Escaños llenados desde el frente hacia atrás: el recuadro marca el escaño ${maj}, que da la mayoría simple (50% + 1), y el ${two}, que da los dos tercios.</span></div>`}
+function thresholds(parts,N,lv){const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),block=N-two+1,[lf,ln]=parts[0]||['',0],rest=N-ln;
+  const verdict=ln>=two?`<b style="color:${colOf(lf)}">${esc(lf)}</b> tiene <b>dos tercios</b>: ${ln} escaños, el umbral es ${two}`:ln>=maj?`<b style="color:${colOf(lf)}">${esc(lf)}</b> tiene <b>mayoría simple</b>; le faltan ${two-ln} para los dos tercios`:`Nadie tiene mayoría: <b style="color:${colOf(lf)}">${esc(lf)}</b> necesita ${maj-ln} más`;
+  const opp=rest>=block?`La oposición junta (${rest}) <b>puede bloquear</b> los dos tercios (hacen falta ${block}).`:`La oposición junta (${rest}) <b>no alcanza</b> para bloquear los dos tercios: necesitaría ${block}.`;
+  return `<div style="position:relative;margin:26px 0 24px"><div class="meter" style="margin:0">${parts.map(([f,n])=>`<i style="display:block;width:${n/N*100}%;background:${colOf(f)}"></i>`).join('')}</div><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${maj/N*100}%"></span><span class="mk" style="position:absolute;top:-3px;height:24px;width:2px;background:var(--ink);left:${two/N*100}%"></span><span class="ml" style="left:${maj/N*100}%;top:-20px">mayoría ${maj}</span><span class="ml" style="left:${two/N*100}%">${two} dos tercios</span></div>
+   <div class="st">${verdict}.<br><span class="note" style="font-size:14px">${opp}</span></div>`}
+
+/* national composition for chamber levels */
+function chamber(lv,y){const t={},add=(f,n)=>t[f]=(t[f]||0)+n;
+  if(lv==='sen'){for(const id of allIds()){const T=tally(rec('sen',y,id));if(T&&T.win)add(T.win.lead,1)}return t}
+  const C=y==='2028'?Object.values(LIVE.dip):CONG[y].circs;
+  for(const c of C){const d=dh(c.agr,c.seats);for(const s in d.seats)if(d.seats[s])add(s,d.seats[s])}
+  if(y!=='2028'){(CONG[y].extFixed||[]).forEach(([s,n])=>add(s,n));CONG[y].nac.forEach(([s,n])=>add(s,n))}
+  return t}
+function nationalVotes(lv,y){const c={},al={};let tot=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(!T)continue;for(const a of T.arr){c[a.lead]=(c[a.lead]||0)+a.v;tot+=a.v}}
+  return {arr:Object.entries(c).map(([k,v])=>({k,lead:k,lab:k,v,s:v/tot})).sort((a,b)=>b.v-a.v),tot}}
+
+function pane(){const P=$('pane'),y=S.year,lv=S.lv;
+  if((lv==='alc'||lv==='dir')&&y==='2028'&&!S.sel){if(!NP.D){P.innerHTML='<p class="note">Cargando el motor de proyección…</p>';npLoad();return}return projPane()}
+  if(lv==='dir'&&!NP.D){P.innerHTML='<p class="note">Cargando distritos municipales…</p>';npLoad();return}
+  if(locked(lv)){P.innerHTML=`<div class="wait"><b>🔒 ${L[lv].n}: se activa el domingo 21 de mayo de 2028</b>Ese día se vota presidente, senadores y diputados. En febrero solo hay elecciones municipales (alcaldías y regidores). Faltan ${days(GEN_DAY)} días.</div><p class="note">Para ensayar con resultados de años anteriores, activa el modo ensayo en «Ajustes», debajo del mapa.</p>`;return}
+  if(S.sel)return unitPane();
+  let h=`<h2>${L[lv].n} · ${y}</h2>`;
+  const reported=allIds().filter(id=>rec(lv,y,id)).length;
+  if(y==='2028'&&!reported){h+=`<div class="wait"><b>Aún no hay votos de 2028</b>${L[lv].gen?'21 de mayo':'20 de febrero'} de 2028 · faltan ${days(L[lv].gen?GEN_DAY:MUNI_DAY)} días. Toca cualquier ${L[lv].u==='mun'?'municipio':'provincia'} para ver su historial.</div>`;
+    const py=prevYear(lv);h+=`<h3>Punto de partida: ${py}</h3>`+natBlock(lv,py);P.innerHTML=h;afterNat(lv,py);return}
+  h+=natBlock(lv,y);P.innerHTML=h;afterNat(lv,y)}
+
+function projPane(){const P=$('pane'),lv=S.lv,kind=lv,N=NP.D[kind].units.length,showProj=NP.mode==='ens'||NP.bul.length;
+  let h=`<h2>${L[lv].n} · 2028</h2><div class="yrs" id="npm" style="margin:8px 0"><button data-m="live" aria-pressed="${NP.mode==='live'}">En vivo</button><button data-m="ens" aria-pressed="${NP.mode==='ens'}">Ensayo 2024</button></div>`;
+  if(NP.mode==='ens')h+=`<div class="st"><div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="npplay" style="min-width:96px">${NP.playing?'❚❚ Pausa':'▶ Reproducir'}</button><input type="range" id="nppct" min="0" max="100" step="1" value="${NP.pct}" style="flex:1;accent-color:var(--pick)" aria-label="Porcentaje de colegios"><b style="font-family:Oswald;font-size:22px;min-width:52px;text-align:right">${NP.pct}%</b></div><p class="note" style="margin:6px 0 0">Los colegios reales del 18 de febrero de 2024 entran en el orden en que llegaron. El modelo solo conoce 2020 y lo contado hasta ese momento.</p></div>`;
+  if(!showProj){h+=`<div class="wait"><b>Aún no hay boletines de 2028</b>20 de febrero de 2028 · faltan ${days(MUNI_DAY)} días. Carga boletines de la JCE (texto o PDF) en el recuadro debajo del mapa, o prueba el ensayo con la noche de 2024.</div>`;P.innerHTML=h+'<h3>Punto de partida: 2024</h3>'+natBlockSafe(lv);wireNP();return}
+  const M=npModel(kind),R_=M.out.res,cnt={},nat={};let wT=0,comp=0,tot=0,fin=0,hits=0,has=0;const tr=NP.mode==='ens'?npTruth(kind):null;
+  R_.forEach((r,u)=>{const pr=projRec(kind,u);if(!pr)return;const t=tally(pr),k=t.win.lead,cl=r.has?npClass(r):'reñido';const c=cnt[k]||(cnt[k]={k,firm:0,prob:0,disp:0});
+    if(cl==='cerrado'||cl==='seguro')c.firm++;else if(cl==='probable')c.prob++;else c.disp++;if(r.final)fin++;if(r.has)has++;if(tr&&r.leader===tr[u])hits++;
+    const w=r.projVal||0;wT+=w;for(const a of t.arr){nat[a.lead]=(nat[a.lead]||0)+w*a.s}comp+=M.st[u].computed;tot+=M.st[u].total||M.cfg.units[u].totalCol});
+  const L2=Object.values(cnt).sort((a,b)=>(b.firm+b.prob+b.disp)-(a.firm+a.prob+a.disp)),n=L2.reduce((a,c)=>a+c.firm+c.prob+c.disp,0);
+  h+=`<div class="facts"><div><span>Colegios</span><b>${(comp/Math.max(tot,1)*100).toFixed(1)}%</b></div><div><span>Con datos</span><b>${has}/${N}</b></div><div><span>Cerradas</span><b>${fin}</b></div></div>`;
+  h+=`<h3>${kind==='alc'?'Alcaldías':'Direcciones'} proyectadas (${n})</h3>`+L2.slice(0,7).map(c=>{const T=c.firm+c.prob+c.disp;return `<div class="row"><span class="sw" style="background:${swBg(c.k)}"></span><span><b>${esc(c.k)}</b> <span class="note">${c.firm} seguras · ${c.prob} probables · ${c.disp} en disputa</span></span><span class="num"><b>${T}</b></span><span class="bar" style="display:flex"><i style="width:${c.firm/N*100}%;background:${colOf(c.k)}"></i><i style="width:${c.prob/N*100}%;background:${colOf(c.k)};opacity:.6"></i><i style="width:${c.disp/N*100}%;background:${colOf(c.k)};opacity:.3"></i></span></div>`}).join('');
+  if(tr)h+=`<div class="st">Ganador proyectado correcto en <b>${hits} de ${N}</b> frente al resultado final de 2024 (${(hits/N*100).toFixed(0)}%).</div>`;
+  const V=Object.entries(nat).map(([k,v])=>({k,lead:k,lab:k,v,s:v/wT})).sort((a,b)=>b.v-a.v);h+=`<h3>Voto proyectado sumado</h3>`+bars({arr:V,tot:wT},5);
+  const tight=R_.map((r,u)=>({r,u})).filter(x=>!x.r.final&&x.r.has).sort((a,b)=>(a.r.conf??.5)-(b.r.conf??.5)||a.r.margin-b.r.margin).slice(0,8);
+  h+=`<h3>Las más reñidas</h3><ul class="jl">${tight.map(({r,u})=>{const id=kind==='alc'?NP.D.geo.alc[u]:'dm:'+u,pr=projRec(kind,u),t=tally(pr);return `<li><button class="back" data-id="${esc(id)}" style="min-height:32px;color:var(--ink)"><b>${esc(nameOf(id).name)}</b></button> · <span class="sw" style="background:${swBg(t.win.lead)}"></span> ${esc(t.win.lab)} por ${r.margin.toFixed(1)} pts · ${NP_CLS[pr.cls]} · ${pr.pct}% contado</li>`}).join('')}</ul>`;
+  P.innerHTML=h;wireNP();P.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id))}
+function natBlockSafe(lv){if(lv==='dir'){const w={};NP.D.dir.units.forEach((_,u)=>{const t=tally(dirRec(u));if(t&&t.win)w[t.win.lead]=(w[t.win.lead]||0)+1});return `<div>${Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${n}</span>`).join('')}</div>`}return natBlock(lv,prevYear(lv))}
+function wireNP(){const P=$('pane');P.querySelectorAll('#npm button').forEach(b=>b.onclick=()=>{NP.mode=b.dataset.m;if(NP.mode!=='ens')npPlay(false);status();recolor();pane()});
+  const pl=$('npplay');if(pl)pl.onclick=()=>npPlay(!NP.playing);const sl=$('nppct');if(sl)sl.oninput=e=>{NP.pct=+e.target.value;npPlay(false);status();recolor();pane()}}
+function natBlock(lv,y){
+  if(lv==='dir')return natBlockSafe('dir');
+  if(lv==='sen'||lv==='dip'){const t=chamber(lv,y),fs=Object.keys(t).sort((a,b)=>t[b]-t[a]),N0=fs.reduce((a,f)=>a+t[f],0),N=lv==='sen'?32:(y==='2028'?170:190),parts=fs.map(f=>[f,t[f]]);
+    let h=thresholds(parts,N,lv)+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto estimado proporcional al padrón, mínimo 2 por provincia, hasta que la JCE publique el oficial), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
+    if(lv==='dip'){const C=y==='2028'?Object.values(LIVE.dip):CONG[y].circs;const J=C.map(c=>({c,r:dh(c.agr,c.seats)})).filter(x=>x.r.flip).sort((a,b)=>a.r.flip.n-b.r.flip.n).slice(0,8);
+      h+=`<h3>Escaños en juego</h3><ul class="jl">${J.map(({c,r})=>`<li><b>${esc(c.id)}</b>: último escaño ${esc(r.last.s)}; ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos</li>`).join('')}</ul>`}
+    return h}
+  if(lv==='reg'){const s={};let N=0,maj={};for(const id of allIds()){const T=tally(rec('reg',y,id));if(!T)continue;for(const a of T.arr){s[a.lead]=(s[a.lead]||0)+a.seats;N+=a.seats}if(T.win.seats*2>T.seats)maj[T.win.lead]=(maj[T.win.lead]||0)+1}
+    const fs=Object.keys(s).filter(f=>s[f]).sort((a,b)=>s[b]-s[a]);
+    return `<p><span style="font-size:40px;font-weight:800">${fmt(N)}</span> regidores</p>${fs.map(f=>`<div class="row"><span class="sw" style="background:${swBg(f)}"></span><span><b>${esc(f)}</b></span><span class="num"><b>${s[f]}</b> · mayoría en ${maj[f]||0} concejos</span><span class="bar"><i style="width:${(s[f]/N*100).toFixed(1)}%;background:${colOf(f)}"></i></span></div>`).join('')}`}
+  const w={};let n=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(T&&T.win){w[T.win.lead]=(w[T.win.lead]||0)+1;n++}}
+  const fs=Object.keys(w).sort((a,b)=>w[b]-w[a]),V=nationalVotes(lv,y);
+  let h=`<h3>${lv==='pres'?'Municipios ganados':'Alcaldías ganadas'} (${n})</h3><div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${w[f]}</span>`).join('')}</div>`;
+  h+=`<h3>Votos sumados de ${lv==='pres'?'todos los municipios':'las 158 alcaldías'}</h3>`+bars(V,6);
+  if(lv==='pres'){const top=V.arr[0];h+=`<p class="note">${top&&top.s>.5?`${esc(top.k)} y aliados supera el 50% + 1: ganaría en primera vuelta.`:'Nadie supera el 50% + 1: habría segunda vuelta el 25 de junio de 2028.'} El total excluye el voto del exterior.</p>`}
+  return h}
+function afterNat(){}
+
+function unitPane(){const P=$('pane'),lv=S.lv,id=S.sel,p=nameOf(id),ys=years(lv);const y=S.showYear||S.year;
+  const r=rec(lv,y,id),t=tally(r);
+  let h=`<button class="back" id="back">← Todo el país</button><h2>${esc(p.name)}</h2><p class="note">${p.prov?esc(p.prov)+' · ':''}${L[lv].n}</p>`+(lv==='alc'||lv==='reg'||lv==='dir'?fichaHTML(id):'');
+  h+=`<div class="yrs" id="uy">${ys.slice().reverse().map(z=>`<button data-y="${z}" aria-pressed="${z===y}">${z}</button>`).join('')}</div>`;
+  if(r&&r.proj){const cls=r.has?r.cls:'sin datos';h+=`<div class="st"><b>${r.has?NP_CLS[cls]:'Sin colegios todavía'}</b>${r.has?` · confianza ${Math.round((r.final?1:r.conf||.5)*100)}%`:''}<br><span class="note" style="font-size:14px">${r.comp} de ${r.totc} colegios (${r.pct}%) · ${NP.mode==='ens'?'ensayo con la noche de 2024':'en vivo'}. Porcentajes = proyección del resultado final.</span></div>`;
+    if(NP.mode==='ens'&&S.lv==='alc'){const T=tally(rec('alc','2024',id));if(T)h+=`<p class="note">Resultado real 2024: <b>${esc(T.win.lab)}</b> ${pct(T.win.s)}</p>`}}
+  if(!t){h+=y==='2028'?`<div class="wait"><b>2028: sin votos todavía</b>${L[lv].gen?'21 de mayo':'20 de febrero'} de 2028. Mientras tanto, compáralo con años anteriores.</div>`:'<p class="note">Sin datos para este año.</p>';
+    const py=prevYear(lv),pt=tally(rec(lv,py,id));if(y==='2028'&&pt)h+=`<h3>Último resultado (${py})</h3>`+(pt.seatMode?seatSq(pt):'')+bars(pt,5)}
+  else{
+    if(!t.seatMode)h+=`<div class="facts"><div><span>Votos válidos</span><b>${fmt(t.tot)}</b></div><div><span>Margen</span><b>${pct(t.mar)}</b></div><div><span>${r.pct!=null?'Escrutado':'Participación'}</span><b>${r.pct!=null?r.pct+'%':t.turn?pct(t.turn):'–'}</b></div></div>`;
+    else h+=`<p><b style="font-size:28px">${t.seats}</b> escaños · ${t.win.seats*2>t.seats?`mayoría de ${esc(t.win.lead)}`:'sin mayoría absoluta'}</p>`+seatSq(t);
+    h+=bars(t);
+    if(t.seatMode)h+=`<details><summary>Tabla D'Hondt</summary>${r.circs.map(dhTable).join('')}</details>`;
+    const ls=lines(r);if(ls.length&&(r.blocs||ls.some(l=>l.bloc)))h+=`<details><summary>Votos por partido (${ls.length})</summary>${ls.slice().sort((a,b)=>b.votes-a.votes).map(l=>`<div class="row" style="margin:3px 0"><span class="sw" style="background:${swBg(l.party)}"></span><span>${esc(l.party)}${l.bloc?` <span class="note">en ${esc(l.bloc)} y aliados</span>`:''}</span><span class="num">${l.ap?'≈':''}${fmt(l.votes)}</span></div>`).join('')}</details>`}
+  const others=ys.filter(z=>z!==y&&rec(lv,z,id));
+  if(others.length){if(!others.includes(S.cmp))S.cmp=others[others.length-1];
+    h+=`<h3>Comparar ${y} con <select id="cmp" aria-label="Año a comparar">${others.map(z=>`<option ${z===S.cmp?'selected':''}>${z}</option>`).join('')}</select></h3>`+cmpTable(lv,id,y,S.cmp)}
+  h+=`<h3>Historial</h3><div class="hist"><svg id="hs"></svg></div><div id="hk" class="note"></div>`;
+  P.innerHTML=h;
+  $('back').onclick=()=>{S.sel=null;S.showYear=null;recolor();pane()};
+  P.querySelectorAll('#uy button').forEach(b=>b.onclick=()=>{S.showYear=b.dataset.y;unitPane()});
+  if($('cmp'))$('cmp').onchange=e=>{S.cmp=e.target.value;unitPane()};
+  hist($('hs'),$('hk'),lv,id)}
+
+function fichaHTML(id){const d=FICHA[id];if(!d)return '';const nf=n=>n==null?'–':Math.round(n).toLocaleString('es-DO'),pc_=n=>n==null?'–':(n*100).toFixed(1)+'%';
+  const g=d.pop10?d.pop22/d.pop10-1:null,dens=d.area?d.pop22/d.area:null,b=d.b26||{},e=d.e25||{},pcap=b.total&&d.pop22?b.total/d.pop22:null;
+  return `<details class="st" style="margin-top:6px"><summary style="font-size:15px">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'} 2024–2028: <b>${esc(d.officer||'–')}</b> <span class="sw" style="background:${swBg(d.officerParty)}"></span> ${esc(d.officerParty||'')}</summary>
+   <div class="facts"><div><span>Habitantes 2022</span><b>${nf(d.pop22)}</b></div><div><span>Desde 2010</span><b>${g==null?'–':(g>0?'+':'')+pc_(g)}</b></div><div><span>Hab. por km²</span><b>${nf(dens)}</b></div>
+   <div><span>SISMAP</span><b>${d.sismap==null?'–':Math.round(d.sismap*100)}</b><span>${esc(d.sismapRank||'')}</span></div><div><span>Presupuesto 2026</span><b>${b.total?'RD$'+nf(b.total/1e6)+' M':'–'}</b><span>${pcap?'RD$'+nf(pcap)+' por habitante':''}</span></div><div><span>Ingresos propios 2025</span><b>${e.own?'RD$'+nf(e.own/1e6)+' M':'–'}</b><span>${e.rec&&e.own?pc_(e.own/e.rec)+' de lo recibido':''}</span></div></div>
+   ${d.council?`<p class="note">${esc(d.council.body)}: ${d.council.seats} · ${d.council.blocs.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`:''}
+   <p class="note">Ficha del Navegador Municipal (piloto de 5 provincias): ONE, censos 2022 y 2010; MAP, SISMAP; DIGEPRES, presupuesto 2026 y ejecución 2025; JCE.${d.note?' '+esc(d.note):''}</p></details>`}
+function cmpTable(lv,id,a,b){const A=tally(rec(lv,a,id)),B=tally(rec(lv,b,id));if(!B)return '';
+  if(!A)return `<p class="note">En ${b}: ${esc(B.win.lab)} ${B.seatMode?`${B.win.seats} de ${B.seats} escaños`:pct(B.win.s)}.</p>`;
+  const ks=[...new Set([...A.arr,...B.arr].map(c=>c.lead))].slice(0,7);const get=(T,k)=>T.arr.filter(c=>c.lead===k).reduce((o,c)=>({s:o.s+c.s,seats:o.seats+(c.seats||0)}),{s:0,seats:0});
+  return `<table class="t"><tr><th>Partido</th><th>${b}</th><th>${a}</th><th>Cambio</th></tr>${ks.map(k=>{const x=get(B,k),z=get(A,k),d=A.seatMode?z.seats-x.seats:(z.s-x.s)*100;
+    return `<tr><td><span class="sw" style="background:${swBg(k)}"></span> ${esc(k)}</td><td>${A.seatMode?x.seats:pct(x.s)}</td><td><b>${A.seatMode?z.seats:pct(z.s)}</b></td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${A.seatMode?d:d.toFixed(1)+' pts'}</td></tr>`}).join('')}</table>
+    <p class="note">${A.win.lead!==B.win.lead?`<b>Cambio de manos:</b> ${esc(B.win.lead)} (${b}) → ${esc(A.win.lead)} (${a}).`:`${esc(A.win.lead)} retiene.`}</p>`}
+function hist(s,key,lv,id){const ys=years(lv).filter(y=>rec(lv,y,id)),top=new Map();
+  for(const y of ys){const t=tally(rec(lv,y,id));if(t)t.arr.slice(0,3).forEach(c=>top.set(c.lead,1))}
+  const ks=[...top.keys()].slice(0,5),sh=(y,k)=>{const t=tally(rec(lv,y,id));return t?t.arr.filter(c=>c.lead===k).reduce((a,c)=>a+c.s,0):null};
+  const dr=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||ys.length<1)return;const x=d3.scalePoint(ys,[34,W-14]).padding(ys.length<2?.5:0),yy=d3.scaleLinear([0,Math.max(.6,...ks.flatMap(k=>ys.map(z=>sh(z,k)||0)))],[H-22,8]);
+    let h=[0,.25,.5].map(v=>`<line x1="34" x2="${W-14}" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--line)"/><text x="0" y="${yy(v)+4}" font-size="12" fill="var(--mute)">${v*100}%</text>`).join('')+ys.map(z=>`<text x="${x(z)}" y="${H-4}" font-size="12" text-anchor="middle" fill="var(--mute)">${z}</text>`).join('');
+    for(const k of ks){const pts=ys.map(z=>[z,sh(z,k)]).filter(p=>p[1]>0);h+=`<polyline fill="none" stroke="${colOf(k)}" stroke-width="2.5" points="${pts.map(p=>x(p[0])+','+yy(p[1])).join(' ')}"/>`+pts.map(p=>`<circle cx="${x(p[0])}" cy="${yy(p[1])}" r="3.5" fill="${colOf(k)}"/>`).join('')}
+    s.innerHTML=h};
+  dr();new ResizeObserver(dr).observe(s);key.innerHTML=ks.map(k=>`<span style="white-space:nowrap;margin-right:10px"><span class="sw" style="background:${swBg(k)};width:10px;height:10px"></span> ${esc(k)}</span>`).join('')+(L[lv].seat?'<br>Porcentaje de votos de cada agrupación':'')}
+
+function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane()}
+function names(){if(L[S.lv].u==='dm'){$('names').innerHTML=NP.D?NP.D.dir.units.map((_,i)=>{const p=dmName(i);return `<option value="${esc(p.name+' ('+p.prov+')')}">`}).join(''):'';return}$('names').innerHTML=(L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.values(EXTRA_U)]:PRV.features.map(f=>f.properties)).map(p=>`<option value="${esc(p.name+(p.prov?' ('+p.prov+')':''))}">`).join('');
+}
+$('q').onchange=e=>{const v=norm(e.target.value);if(L[S.lv].u==='dm'&&NP.D){const i=NP.D.dir.units.findIndex((_,i)=>{const p=dmName(i);return norm(p.name+' ('+p.prov+')')===v||norm(p.name).startsWith(v)});if(i>=0){pick('dm:'+i);const p=NP.D.geo.dir[i],xy=proj([p[0],p[1]]);const W=fig.clientWidth,H=fig.clientHeight;svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-8*xy[0],H/2-8*xy[1]).scale(8))}return}const us=L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))]:PRV.features.map(f=>f.properties);
+  const p=us.find(p=>norm(p.name+(p.prov?' ('+p.prov+')':''))===v)||us.find(p=>norm(p.name).startsWith(v));if(!p)return;pick(p.id);const f=units().find(f=>f.properties.id===p.id);if(f)zoomTo([f],4)};
+function all(){lvBar();yrBar();modeBar();status();names();draw();pane()}
+
+/* ---------- live 2028 ---------- */
+function parseBol(t){const out=[];let need=0,m,bloc='';const num=r=>(m=t.match(r))?+m[1].replace(/,/g,''):null;
+  const lv=/REGIDOR/i.test(t)?'reg':/DIPUTAD/i.test(t)?'dip':/SENADOR/i.test(t)?'sen':/PRESIDENT/i.test(t)?'pres':/ALCALD/i.test(t)?'alc':null;
+  const prov=(m=t.match(/Provincia\s*:\s*\d*\s*([^\n]+?)(?:\s+(?:Circunscripci[oó]n|Distrito Municipal)\s*:.*)?\s*$/im))?m[1].trim():null;
+  const mun=(m=t.match(/Municipio\s*:\s*\d*\s*([^\n]+?)\s*$/im))?m[1].trim():null,circ=(m=t.match(/Circunscripci[oó]n\s*:\s*(\d+)/i))?+m[1]:null;
+  const pc=(m=t.match(/COLEGIOS COMPUTADOS\s*:\s*[\d,]+\s+([\d.]+)\s*%/i))?+m[1]:null;
+  for(const l of t.split(/\r?\n/)){if(l.includes(':'))continue;const x=l.trim().match(/^(?:\d{1,2}\s+)?(.+?)\s+([\d][\d,]*)((?:\s+[\d,.]+%?)*)\s*$/);if(!x||/[a-zñ]/.test(x[1]))continue;const name=x[1].trim(),v=+x[2].replace(/,/g,'');
+    const al=/\bY ALIADOS\b/i.test(name);let sig;
+    if(al){const after=name.split(/\bY ALIADOS\b/i)[1].trim();sig=after||name.replace(/\s*\bY ALIADOS\b.*$/i,'').trim()}else{const tk=name.split(/\s+/);sig=tk.length>2?tk.slice(-1)[0]:name}
+    sig=SIGN[sig.toUpperCase()]||sig.toUpperCase();if(/^(TOTAL|VOTOS|COLEGIOS)/.test(sig))continue;
+    if(need>0){out.push([sig,bloc,v,1]);need-=v;continue}
+    if(al){bloc=sig;need=v;out.push([sig,'#',v])}else out.push([sig,'',v])}
+  return {lv,prov,mun,circ,pct:pc,val:num(/VOTOS VALIDOS\s*:\s*([\d,]+)/i),nul:num(/VOTOS NULOS\s*:\s*([\d,]+)/i),emit:num(/VOTOS EMITIDOS\s*:\s*([\d,]+)/i),reg:num(/TOTAL DE INSCRITOS\s*:\s*([\d,]+)/i),rows:out}}
+function findMun(prov,mun){const pn=norm(PALIAS[norm(prov)]||prov),mn=norm(MALIAS[norm(mun)]||mun);const all_=[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))];
+  const c=all_.filter(p=>norm(p.name)===mn);return (c.find(p=>norm(p.prov)===pn)||(c.length===1?c[0]:null))?.id}
+function findProv(prov){const pn=norm(PALIAS[norm(prov)]||prov);return PRV.features.find(f=>norm(f.properties.id)===pn)?.properties.id}
+
+function npPrev(){const o={};for(const k of ['alc','dir']){o[k]={};const ls=npLive(k);ls.st.forEach((s,u)=>{if(s.computed>0)o[k][u]={computed:s.computed}})}return o}
+function npCommit(recs,label){const v=Bulletin.validate(recs,NP.D,npPrev());if(!v.ok.length)return {n:0,v};for(const s of v.newParties)npEnsureParty(s);
+  const rs=v.ok.map(o=>({kind:o.kind,u:o.u,computed:o.rec.computed,total:o.total,parties:o.rec.parties.map(p=>[p.sig,p.votes,p.bloc||null])}));for(const r of rs)for(const p of r.parties)if(p[2])npEnsureBloc(p[2]);
+  NP.bul.push({id:Date.now()+'-'+NP.bul.length,label,time:new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),recs:rs});saveBul();NP.mc={};NP.mode='live';npPlay(false);
+  const k=rs[0].kind;S.lv=k;S.year='2028';S.sel=rs.length===1?(k==='alc'?NP.D.geo.alc[rs[0].u]:'dm:'+rs[0].u):null;S.showYear=null;all();return {n:rs.length,v}}
+function npMsg(res,src){const w=res.v.issues.filter(i=>i.lvl!=='info').map(i=>i.msg);return res.n?`${src}: ${res.n} ${res.n===1?'unidad':'unidades'} cargadas en la proyección.${w.length?' Avisos: '+w.slice(0,4).join(' '):''}`:`${src}: nada nuevo que cargar. ${res.v.issues.map(i=>i.msg).slice(0,3).join(' ')}`}
+$('bfile').onchange=async e=>{const M=$('pmsg');if(!NP.D){await npLoad()}const all_=[];let txt='';
+  for(const f of e.target.files){try{if(/\.pdf$/i.test(f.name)){M.textContent='Leyendo '+f.name+'…';pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+      const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise,pages=[];
+      for(let p=1;p<=doc.numPages;p++){if(p%10===0)M.textContent=`Leyendo ${f.name}: página ${p} de ${doc.numPages}`;const pg=await doc.getPage(p),tc=await pg.getTextContent();pages.push(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width})))}
+      all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
+  e.target.value='';if(!all_.length){M.textContent='No encontré boletines de alcaldes ni directores en el archivo. Para otros niveles, pega el texto en el recuadro.';return}
+  M.textContent=npMsg(npCommit(all_,'Archivo'),'Archivo')};
+$('apply').onclick=async()=>{if(!NP.D)await npLoad();{const t=$('paste').value,out=Bulletin.parseAny(t);if(out.recs&&out.recs.length){$('pmsg').textContent=npMsg(npCommit(out.recs,'Pegado'),'Boletín');return}}
+  const p=parseBol($('paste').value),M=$('pmsg');if(!p.lv||!p.rows.length){M.textContent='No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.';return}
+  if(L[p.lv].gen&&locked(p.lv)){M.textContent=`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`;return}
+    const agr=p.rows.filter(r=>r[1]==='#'||(!r[3]&&r[1]==='')).map(r=>[r[0],r[1]==='#'?1:0,r[2]]);
+  let id,M2='';
+  if(p.lv==='sen')id=findProv(p.prov);
+  else if(p.lv==='dip'){const pv=findProv(p.prov);id=pv;if(pv){const cid=pv+(p.circ?' · C'+p.circ:'');const base=CONG['2024'].circs.find(c=>c.id===cid);if(!base){M.textContent=`No reconozco la circunscripción ${cid}.`;return}
+    LIVE.dip[cid]={id:cid,prov:pv,seats:CONG.seats28[cid]||base.seats,agr,lead:{},pct:p.pct};M2=` ${CONG.seats28[cid]} escaños según el reparto 2028 estimado (158 territoriales, proporcional al padrón), hasta que la JCE publique el oficial.`}}
+  else id=findMun(p.prov||'',p.mun||'');
+  if(!id){M.textContent=`No reconozco «${p.mun||p.prov||'?'}».`;return}
+  if(p.lv==='reg'){const base=X.reg['2024'][id]||[];const seats=(base.find(c=>c.circ===p.circ)||base[0]||{seats:5}).seats;const cur=LIVE.reg[id]||{circs:[]};cur.circs=cur.circs.filter(c=>c.circ!==p.circ).concat([{circ:p.circ,seats,agr}]);cur.pct=p.pct;LIVE.reg[id]=cur;M2=` Concejo de ${seats} regidores (tamaño de 2024).`}
+  else if(p.lv!=='dip'){const ls=p.rows.filter(r=>r[1]!=='#'||!p.rows.some(z=>z[1]===r[0])).map(r=>[r[0],r[1]==='#'?'':r[1],r[2]]);LIVE[p.lv][id]={lines:ls,pct:p.pct,val:p.val,nul:p.nul,emit:p.emit,reg:p.reg,lead:{}};
+    const L2=LIVE[p.lv][id];const mem={};for(const [pp,b,v] of L2.lines)if(b){(mem[b]=mem[b]||{})[pp]=v}for(const b in mem)L2.lead[b]=Object.entries(mem[b]).sort((a,c)=>c[1]-a[1])[0][0]}
+  saveLive();S.lv=p.lv;S.year='2028';S.sel=p.lv==='dip'?id:id;S.showYear=null;all();
+  M.textContent=`${L[p.lv].n} · ${nameOf(id).name}${p.circ?' C'+p.circ:''}: ${p.rows.filter(r=>r[1]!=='#').length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}. Mapa actualizado.${M2}`};
+$('clearlive').onclick=()=>{LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};NP.bul=[];saveBul();NP.mc={};saveLive();clearInterval(rehT);$('pmsg').textContent='Resultados 2028 borrados.';all()};
+let rehT=null;
+$('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(lv);
+  if(lv==='alc'||lv==='dir'){if(!NP.D)await npLoad();NP.mode='ens';NP.pct=0;S.year='2028';S.sel=null;all();npPlay(true);$('pmsg').textContent='Ensayo: la noche real del 18 de febrero de 2024 colegio a colegio, con la proyección en marcha. No son votos de 2028.';return}if(locked(lv)){$('pmsg').textContent='Activa el modo ensayo para ensayar este nivel.';return}
+  LIVE[lv]={};const ids=(lv==='dip'?CONG['2024'].circs.map(c=>c.id):allIds().filter(id=>rec(lv,src,id))).sort(()=>Math.random()-.5);let i=0;S.year='2028';S.sel=null;all();
+  $('pmsg').textContent=`Ensayo: los resultados reales de ${src} van entrando uno a uno como si fuera la noche de 2028. No son votos de 2028.`;
+  rehT=setInterval(()=>{for(let n=0;n<Math.max(1,Math.round(ids.length/40))&&i<ids.length;n++,i++){const id=ids[i];
+      if(lv==='dip'){const c=CONG['2024'].circs.find(c=>c.id===id);LIVE.dip[id]={...c,seats:CONG.seats28[id]||c.seats,pct:100}}else if(lv==='reg')LIVE.reg[id]={circs:X.reg[src][id],pct:100};else LIVE[lv][id]={...rec(lv,src,id),pct:100}}
+    status();recolor();pane();if(i>=ids.length){clearInterval(rehT);saveLive()}},700)};
+
+/* ---------- settings ---------- */
+$('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
+$('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
+
+window.__wall={NP,npModel,status,recolor,pane};
+/* ---------- load ---------- */
+Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi])=>{FICHA=fi;
+  MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=j.extra;DATA={alcalde:{},senador:{}};
+  for(const Lv in j.data)for(const y in j.data[Lv]){DATA[Lv][y]={};for(const id in j.data[Lv][y]){const r=j.data[Lv][y][id];DATA[Lv][y][id]={...r,lines:r.lines.map(([party,bloc,votes,ap])=>({party,bloc,votes,ap:!!ap}))}}}
+  for(const y in X.pres)for(const id in X.pres[y]){const r=X.pres[y][id];if(!r.blocs){r.lines=r.lines.map(([party,bloc,votes])=>({party,bloc,votes}))}else r.lines=r.lines.map(([party,bloc,votes])=>({party,bloc,votes}))}
+  ['PRM','PLD','FP','PRSC','PRD','BIS','DXC','FAMP','ALPAIS','PHD','JS','PLR','PCR','APD','PRSD','PUN','PQDC','UDC','PPG','PRI','OD','GENS','PED','PP','MODA'].forEach(colOf);
+  all();new ResizeObserver(()=>draw()).observe(fig);npLoad();
+}).catch(err=>{$('pane').innerHTML='<p class="note">No se pudieron cargar los datos.</p>';console.error(err)});
+}
+</script>
+
+<script>
+/* Modo estudio + telestrador */
+(()=>{const root=document.documentElement,sb=document.getElementById('studio');let prevTheme=null;
+ function studio(on){on=on??!root.classList.contains('studio');root.classList.toggle('studio',on);sb.setAttribute('aria-pressed',on);sb.textContent=on?'Salir del estudio':'Modo estudio';
+  if(on){prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','dark');try{root.requestFullscreen&&!document.fullscreenElement&&root.requestFullscreen().catch(()=>{})}catch(e){}}
+  else{prevTheme?root.setAttribute('data-theme',prevTheme):root.removeAttribute('data-theme');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+  setTimeout(()=>{window.dispatchEvent(new Event('resize'));size();window.__wall&&__wall.recolor()},80)}
+ sb.onclick=()=>studio();
+ const cv=document.getElementById('tele'),cx=cv.getContext('2d'),pen=document.getElementById('pen'),on=document.getElementById('penon');
+ let strokes=[],cur=null,col='#ffd400',drawing=false;
+ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);paint()}
+ function line(s){const p=s.p;if(!p.length)return;cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.shadowColor='#000a';cx.shadowBlur=6;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);
+  if(p.length<3){cx.lineTo(p[p.length-1][0]+.1,p[p.length-1][1])}else{for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;cx.quadraticCurveTo(p[i][0],p[i][1],mx,my)}cx.lineTo(p[p.length-1][0],p[p.length-1][1])}cx.stroke()}
+ function paint(){cx.clearRect(0,0,cv.width,cv.height);strokes.forEach(line);cur&&line(cur)}
+ new ResizeObserver(size).observe(cv);
+ function setDraw(v){drawing=v;cv.classList.toggle('on',v);pen.classList.toggle('open',v);on.setAttribute('aria-pressed',v)}
+ on.onclick=()=>setDraw(!drawing);
+ pen.querySelectorAll('.c').forEach(b=>b.onclick=()=>{col=b.dataset.c;pen.querySelectorAll('.c').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ document.getElementById('penundo').onclick=()=>{strokes.pop();paint()};
+ const clear=()=>{strokes=[];cur=null;paint()};document.getElementById('penclear').onclick=clear;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cur={c:col,w:root.classList.contains('studio')?8:6,p:[pt(e)]};paint()});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>cur.p.push(pt(v)));paint()});
+ const end=()=>{if(cur){strokes.push(cur);cur=null;paint()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='e')studio();else if(k==='d')setDraw(!drawing);else if(k==='c')clear();else if(k==='z'&&drawing){strokes.pop();paint()}
+  else if(e.key==='Escape'){if(drawing)setDraw(false);else if(strokes.length)clear()}});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('studio'))setTimeout(size,80)});
+ window.__studio={studio,setDraw,clear,get n(){return strokes.length}};
+})();
+</script>
+
+<script>
+/* Marca del canal: logo, color y título guardados solo en este navegador */
+(()=>{const K='rd-wall-brand',$=i=>document.getElementById(i),bar=document.querySelector('.topbar'),DEF=$('btitle').textContent;
+ let B={};try{B=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ const save=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(e){alert('El logo es demasiado grande para guardarlo; prueba con una imagen más ligera.')}};
+ function lum(hx){const c=[1,3,5].map(i=>parseInt(hx.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+ function apply(){const on=!!(B.logo||B.color||B.title)&&!/[?&]marca=0/.test(location.search);bar.classList.toggle('branded',on&&!!B.color);
+  if(B.color){bar.style.setProperty('--brand',B.color);bar.style.setProperty('--bink',lum(B.color)>.35?'#111':'#fff')}
+  $('blogo').hidden=!(on&&B.logo);if(B.logo)$('blogo').src=B.logo;$('btitle').textContent=on&&B.title?B.title:DEF;
+  $('mcol').value=B.color||'#13242e';$('mtit').value=B.title||''}
+ $('mlogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{B.logo=r.result;save();apply()};r.readAsDataURL(f)};
+ $('mcol').oninput=e=>{B.color=e.target.value;save();apply()};
+ $('mtit').oninput=e=>{B.title=e.target.value.trim();save();apply()};
+ $('mclear').onclick=()=>{B={};try{localStorage.removeItem(K)}catch(e){}bar.classList.remove('branded');apply()};
+ apply()})();
+</script>
+</body>
+</html>
