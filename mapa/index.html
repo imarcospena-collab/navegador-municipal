@@ -290,7 +290,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
   <div class="fig" id="fig">
     <svg id="map" role="img" aria-label="Mapa electoral"></svg>
     <div class="zoom"><button data-z="all">República Dominicana</button><button data-z="gsd">Gran Santo Domingo</button><button data-z="stg">Santiago</button></div>
-    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="dots">Escaños: un punto por escaño</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
+    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="dots">Escaños: un punto por escaño</option><option value="last">Último escaño en juego</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
       <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
     <div class="legend" id="legend"></div>
     <div class="tip" id="tip"></div>
@@ -447,15 +447,18 @@ function npPlay(on){NP.playing=on;clearInterval(NP.timer);if(on){if(NP.pct>=100)
 const svg=d3.select('#map');svg.append('defs').html('<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-opacity=".18" stroke-width="2"/></pattern>');const _svg2=0,g=svg.append('g'),gu=g.append('g'),gds=g.append('g'),gp=g.append('g'),gd=g.append('g'),gcirc=g.append('g').attr('class','circs').style('pointer-events','none'),gdot=g.append('g').attr('class','dots'),gdl=g.append('g').attr('class','dotlab').style('pointer-events','none'),_gdot0=g.append('g').remove(),gdot2=gdot.style('pointer-events','none');let curK=1;
 svg.append('defs').html(Object.entries(STRIPE).map(([k,[a,b]])=>`<pattern id="st-${k}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="${a}"/><rect width="3" height="8" fill="${b}"/></pattern>`).join(''));
 const proj=d3.geoMercator(),path=d3.geoPath(proj),fig=$('fig'),tip=$('tip');
-const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK);if(S.mode==='dots')layDots();if(S.lv==='dip')drawCircs()});svg.call(zoom);
+const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK);if(S.mode==='dots')layDots();if(S.lv==='dip')drawCircs();if(S.mode==='last')drawLast()});svg.call(zoom);
 const units=()=>L[S.lv].u==='prov'?PRV.features:MUN.features.filter(f=>!f.properties.new28||S.year==='2028');
 const geoOf=d=>S.year==='2028'&&d.geo28&&L[S.lv].u==='mun'?{type:'Feature',properties:d.properties,geometry:d.geo28}:d;
 const allIds=()=>L[S.lv].u==='dm'?(NP.D?NP.D.dir.units.map((_,i)=>'dm:'+i).filter(id=>!(hideLVdm()&&id==='dm:'+LVDM)):[]):L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties.id),...Object.keys(EXTRA_U)]:PRV.features.map(f=>f.properties.id);
 function nameOf(id){if(dmIdx(id)>=0&&NP.D)return dmName(dmIdx(id));const f=[...MUN.features,...PRV.features].find(f=>f.properties.id===id);return f?f.properties:(EXTRA_U[id]||{name:id})}
 const shownYear=()=>S.year;
-function fill(f){const id=f.properties.id,y=shownYear();if(S.mode==='dots')return 'var(--dotbase)';if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
+const BASE=()=>{const t=document.documentElement.getAttribute('data-theme');return (t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))?'#1f313b':'#e2e5de'};
+function fill(f){const id=f.properties.id,y=shownYear();if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
   if(!r&&y==='2028'&&S.ghost){r=ghostRec(S.lv,id);ghost=true}
-  const t=tally(r);if(!t||!t.win)return 'var(--land)';
+  const t=tally(r);if(!t||!t.win)return S.mode==='dots'||S.mode==='last'?BASE():'var(--land)';
+  if(S.mode==='dots'){const w=t.arr.slice().sort((a,b)=>b.v-a.v)[0];return d3.interpolateRgb(BASE(),colOf(w.lead))((ghost?.1:.18)+.5*Math.min(w.s/.65,1))}
+  if(S.mode==='last'){const L_=lastSeats(r);if(!L_.length)return BASE();const x=L_[0];return d3.interpolateRgb(BASE(),colOf(x.hold))((ghost?.1:.2)+.75*x.heat)}
   let c;if(!ghost&&S.mode==='str'&&L[S.lv].vote){const s=share(r,S.party);c=d3.interpolateRgb('#f4f4f0',colOf(S.party))(Math.min((s||0)/.6,1))}
   else if(!ghost&&S.mode==='swg'&&L[S.lv].vote){const a=share(rec(S.lv,S.from,id),S.party),b=share(r,S.party);if(a==null||b==null)return 'var(--land)';const d=b-a;c=d>=0?d3.interpolateRgb('#f4f4f0',colOf(S.party))(Math.min(d/.25,1)):d3.interpolateRgb('#f4f4f0','#8a5a2b')(Math.min(-d/.25,1))}
   else if(!ghost&&S.mode==='mar'){c=d3.interpolateRgb('#f4f4f0',colOf(t.win.lead))(.3+.7*Math.min((t.seatMode?(t.win.seats/(t.seats||1)-.3):t.mar)/.3,1))}
@@ -478,10 +481,24 @@ function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!MUN)return;pr
   gd.selectAll('circle').data(dms,d=>d.properties.id).join(en=>en.append('circle').attr('class','dm').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
     .attr('cx',d=>d.xy[0]).attr('cy',d=>d.xy[1]).attr('r',5.5/curK).attr('stroke-width',1.2/curK).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);
   gu.selectAll('path').style('pointer-events',L[S.lv].u==='dm'?'none':null);
-  gu.selectAll('path.sel').raise();drawCircs();buildDots();legend()}
+  gu.selectAll('path.sel').raise();drawCircs();buildDots();drawLast();legend()}
 const circFeats=()=>S.lv==='dip'?CIRCG.features.filter(f=>!(f.properties.only2024&&shownYear()==='2028')):[];
 function drawCircs(){const F=circFeats(),k=curK||1;const p=gcirc.selectAll('path').data(F,d=>d.properties.id);p.exit().remove();p.enter().append('path').merge(p).attr('d',path).attr('fill',d=>d.properties.shared?'url(#hatch)':'none').attr('stroke','var(--ink)').attr('stroke-opacity',.75).attr('stroke-dasharray',d=>`${5/k} ${3/k}`).attr('stroke-width',1.6/k);
-  const t=gcirc.selectAll('text').data(F,d=>d.properties.id);t.exit().remove();t.enter().append('text').merge(t).text(d=>d.properties.label).attr('x',d=>proj(d.properties.lp)[0]).attr('y',d=>proj(d.properties.lp)[1]).attr('font-size',(S.mode==='dots'?11:13)/Math.sqrt(k)).attr('text-anchor','middle').attr('font-family','Oswald,sans-serif').attr('font-weight',600).attr('fill','var(--ink)').attr('paint-order','stroke').attr('stroke','var(--bg)').attr('stroke-width',3/Math.sqrt(k)).style('display',S.mode==='dots'&&(!d3.select(this).datum||true)?null:null).style('display',d=>S.mode==='dots'&&!d.properties.shared?'none':null)}
+  const t=gcirc.selectAll('text').data(F,d=>d.properties.id);t.exit().remove();t.enter().append('text').merge(t).text(d=>d.properties.label).attr('x',d=>proj(d.properties.lp)[0]).attr('y',d=>proj(d.properties.lp)[1]).attr('font-size',(S.mode==='dots'?11:13)/Math.sqrt(k)).attr('text-anchor','middle').attr('font-family','Oswald,sans-serif').attr('font-weight',600).attr('fill','var(--ink)').attr('paint-order','stroke').attr('stroke','var(--bg)').attr('stroke-width',3/Math.sqrt(k)).style('display',S.mode==='dots'&&(!d3.select(this).datum||true)?null:null).style('display',d=>S.mode==='last'||(S.mode==='dots'&&!d.properties.shared)?'none':null)}
+const lumC=hx=>{hx=(hx||'#888').replace('#','');const c=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)/255);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function lastSeats(r){if(!r||!r.circs)return [];const lead=r.circs[0].lead||{};return r.circs.map(c=>{const d=dh(c.agr,c.seats);if(!d.flip||!d.last)return null;const tot=c.agr.reduce((s,a)=>s+a[2],0)||1;
+  const ratio=d.flip.n/tot;return {circ:c.circ,hold:ck(d.last.s,lead),chal:ck(d.flip.s,lead),n:d.flip.n,ratio,heat:1-Math.min(ratio/.06,1),seats:c.seats}}).filter(Boolean).sort((a,b)=>a.ratio-b.ratio)}
+function drawLast(){gdl.selectAll('g.last').remove();if(S.mode!=='last'||S.lv!=='dip')return;const y=shownYear(),k=curK||1,f=Math.sqrt(Math.max(1,k*.6)),CF=circFeats(),items=[];
+  for(const F of units()){const id=F.properties.id;let r=rec('dip',y,id),gh=false;if(!r&&y==='2028'&&S.ghost){r=ghostRec('dip',id);gh=true}const Ls=lastSeats(r);if(!Ls.length)continue;
+    const anc=id==='Santo Domingo'?MUN.features.find(m=>m.properties.id==='Santo Domingo Este|Santo Domingo'):null,c0=path.centroid(anc||geoOf(F));
+    const multi=r.circs.length>1,byPt={};
+    for(const x of Ls){const cf=multi?CF.find(c=>c.properties.circs.includes(x.circ)):null,p=cf?proj(cf.properties.lp):c0,key=p.join();const i=byPt[key]=(byPt[key]||0)+1;items.push({x,p,i:i-1,multi,gh})}}
+  const show=it=>k>=2.2||it.x.ratio<.03,u=Math.min(Math.sqrt(k),1.8)/k,fs=12*u,ph=18*u;
+  const g2=gdl.selectAll('g.last').data(items.filter(show)).enter().append('g').attr('class','last').attr('transform',d=>`translate(${d.p[0]},${d.p[1]+d.i*(ph+3*u)})`);
+  g2.each(function(d){const c=d.multi?String(d.x.circ).replace(/^.*·\s*/,'')+' ':'',txt=`${c}${d.x.chal} +${fmt(d.x.n)}`,w=(txt.length*fs*.52)+ph*.9,G=d3.select(this);
+    G.append('rect').attr('x',-w/2).attr('y',-ph/2).attr('width',w).attr('height',ph).attr('rx',ph/2).attr('fill','#0f1d25').attr('fill-opacity',.88).attr('stroke',colOf(d.x.chal)).attr('stroke-width',1.6*u);
+    G.append('circle').attr('cx',-w/2+ph*.5).attr('cy',0).attr('r',ph*.24).attr('fill',swBg(d.x.chal).startsWith('repeating')?colOf(d.x.chal):colOf(d.x.chal)).attr('stroke','#fff').attr('stroke-width',.8*u);
+    G.append('text').attr('x',-w/2+ph*.9).attr('y',fs*.36).attr('font-family','Oswald,sans-serif').attr('font-weight',600).attr('font-size',fs).attr('fill','#fff').text(txt)})}
 let DOTS=[];
 function buildDots(){DOTS=[];if(S.mode!=='dots'||!isSeatLv(S.lv)){gdot.selectAll('*').remove();gdl.selectAll('*').remove();return}const y=shownYear();
   const CF=circFeats(),anchorOf=cid=>{const f=CF.find(f=>f.properties.circs.includes(cid));return f?proj(f.properties.lp):null};
@@ -499,7 +516,7 @@ function layDots(){const k=curK||1,f=Math.sqrt(Math.max(1,k*.6)),lvR=(S.lv==='re
   const LB=Object.entries(C).filter(([k])=>k.includes('#')).map(([k,c])=>({k,x:c.x+c.ox,y:c.y+c.lab+c.oy-c.h0-pitch*.5,t:(k.startsWith('Distrito Nacional')?'DN ':'')+'C'+String(k.split('#')[1]).replace(/^.*C/,'')}));
   const tl=gdl.selectAll('text').data(LB,d=>d.k);tl.exit().remove();tl.enter().append('text').merge(tl).text(d=>d.t).attr('x',d=>d.x).attr('y',d=>d.y-2/k).attr('font-size',12/f).attr('text-anchor','middle').attr('font-family','Oswald,sans-serif').attr('font-weight',700).attr('fill','var(--ink)').attr('paint-order','stroke').attr('stroke','var(--bg)').attr('stroke-width',3/f).style('display',k<1.6?'none':null);
   gdot.selectAll('circle').attr('cx',d=>d.cx+C[d.key].ox+d.dx*pitch).attr('cy',d=>d.cy+C[d.key].oy+d.dy*pitch*.92).attr('r',r).attr('stroke-width',d=>(d.sel?2:1)/f)}
-function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();drawCircs();buildDots();legend()}
+function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();drawCircs();buildDots();drawLast();legend()}
 function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
   let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
   if(r&&r.proj&&t&&t.win){s+=r.has?`Tendencia (análisis propio): ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
@@ -508,6 +525,8 @@ function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(
   else s+='<span class="note">Sin datos</span>';
   tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px'}
 function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
+  if(S.mode==='last'&&S.lv==='dip'){const all=[];for(const F of units()){let r=rec('dip',y,F.properties.id);if(!r&&y==='2028'&&S.ghost)r=ghostRec('dip',F.properties.id);all.push(...lastSeats(r))}all.sort((a,b)=>a.ratio-b.ratio);
+    Lg.innerHTML=`<b>Último escaño · ${y==='2028'&&!Object.keys(LIVE.dip).length?prevYear('dip'):y}</b><div class="note" style="max-width:240px">Color: quién tiene el último escaño. Más intenso: más cerca de cambiar. Etiqueta: quién se lo quitaría y cuántos votos le faltan.</div><div class="ramp" style="background:linear-gradient(90deg,${BASE()},#888)"></div><div class="note">lejos ← → muy cerca</div>`+(all[0]?`<div class="k" style="margin-top:6px">Más cerrado: <b style="margin-left:4px">${esc(String(all[0].circ))}</b></div>`:'');return}
   if(S.mode==='dots'&&isSeatLv(S.lv)){const c={};for(const d of DOTS)c[d.p]=(c[d.p]||0)+1;const ks=Object.entries(c).sort((a,b)=>b[1]-a[1]);const gh=DOTS.some(d=>d.gh);
     Lg.innerHTML=`<b>${L[S.lv].n} · ${y}${gh?' (claro: '+prevYear(S.lv)+')':''}</b>`+ks.map(([k,n])=>`<div class="k"><span class="sw" style="background:${swBg(k)};border-radius:50%"></span>${esc(k)} <b style="margin-left:auto;padding-left:10px">${n}</b></div>`).join('')+`<div class="note" style="margin-top:4px">1 punto = 1 escaño${S.lv==='dip'?' · '+DOTS.length+' territoriales':''}</div>`;return}
   if(vote&&S.mode==='str'&&y){Lg.innerHTML=`<b>% de ${esc(S.party)} · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>0%</span><span>60%+</span></div>`;return}
@@ -539,7 +558,7 @@ function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-
 function yrBar(){const lk=locked(S.lv);$('yr').innerHTML=lk?'':years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}">${y}</button>`).join('');
   $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
 const isSeatLv=lv=>lv==='dip'||lv==='reg';
-function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=o.value==='dots'?!isSeatLv(S.lv):!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
+function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=o.value==='dots'?!isSeatLv(S.lv):o.value==='last'?S.lv!=='dip':!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='last'&&S.lv!=='dip')S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
   const ps=new Set();for(const y of L[S.lv].ys)for(const id of allIds()){const r=rec(S.lv,y,id);for(const l of lines(r))ps.add(l.party);if(r&&r.blocs)r.blocs.forEach(b=>ps.add(b[0]))}
   const P=[...ps].sort();if(!P.includes(S.party))S.party=P.includes('PRM')?'PRM':P[0];
   $('party').innerHTML=P.map(p=>`<option ${p===S.party?'selected':''}>${esc(p)}</option>`).join('');$('party').hidden=!(vote&&(S.mode==='str'||S.mode==='swg'));
