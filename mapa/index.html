@@ -616,7 +616,7 @@ function wireNP(){const P=$('pane');P.querySelectorAll('#npm button').forEach(b=
 function natBlock(lv,y){
   if(lv==='dir')return natBlockSafe('dir');
   if(lv==='sen'||lv==='dip'){const t=chamber(lv,y),fs=Object.keys(t).sort((a,b)=>t[b]-t[a]),N0=fs.reduce((a,f)=>a+t[f],0),N=lv==='sen'?32:(y==='2028'?170:190),parts=fs.map(f=>[f,t[f]]);
-    let h=thresholds(parts,N,lv)+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto estimado proporcional al padrón, mínimo 2 por provincia, hasta que la JCE publique el oficial), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
+    let h=thresholds(parts,N,lv)+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto del borrador de Resolución 00-2026 de la JCE: un escaño por cada 46,087 electores del padrón de 2024, mínimo 2 por provincia; Puerto Plata pasa a una sola circunscripción), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
     if(lv==='dip'){const C=y==='2028'?Object.values(LIVE.dip):CONG[y].circs;const J=C.map(c=>({c,r:dh(c.agr,c.seats)})).filter(x=>x.r.flip).sort((a,b)=>a.r.flip.n-b.r.flip.n).slice(0,8);
       h+=`<h3>Escaños en juego</h3><ul class="jl">${J.map(({c,r})=>`<li><b>${esc(c.id)}</b>: último escaño ${esc(r.last.s)}; ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos</li>`).join('')}</ul>`}
     return h}
@@ -732,8 +732,8 @@ $('apply').onclick=async()=>{if(!NP.D)await npLoad();{const t=$('paste').value,o
     const agr=p.rows.filter(r=>r[1]==='#'||(!r[3]&&r[1]==='')).map(r=>[r[0],r[1]==='#'?1:0,r[2]]);
   let id,M2='';
   if(p.lv==='sen')id=findProv(p.prov);
-  else if(p.lv==='dip'){const pv=findProv(p.prov);id=pv;if(pv){const cid=pv+(p.circ?' · C'+p.circ:'');const base=CONG['2024'].circs.find(c=>c.id===cid);if(!base){M.textContent=`No reconozco la circunscripción ${cid}.`;return}
-    LIVE.dip[cid]={id:cid,prov:pv,seats:CONG.seats28[cid]||base.seats,agr,lead:{},pct:p.pct};M2=` ${CONG.seats28[cid]} escaños según el reparto 2028 estimado (158 territoriales, proporcional al padrón), hasta que la JCE publique el oficial.`}}
+  else if(p.lv==='dip'){const pv=findProv(p.prov);id=pv;if(pv){const cid=pv+(p.circ?' · C'+p.circ:'');const cid2=CONG.seats28[cid]==null&&CONG.seats28[pv]!=null?pv:cid;const base=base28(cid2);if(!base){M.textContent=`No reconozco la circunscripción ${cid}.`;return}
+    LIVE.dip[cid2]={id:cid2,prov:pv,seats:CONG.seats28[cid2]||base.seats,agr,lead:{},pct:p.pct};M2=` ${CONG.seats28[cid2]} escaños según el borrador de la JCE (Resolución 00-2026), hasta que se apruebe la versión final.`}}
   else id=findMun(p.prov||'',p.mun||'');
   if(!id){M.textContent=`No reconozco «${p.mun||p.prov||'?'}».`;return}
   if(p.lv==='reg'){const base=X.reg['2024'][id]||[];const seats=(base.find(c=>c.circ===p.circ)||base[0]||{seats:5}).seats;const cur=LIVE.reg[id]||{circs:[]};cur.circs=cur.circs.filter(c=>c.circ!==p.circ).concat([{circ:p.circ,seats,agr}]);cur.pct=p.pct;LIVE.reg[id]=cur;M2=` Concejo de ${seats} regidores (tamaño de 2024).`}
@@ -742,13 +742,16 @@ $('apply').onclick=async()=>{if(!NP.D)await npLoad();{const t=$('paste').value,o
   saveLive();S.lv=p.lv;S.year='2028';S.sel=p.lv==='dip'?id:id;S.showYear=null;all();
   M.textContent=`${L[p.lv].n} · ${nameOf(id).name}${p.circ?' C'+p.circ:''}: ${p.rows.filter(r=>r[1]!=='#').length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}. Mapa actualizado.${M2}`};
 $('clearlive').onclick=()=>{LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};NP.bul=[];saveBul();NP.mc={};saveLive();clearInterval(rehT);$('pmsg').textContent='Resultados 2028 borrados.';all()};
+function base28(cid){const b=CONG['2024'].circs.find(c=>c.id===cid);if(b)return b;const parts=CONG['2024'].circs.filter(c=>c.prov===cid&&c.kind!=='exterior');if(!parts.length)return null;
+  const acc={};for(const c of parts)for(const [p,el,v] of c.agr){acc[p]=acc[p]||[p,0,0];acc[p][2]+=v}return {id:cid,prov:cid,kind:'territorial',seats:parts.reduce((s,c)=>s+c.seats,0),agr:Object.values(acc),lead:{}}}
+const ids28=()=>Object.keys(CONG.seats28).filter(k=>typeof CONG.seats28[k]==='number');
 let rehT=null;
 $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(lv);
   if(lv==='alc'||lv==='dir'){if(!NP.D)await npLoad();NP.mode='ens';NP.pct=0;S.year='2028';S.sel=null;all();npPlay(true);$('pmsg').textContent='Ensayo: la noche real del 18 de febrero de 2024 colegio a colegio, con la proyección en marcha. No son votos de 2028.';return}if(locked(lv)){$('pmsg').textContent='Activa el modo ensayo para ensayar este nivel.';return}
-  LIVE[lv]={};const ids=(lv==='dip'?CONG['2024'].circs.map(c=>c.id):allIds().filter(id=>rec(lv,src,id))).sort(()=>Math.random()-.5);let i=0;S.year='2028';S.sel=null;all();
+  LIVE[lv]={};const ids=(lv==='dip'?[...ids28(),...CONG['2024'].circs.filter(c=>c.kind==='exterior').map(c=>c.id)]:allIds().filter(id=>rec(lv,src,id))).sort(()=>Math.random()-.5);let i=0;S.year='2028';S.sel=null;all();
   $('pmsg').textContent=`Ensayo: los resultados reales de ${src} van entrando uno a uno como si fuera la noche de 2028. No son votos de 2028.`;
   rehT=setInterval(()=>{for(let n=0;n<Math.max(1,Math.round(ids.length/40))&&i<ids.length;n++,i++){const id=ids[i];
-      if(lv==='dip'){const c=CONG['2024'].circs.find(c=>c.id===id);LIVE.dip[id]={...c,seats:CONG.seats28[id]||c.seats,pct:100}}else if(lv==='reg')LIVE.reg[id]={circs:X.reg[src][id],pct:100};else LIVE[lv][id]={...rec(lv,src,id),pct:100}}
+      if(lv==='dip'){const c=base28(id);if(c)LIVE.dip[id]={...c,seats:CONG.seats28[id]||c.seats,pct:100}}else if(lv==='reg')LIVE.reg[id]={circs:X.reg[src][id],pct:100};else LIVE[lv][id]={...rec(lv,src,id),pct:100}}
     status();recolor();pane();if(i>=ids.length){clearInterval(rehT);saveLive()}},700)};
 
 /* ---------- settings ---------- */
