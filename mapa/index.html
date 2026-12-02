@@ -216,6 +216,19 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-proj .rc-unmk{border:0;background:#0003;color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer;font:600 16px Oswald,sans-serif}
 #rcard .rc-foot{padding:6px 22px 8px;font:500 15px Barlow,sans-serif;color:#5b6b73;width:0;min-width:100%;box-sizing:border-box}
 #rcard{transform-origin:top left}
+#svbar{display:none;position:absolute;right:20px;top:16px;z-index:5;width:460px;background:#0f1d25eb;border:1px solid #2b4350;border-radius:16px;padding:14px 20px 12px;font-family:Oswald,sans-serif;color:#eef2f4}
+html.studio #svbar.on{display:block}
+#svbar .t{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:600;text-transform:uppercase}#svbar .t span{font-size:16px;font-weight:500;color:#9fb3bc}
+#svbar .who{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px;font-size:24px;font-weight:600}#svbar .who i{width:14px;height:14px;border-radius:3px;align-self:center}#svbar .who small{font:500 14px Barlow,sans-serif;color:#9fb3bc}#svbar .who b{margin-left:auto;font-size:28px}
+#svbar .trk{position:relative;height:34px;background:#1b2f3a;border-radius:6px;margin-top:16px}
+#svbar .half{position:absolute;top:-8px;bottom:-8px;width:3px;background:#ffd400;transform:translateX(-1px)}#svbar .half em{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:600 12px Barlow,sans-serif;color:#ffd400;font-style:normal}
+#svbar .rng{position:absolute;top:4px;height:26px;border-radius:6px;opacity:.55;box-shadow:inset 0 0 0 2px #ffffffb0}
+#svbar .pt{position:absolute;top:0;width:3px;height:34px;background:#fff;border-radius:2px}
+#svbar .cnt{position:absolute;bottom:-5px;width:12px;height:12px;border-radius:50%;transform:translateX(-6px);box-shadow:0 0 0 2px #0f1d25}
+#svbar .ax{position:relative;height:16px;margin-top:6px;font:500 13px Barlow,sans-serif;color:#9fb3bc}#svbar .ax span{position:absolute;transform:translateX(-50%)}#svbar .ax span:first-child{transform:none}#svbar .ax span:last-child{transform:translateX(-100%)}
+#svbar .sv{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;text-transform:uppercase}#svbar .sv b{padding:3px 10px;border-radius:6px;color:#13242e}
+#svbar .nt{margin-top:6px;font:500 14px Barlow,sans-serif;color:#9fb3bc}
+.pen .pvb{display:none}html.studio.pres28 .pen .pvb{display:inline-block}.pen .pvb[aria-pressed=true]{background:#d6127e;color:#fff;border-color:#d6127e}
 #presbar{display:none;position:absolute;right:20px;top:16px;z-index:5;width:560px;background:#0f1d25eb;border:1px solid #2b4350;border-radius:16px;padding:16px 20px 14px;font-family:Oswald,sans-serif;color:#eef2f4}
 html.studio #presbar.on{display:block}
 #presbar .t{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:600;text-transform:uppercase}
@@ -330,10 +343,13 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
     <div id="rcard" role="region" aria-label="Tarjeta de la carrera"></div>
     <div id="rtick" role="toolbar" aria-label="Carreras"></div>
     <div id="senbar" aria-label="Mayoría en el Senado"></div>
-    <div id="presbar" aria-label="Presidencial: estimación nacional y segunda vuelta"></div>
+    <div id="presbar" aria-label="Presidencial: votos y estimación nacional"></div>
+    <div id="svbar" aria-label="Seguimiento de la segunda vuelta"></div>
     <canvas id="tele" aria-hidden="true"></canvas>
     <div class="pen" id="pen" role="group" aria-label="Dibujar sobre el mapa">
       <button id="penon" aria-pressed="false" title="Dibujar (tecla D)">✎ Dibujar</button>
+      <button class="pvb" id="pvv" aria-pressed="true" title="Panel de votos presidenciales (tecla V)">Votos</button>
+      <button class="pvb" id="pvs" aria-pressed="false" title="Seguimiento de la segunda vuelta (tecla 2)">2ª vuelta</button>
       <button class="c x" data-c="#ffd400" style="background:#ffd400" aria-pressed="true" aria-label="Amarillo"></button>
       <button class="c x" data-c="#d6127e" style="background:#d6127e" aria-pressed="false" aria-label="Magenta"></button>
       <button class="c x" data-c="#ffffff" style="background:#ffffff" aria-pressed="false" aria-label="Blanco"></button>
@@ -1040,16 +1056,32 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    const ps=Object.entries(c).sort((a,b)=>b[1]-a[1]),cells=[];for(const [p,k] of ps)for(let i=0;i<k;i++)cells.push(p);while(cells.length<32)cells.push(null);
    const x=i=>i*17-1.5;
    el.innerHTML=`<div class="t">Senado ${y}<span>${n<32&&!note?`${n} de 32 con datos`:'32 escaños'}${note}</span></div><div class="row">${cells.map(p=>`<i style="${p?`background:${W.colOf(p)}`:''}"></i>`).join('')}<span class="mk" style="left:${x(17)}px"><b>Mayoría 17</b></span><span class="mk b" style="left:${x(22)}px"><b>2/3 · 22</b></span></div><div class="lg">${ps.map(([p,k])=>`<span><em style="background:${W.colOf(p)}"></em>${W.esc(p)} ${k}</span>`).join('')}</div>`}
- function presbar(){const el=$('presbar');if(!el)return;const S=W.S,on=root.classList.contains('studio')&&S.lv==='pres'&&S.year==='2028'&&!W.lockY('pres');const P=on?W.presNat():null;el.classList.toggle('on',!!(P&&P.cnt.length));if(!P||!P.cnt.length)return;
-   const max=75,x=s=>Math.max(0,Math.min(100,s*100/max*100)),useE=W.PROJ_ON&&P.h!=null&&P.est,rows=(useE?P.est:P.cnt.map(c=>({k:c.k,c:c.c,s:null}))).slice(0,3);
+ function presbar(){const el=$('presbar');if(!el)return;const S=W.S,on=root.classList.contains('studio')&&S.lv==='pres'&&S.year==='2028'&&!W.lockY('pres');const P=on?W.presNat():null;el.classList.toggle('on',!!(P&&P.cnt.length)&&PV.v);svbar(P);if(!P||!P.cnt.length)return;
+   const max=75,x=s=>Math.max(0,Math.min(100,s*100/max*100)),useE=W.PROJ_ON&&P.h!=null&&P.est&&P.pct<100,rows=(useE?P.est:P.cnt.map(c=>({k:c.k,c:c.c,s:null}))).slice(0,3);
    let h=`<div class="t">Presidencial 2028<span>${P.pct.toFixed(1)}% contado</span></div><div class="pg"><b style="width:${Math.min(100,P.pct)}%"></b></div>`;
    for(const r of rows){const col=W.colOf(r.k),c=useE?(P.cnt.find(z=>z.k===r.k)||{c:0}).c:r.c;h+=`<div class="r"><span class="nm"><i style="background:${col}"></i><span>${W.esc(W.candOf(r.k,'2028')||r.k)}${W.candOf(r.k,'2028')?`<small>${W.esc(r.k)}${(r.k==='PRM'||r.k==='FP')?' y aliados':''}</small>`:''}</span></span><div class="bar"><span class="l50" style="left:${x(.5)}%"></span><span class="c" style="width:${x(c)}%;background:${col}"></span>${useE?`<span class="rng" style="left:${x(r.s-P.h/100)}%;width:${x(2*P.h/100)}%;background:${col}"></span><span class="pt" style="left:${x(r.s)}%"></span>`:''}</div><span class="v">${useE?pc(r.s)+'%':pc(c)+'%'}<small>${useE?'contado '+pc(c)+'%':'contado'}</small></span></div>`}
    if(useE)h+=`<div class="lg"><span><i style="width:18px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 2px #fff"></i>rango estimado</span><span><i style="width:18px;height:4px;background:#9fb3bc"></i>contado</span><span><i style="width:2px;height:12px;background:#ffd400"></i>50%</span></div>`;
    h+=`<div class="ax">${[0,25,50,75].map(v=>`<span style="left:${v/max*100}%">${v}%</span>`).join('')}</div>`;
-   if(useE){const L=rows[0],lo=L.s*100-P.h,hi=L.s*100+P.h,lab=lo>50.5?['poco probable','#7fd1a7']:hi<49.5?['probable','#ffb27a']:['en el filo','#ffd400'];
-     h+=`<div class="sv">Segunda vuelta: <b style="background:${lab[1]}">${lab[0]}</b></div><div class="nt">Estimación ${W.esc(W.candOf(L.k,'2028')||L.k)}: ${lo.toFixed(1)}%–${hi.toFixed(1)}%. Análisis propio sobre los boletines de la JCE, incluye una estimación del voto del exterior. No es un resultado oficial.</div>`}
-   else h+=`<div class="nt">${W.PROJ_ON&&P.pct<3?'Muy temprano para estimar: solo votos contados.':'Votos contados de los boletines de la JCE. La barra amarilla marca el 50%.'}</div>`;
+   h+=`<div class="nt">${useE?'Análisis propio sobre los boletines de la JCE; incluye una estimación del voto del exterior. No es un resultado oficial.':(W.PROJ_ON&&P.pct<3?'Muy temprano para estimar: solo votos contados.':'Votos contados de los boletines de la JCE. La barra amarilla marca el 50%.')}</div>`;
    el.innerHTML=h}
+
+ let PV={v:true,s:false};try{Object.assign(PV,JSON.parse(localStorage.getItem('rd-wall-pv')||'{}'))}catch(e){}
+ const pvSave=()=>{try{localStorage.setItem('rd-wall-pv',JSON.stringify(PV))}catch(e){}};
+ function pvBtns(){const on=W.S.lv==='pres'&&W.S.year==='2028'&&!W.lockY('pres');root.classList.toggle('pres28',on);const a=$('pvv'),b=$('pvs');if(a)a.setAttribute('aria-pressed',PV.v);if(b)b.setAttribute('aria-pressed',PV.s);root.classList.toggle('pv-both',PV.v&&PV.s)}
+ function svbar(P){pvBtns();const el=$('svbar');if(!el)return;const show=!!(P&&P.cnt.length)&&PV.s;el.classList.toggle('on',show);if(!show)return;
+   const lo0=30,hi0=70,x=v=>Math.max(0,Math.min(100,(v-lo0)/(hi0-lo0)*100)),L=P.cnt[0],nm=W.candOf(L.k,'2028')||L.k,col=W.colOf(L.k),c=L.c*100,fin=P.pct>=100;
+   const est=W.PROJ_ON&&!fin&&P.h!=null&&P.est?P.est.find(r=>r.k===L.k)||P.est[0]:null;
+   let h=`<div class="t">¿Segunda vuelta?<span>${P.pct.toFixed(1)}% contado</span></div>`;
+   h+=`<div class="who"><i style="background:${col}"></i>${W.esc(est?(W.candOf(est.k,'2028')||est.k):nm)}<small>${W.esc(est?est.k:L.k)}</small><b>${(est?est.s*100:c).toFixed(1)}%</b></div>`;
+   h+=`<div class="trk"><span class="half" style="left:${x(50)}%"><em>50%</em></span>`;
+   if(est){const s=est.s*100;h+=`<span class="rng" style="left:${x(s-P.h)}%;width:${x(s+P.h)-x(s-P.h)}%;background:${W.colOf(est.k)}"></span><span class="pt" style="left:${x(s)}%"></span>`}
+   h+=`<span class="cnt" style="left:${x(c)}%;background:${col}"></span></div><div class="ax"><span style="left:0">30%</span><span style="left:50%">50%</span><span style="left:100%">70%</span></div>`;
+   if(est){const s=est.s*100,lo=s-P.h,hi=s+P.h,lab=lo>50.5?['poco probable','#7fd1a7']:hi<49.5?['probable','#ffb27a']:['en el filo','#ffd400'];
+     h+=`<div class="sv">Segunda vuelta: <b style="background:${lab[1]}">${lab[0]}</b></div><div class="nt">Rango estimado ${lo.toFixed(1)}%–${hi.toFixed(1)}%. Análisis propio, no oficial. Para evitar la segunda vuelta hace falta más de la mitad de los votos válidos.</div>`}
+   else h+=`<div class="nt">${fin?'Cómputo al 100%. La JCE declara el resultado oficial.':'Votos contados. Para evitar la segunda vuelta hace falta más de la mitad de los votos válidos.'}${!fin&&!W.PROJ_ON?' Activa «Mostrar tendencias» para ver la estimación.':''}</div>`;
+   el.innerHTML=h;requestAnimationFrame(()=>{const pb=$('presbar');el.style.top=(pb&&pb.classList.contains('on')&&pb.offsetHeight)?(pb.offsetTop+pb.offsetHeight+12)+'px':''})}
+ {const a=$('pvv'),b=$('pvs');if(a)a.onclick=()=>{PV.v=!PV.v;pvSave();presbar()};if(b)b.onclick=()=>{PV.s=!PV.s;pvSave();presbar()};
+  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(!root.classList.contains('pres28'))return;if(e.key==='v'||e.key==='V'){PV.v=!PV.v;pvSave();presbar()}else if(e.key==='2'){PV.s=!PV.s;pvSave();presbar()}})}
  function sync(){placeNav();render();ticker();senbar();presbar()}
  W.onUpdate=sync;
  const tb=document.querySelector('.topbar');new ResizeObserver(()=>{root.style.setProperty('--tb',tb.offsetHeight+'px')}).observe(tb);
