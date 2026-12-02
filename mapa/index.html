@@ -210,7 +210,9 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-proj .cl{background:#13242e;white-space:nowrap;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
 #rcard .rc-proj .rc-mk{margin-left:auto;font:600 18px Oswald,sans-serif;text-transform:uppercase;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:3px 14px;cursor:pointer}
 #rcard .rc-proj .rc-mk:disabled{opacity:.35;cursor:not-allowed}
-#rcard .rc-proj.on{font-size:30px}#rcard .rc-proj.on .k,#rcard .rc-proj.on span{color:inherit}#rcard .rc-proj.on .sm{font:500 16px Barlow,sans-serif;text-transform:none;opacity:.85;margin-left:auto}
+#rcard .rc-proj.on{font-size:30px;gap:18px}
+#rcard .rc-proj.on .pl{font-size:40px;line-height:1}
+#rcard .rc-proj.on .rc-unmk{margin-left:auto;flex:none}#rcard .rc-proj.on .k,#rcard .rc-proj.on span{color:inherit}#rcard .rc-proj.on .sm{font:500 16px Barlow,sans-serif;text-transform:none;opacity:.85;margin-left:auto}
 #rcard .rc-proj .rc-unmk{border:0;background:#0003;color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer;font:600 16px Oswald,sans-serif}
 #rcard .rc-foot{padding:6px 22px 8px;font:500 15px Barlow,sans-serif;color:#5b6b73;width:0;min-width:100%;box-sizing:border-box}
 #rcard{transform-origin:top left}
@@ -860,7 +862,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    h+='</div>';
    if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],key=lv+':'+id,mk=MARKS.has(key),ok=r.has&&(r.final||(r.conf>=.97&&r.pct>=25));
      const st=r.final?'Cómputo al 100%':(!r.has||r.pct<10||r.conf==null)?'Muy temprano':r.conf<.85?'Reñido':`Ventaja ${a.lead}`;
-     h+=mk?`<div class="rc-proj on" style="background:${W.colOf(a.lead)};color:${ink(W.colOf(a.lead))}"><span class="k">Tendencia consolidada</span><b>${W.esc(a.lead)}</b><span class="sm">Análisis propio sobre boletines de la JCE</span><button class="rc-unmk" title="Quitar">×</button></div>`
+     h+=mk?`<div class="rc-proj on" style="background:${W.colOf(a.lead)};color:${ink(W.colOf(a.lead))}"><span class="k">Tendencia consolidada</span><b class="pl">${W.esc(a.lead)}</b><button class="rc-unmk" title="Quitar">×</button></div>`
        :`<div class="rc-proj"><span class="cl">${W.esc(st)}</span>${(()=>{const ca=t&&t.arr.find(x=>x.lead===a.lead),cb=b&&t&&t.arr.find(x=>x.lead===b.lead);const diff=!ca||Math.abs(ca.s-a.s)>=.01||(b&&(!cb||Math.abs(cb.s-b.s)>=.01));return diff?`<span class="est">Estimación final: <b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?` · ${W.esc(b.lead)} ${pc(b.s)}%`:''}</span>`:''})()}<button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></div>`}
    if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines de la JCE${pT?' · Tendencias: análisis propio, no oficial':''}</div>`;
    const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
