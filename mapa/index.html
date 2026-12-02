@@ -847,7 +847,7 @@ function parseBol(t){const out=[];let need=0,m,bloc='';const num=r=>(m=t.match(r
   const prov=(m=t.match(/Provincia\s*:\s*\d*\s*([^\n]+?)(?:\s+(?:Circunscripci[oó]n|Distrito Municipal)\s*:.*)?\s*$/im))?m[1].trim():null;
   const mun=(m=t.match(/Municipio\s*:\s*\d*\s*([^\n]+?)\s*$/im))?m[1].trim():null,circ=(m=t.match(/Circunscripci[oó]n\s*:\s*(\d+)/i))?+m[1]:null;
   const pc=(m=t.match(/COLEGIOS COMPUTADOS\s*:\s*[\d,]+\s+([\d.]+)\s*%/i))?+m[1]:null;
-  for(const l of t.split(/\r?\n/)){if(l.includes(':'))continue;const x=l.trim().match(/^(?:\d{1,2}\s+)?(.+?)\s+([\d][\d,]*)((?:\s+[\d,.]+%?)*)\s*$/);if(!x||/[a-zñ]/.test(x[1]))continue;const name=x[1].trim(),v=+x[2].replace(/,/g,'');
+  for(const l of t.split(/\r?\n/)){if(l.includes(':')||/BOLET[IÍ]N|SIMULACRO/i.test(l))continue;const x=l.trim().match(/^(?:\d{1,2}\s+)?(.+?)\s+([\d][\d,]*)((?:\s+[\d,.]+%?)*)\s*$/);if(!x||/[a-zñ]/.test(x[1]))continue;const name=x[1].trim(),v=+x[2].replace(/,/g,'');
     const al=/\bY ALIADOS\b/i.test(name);let sig;
     if(al){const after=name.split(/\bY ALIADOS\b/i)[1].trim();sig=after||name.replace(/\s*\bY ALIADOS\b.*$/i,'').trim()}else{const tk=name.split(/\s+/);sig=tk.length>2?tk.slice(-1)[0]:name}
     sig=SIGN[sig.toUpperCase()]||sig.toUpperCase();if(/^(TOTAL|VOTOS|COLEGIOS)/.test(sig))continue;
@@ -868,24 +868,33 @@ $('bfile').onchange=async e=>{const M=$('pmsg');if(!NP.D){await npLoad()}const a
   for(const f of e.target.files){try{if(/\.pdf$/i.test(f.name)){M.textContent='Leyendo '+f.name+'…';pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
       const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise,pages=[];
       for(let p=1;p<=doc.numPages;p++){if(p%10===0)M.textContent=`Leyendo ${f.name}: página ${p} de ${doc.numPages}`;const pg=await doc.getPage(p),tc=await pg.getTextContent();pages.push(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width})))}
-      all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
-  e.target.value='';if(!all_.length){M.textContent='No encontré boletines de alcaldes ni directores en el archivo. Para otros niveles, pega el texto en el recuadro.';return}
+      all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;if(!otherLv(t))all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
+  e.target.value='';if(!all_.length){if(txt&&/(SENADOR|DIPUTAD|REGIDOR|PRESIDENT)/i.test(txt)){applyMany(txt);return}M.textContent='No encontré boletines en el archivo. Para los PDF de senadores, diputados o regidores, pega el texto en el recuadro.';return}
   M.textContent=npMsg(npCommit(all_,'Archivo'),'Archivo')};
-$('apply').onclick=async()=>{if(!NP.D)await npLoad();{const t=$('paste').value,out=Bulletin.parseAny(t);if(out.recs&&out.recs.length){$('pmsg').textContent=npMsg(npCommit(out.recs,'Pegado'),'Boletín');return}}
-  const p=parseBol($('paste').value),M=$('pmsg');if(!p.lv||!p.rows.length){M.textContent='No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.';return}
-  if(L[p.lv].gen&&locked(p.lv)){M.textContent=`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`;return}
-    const agr=p.rows.filter(r=>r[1]==='#'||(!r[3]&&r[1]==='')).map(r=>[r[0],r[1]==='#'?1:0,r[2]]);
+function applyBol(t){const p=parseBol(t);if(!p.lv||!p.rows.length)return {err:'No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.'};
+  if(L[p.lv].gen&&locked(p.lv))return {err:`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`};
+  const agr=p.rows.filter(r=>r[1]==='#'||(!r[3]&&r[1]==='')).map(r=>[r[0],r[1]==='#'?1:0,r[2]]);
   let id,M2='';
   if(p.lv==='sen')id=findProv(p.prov);
-  else if(p.lv==='dip'){const pv=findProv(p.prov);id=pv;if(pv){const cid=pv+(p.circ?' · C'+p.circ:'');const cid2=CONG.seats28[cid]==null&&CONG.seats28[pv]!=null?pv:cid;const base=base28(cid2);if(!base){M.textContent=`No reconozco la circunscripción ${cid}.`;return}
-    LIVE.dip[cid2]={id:cid2,prov:pv,seats:CONG.seats28[cid2]||base.seats,agr,lead:{},pct:p.pct};M2=` ${CONG.seats28[cid2]} escaños según el borrador de la JCE (Resolución 00-2026), hasta que se apruebe la versión final.`}}
+  else if(p.lv==='dip'){if(/exterior/i.test(p.prov||'')){const cid='Exterior · C'+(p.circ||1),base=CONG['2024'].circs.find(c=>c.id===cid);if(!base)return {err:`No reconozco la circunscripción ${cid}.`};
+      LIVE.dip[cid]={id:cid,prov:'Exterior',seats:base.seats,agr,lead:{},pct:p.pct};id=cid}
+    else{const pv=findProv(p.prov);id=pv;if(pv){const cid=pv+(p.circ?' · C'+p.circ:'');const cid2=CONG.seats28[cid]==null&&CONG.seats28[pv]!=null?pv:cid;const base=base28(cid2);if(!base)return {err:`No reconozco la circunscripción ${cid}.`};
+    LIVE.dip[cid2]={id:cid2,prov:pv,seats:CONG.seats28[cid2]||base.seats,agr,lead:{},pct:p.pct};M2=` ${CONG.seats28[cid2]} escaños según el borrador de la JCE (Resolución 00-2026), hasta que se apruebe la versión final.`}}}
   else id=findMun(p.prov||'',p.mun||'');
-  if(!id){M.textContent=`No reconozco «${p.mun||p.prov||'?'}».`;return}
+  if(!id)return {err:`No reconozco «${p.mun||p.prov||'?'}».`};
   if(p.lv==='reg'){const base=X.reg['2024'][id]||[];const seats=(base.find(c=>c.circ===p.circ)||base[0]||{seats:5}).seats;const cur=LIVE.reg[id]||{circs:[]};cur.circs=cur.circs.filter(c=>c.circ!==p.circ).concat([{circ:p.circ,seats,agr}]);cur.pct=p.pct;LIVE.reg[id]=cur;M2=` Concejo de ${seats} regidores (tamaño de 2024).`}
   else if(p.lv!=='dip'){const ls=p.rows.filter(r=>r[1]!=='#'||!p.rows.some(z=>z[1]===r[0])).map(r=>[r[0],r[1]==='#'?'':r[1],r[2]]);LIVE[p.lv][id]={lines:ls,pct:p.pct,val:p.val,nul:p.nul,emit:p.emit,reg:p.reg,lead:{}};
     const L2=LIVE[p.lv][id];const mem={};for(const [pp,b,v] of L2.lines)if(b){(mem[b]=mem[b]||{})[pp]=v}for(const b in mem)L2.lead[b]=Object.entries(mem[b]).sort((a,c)=>c[1]-a[1])[0][0]}
-  saveLive();S.lv=p.lv;S.year='2028';S.sel=p.lv==='dip'?id:id;S.showYear=null;all();
-  M.textContent=`${L[p.lv].n} · ${nameOf(id).name}${p.circ?' C'+p.circ:''}: ${p.rows.filter(r=>r[1]!=='#').length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}. Mapa actualizado.${M2}`};
+  return {p,id,msg:`${L[p.lv].n} · ${id.startsWith('Exterior')?id:nameOf(id).name}${p.circ&&!id.startsWith('Exterior')?' C'+p.circ:''}: ${p.rows.filter(r=>r[1]!=='#').length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}. Mapa actualizado.${M2}`}}
+/* un texto con varios boletines (salto de página o cabecera repetida) se carga página por página */
+function splitBol(t){return t.split(/\f|\n(?=[ \t]*(?:SIMULACRO DE BOLET|JUNTA CENTRAL ELECTORAL))/).map(x=>x.trim()).filter(x=>/COLEGIOS/i.test(x))}
+function applyMany(t){const pg=splitBol(t),M=$('pmsg');if(pg.length<=1){const r=applyBol(t);if(r.err){M.textContent=r.err;return false}saveLive();S.lv=r.p.lv;S.year='2028';S.sel=r.id;S.showYear=null;all();M.textContent=r.msg;return true}
+  let ok=0,lv=null;const errs=[];for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else{ok++;lv=r.p.lv}}
+  if(!ok){M.textContent=errs[0]||'No reconozco los boletines.';return false}
+  saveLive();S.lv=lv;S.year='2028';S.sel=null;S.showYear=null;all();M.textContent=`${ok} boletines de ${L[lv].n} cargados. Mapa y cámara actualizados.${errs.length?` ${errs.length} no se pudieron leer: ${errs.slice(0,2).join(' ')}`:''}`;return true}
+const otherLv=t=>/(SENADOR|DIPUTAD|REGIDOR|PRESIDENT)/i.test(t)&&!/(ALCALDE|DIRECTOR)/i.test(t);
+$('apply').onclick=async()=>{if(!NP.D)await npLoad();{const t=$('paste').value;if(otherLv(t)){applyMany(t);return}const out=Bulletin.parseAny(t);if(out.recs&&out.recs.length){$('pmsg').textContent=npMsg(npCommit(out.recs,'Pegado'),'Boletín');return}}
+  applyMany($('paste').value)};
 $('clearlive').onclick=()=>{LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};NP.bul=[];saveBul();NP.mc={};saveLive();clearInterval(rehT);$('pmsg').textContent='Resultados 2028 borrados.';all()};
 function base28(cid){const b=CONG['2024'].circs.find(c=>c.id===cid);if(b)return b;const parts=CONG['2024'].circs.filter(c=>c.prov===cid&&c.kind!=='exterior');if(!parts.length)return null;
   const acc={};for(const c of parts)for(const [p,el,v] of c.agr){acc[p]=acc[p]||[p,0,0];acc[p][2]+=v}return {id:cid,prov:cid,kind:'territorial',seats:parts.reduce((s,c)=>s+c.seats,0),agr:Object.values(acc),lead:{}}}
