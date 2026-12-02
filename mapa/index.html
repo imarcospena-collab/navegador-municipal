@@ -234,6 +234,10 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-seat b{font:700 64px Oswald,sans-serif;line-height:1}
 #rcard.n3 .rc-seat b{font-size:52px}#rcard.n4 .rc-seat b{font-size:44px}
 #rcard .rc-hd .circ{display:block;text-align:left;font:500 18px Barlow,sans-serif;color:#46545c;padding:6px 0 0 4px}
+#rcard .rc-circ{display:flex;gap:6px;padding:0 22px 12px;flex-wrap:wrap;width:0;min-width:100%;box-sizing:border-box}
+#rcard .rc-circ button{font:600 19px Oswald,sans-serif;text-transform:uppercase;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:8px;padding:3px 12px;cursor:pointer}
+#rcard .rc-circ button[aria-pressed=true]{background:#13242e;color:#fff}
+#rcard .rc-cn{color:#d6127e}
 #rcard .rc-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 22px;border-top:2px solid #d3d8de}
 #rcard .rc-add span{font:600 20px Oswald,sans-serif;text-transform:uppercase;color:#46545c;margin-right:4px}
 #rcard .rc-add button{font:600 20px Oswald,sans-serif;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:4px 14px;cursor:pointer}
@@ -822,13 +826,14 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  const RACE={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldía',dir:'Distrito municipal',reg:'Regidores'};
  const RACEP={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldías',dir:'Directores DM',reg:'Regidores'};
  const SHORT={pres:'Pres',sen:'Sen',dip:'Dip',alc:'Alc',dir:'DM',reg:'Reg'};
- let wins=[],winLv=null,lastOpen=false;
+ let wins=[],winLv=null,lastOpen=false,circSel=null,circFor=null;
+ const recC=(lv,y,id)=>{const r=W.rec(lv,y,id);if(!circSel||!r||!r.circs)return r;const c=r.circs.filter(x=>String(x.circ)===circSel);return c.length?{...r,circs:c}:null};
  const MARKS=new Set((()=>{try{return JSON.parse(localStorage.getItem('rd-wall-marks')||'[]')}catch(e){return []}})()),saveM=()=>{try{localStorage.setItem('rd-wall-marks',JSON.stringify([...MARKS]))}catch(e){}};
  const pj=$('projon');if(pj){pj.checked=W.PROJ_ON;pj.onchange=()=>{W.setProj(pj.checked);sync()}}   // ventanas añadidas: [{lv,y}]
  function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v;tot+=a.v}}
    if(!tot)return null;return {arr:Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot})),tot}}
  function T(lv,y,id){if(!W.L[lv])return null;
-   let t=W.tally(W.rec(lv,y,id));if((!t||!t.arr.length)&&W.isNew28(id)&&y===W.prevYear(lv))t=W.tally(W.ghostRec(lv,id));
+   let t=W.tally(recC(lv,y,id));if((!t||!t.arr.length)&&W.isNew28(id)&&y===W.prevYear(lv))t=W.tally(W.ghostRec(lv,id));
    if(!t||!t.arr.length)return null;return {arr:t.arr,tot:t.tot||t.arr.reduce((s,a)=>s+a.v,0),seats:t.seatMode?t.seats:0}}
  function winT(c,lv,id){const uMain=W.L[lv].u,uC=W.L[c.lv].u;
    if(uC===uMain){const t=T(c.lv,c.y,id);if(t)t.rec=W.rec(c.lv,c.y,id);return t}
@@ -844,18 +849,20 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  function layoutChange(open){if(open===lastOpen)return;lastOpen=open;root.classList.toggle('rc-open',open);
    setTimeout(()=>{W.draw();if(open&&W.S.sel)W.focusRight(W.S.sel)},30)}
  function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.locked(S.lv);card.classList.toggle('on',!!on);layoutChange(!!on);if(!on)return;
-   const lv=S.lv;if(winLv!==lv){wins=[];winLv=lv}
+   const lv=S.lv;if(winLv!==lv){wins=[];winLv=lv}if(circFor!==lv+id){circSel=null;circFor=lv+id}
    const y0=S.year,cR=y0==='2028'?W.countRec(lv,id):null,cT=cR?W.tally(cR):null,t0=cT&&cT.arr.length?{arr:cT.arr,tot:cT.arr.reduce((s,a)=>s+a.v,0)}:T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=W.rec(lv,y,id),t=wait?T(lv,y,id):t0;
    const nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
-   const cs=wins.filter(c=>!(c.lv===lv&&c.y===y)).map(c=>({...c,t:winT(c,lv,id)})).filter(c=>c.t),nc=cs.length;
+   const cs=wins.filter(c=>!(c.lv===lv&&c.y===y)&&(!circSel||c.lv===lv)).map(c=>({...c,t:winT(c,lv,id)})).filter(c=>c.t),nc=cs.length;
    const SM=!!(t&&t.seats),rows=t?t.arr.filter((a,i)=>i<2||(i<4&&(a.s>=.08||(SM&&a.seats>0)))):[];
-   const circN=r&&r.circs?r.circs.length:0;
+   const allC=(()=>{for(const yy of [y0,y,...W.L[lv].ys.slice().reverse()]){const rr=W.rec(lv,yy,id);if(rr&&rr.circs&&rr.circs.length>1)return rr.circs.map(c=>String(c.circ))}return []})();
+   const circN=circSel?0:(r&&r.circs?r.circs.length:0);
    const pT=W.PROJ_ON&&r&&r.proj?W.tally(r):null,pct=r&&r.pct!=null?r.pct:(t?100:0),proj=r&&r.proj,d=W.ficha&&W.ficha(id);
    let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button>
    <div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div>
-   <div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
+   <div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}${circSel?` <span class="rc-cn">${W.esc(/^\d+$/.test(circSel)?'C'+circSel:circSel.replace(/^.*·\s*/,''))}</span>`:''}</div>
    <div class="rc-sub"><span class="p">${prov&&prov.toLowerCase()!==place.toLowerCase()?W.esc(prov):''}</span>${d&&d.officer&&['alc','dir','reg'].includes(lv)?`<span class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'}: <b>${W.esc(d.officer)}</b></span>`:''}
      <span class="rc-in">${wait?`Sin votos en 2028 · resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados'}</span></div>`;
+   if(allC.length>1)h+=`<div class="rc-circ"><button data-c="" aria-pressed="${!circSel}">Toda la ${lv==='reg'?'demarcación':'provincia'}</button>${allC.map(c=>`<button data-c="${W.esc(c)}" aria-pressed="${c===circSel}">${W.esc(/^\d+$/.test(c)?'C'+c:c.replace(/^.*·\s*/,''))}</button>`).join('')}</div>`;
    h+=`<div class="rc-grid" style="grid-template-columns:minmax(400px,max-content)${SM?' 150px':''} 200px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0">${circN>1?`<span class="circ">${circN} circunscripciones · cifras sumadas</span>`:''}</div>${SM?`<div class="rc-hd">Escaños<small>de ${t.seats}</small></div>`:''}<div class="rc-hd">${y}${wait||nc?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos'+(cR?' contados':''):''}</small></div>`+
      cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${c.t.seats?c.t.seats+' escaños':fmt(c.t.tot)}</small>${c.t.seats?(()=>{const o=c.t.arr.filter(x=>x.seats>0&&!rows.some(a=>a.lead===x.lead));return o.length?`<span class="gw">${o.map(x=>`<span style="color:${lum(W.colOf(x.lead))>.55?'#13242e':W.colOf(x.lead)}">${W.esc(x.lead)} ${x.seats} esc.</span>`).join(' · ')}</span>`:''})():rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${lum(W.colOf(c.t.arr[0].lead))>.55?'#13242e':W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)} · ${pc(c.t.arr[0].s)}%</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
    rows.forEach((a,i)=>{const col=W.colOf(a.lead),fg=ink(col),diff=i===0&&t.arr[1]?a.v-t.arr[1].v:null;
@@ -871,11 +878,12 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
      h+=mk?`<div class="rc-proj on" style="background:${W.colOf(a.lead)};color:${ink(W.colOf(a.lead))}"><span class="k">Tendencia consolidada</span><b class="pl">${W.esc(a.lead)}</b><button class="rc-unmk" title="Quitar">×</button></div>`
        :`<div class="rc-proj"><span class="cl">${W.esc(st)}</span>${(()=>{const ca=t&&t.arr.find(x=>x.lead===a.lead),cb=b&&t&&t.arr.find(x=>x.lead===b.lead);const diff=!ca||Math.abs(ca.s-a.s)>=.01||(b&&(!cb||Math.abs(cb.s-b.s)>=.01));return diff?`<span class="est">Estimación final: <b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?` · ${W.esc(b.lead)} ${pc(b.s)}%`:''}</span>`:''})()}<button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></div>`}
    if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines de la JCE${pT?' · Tendencias: análisis propio, no oficial':''}</div>`;
-   const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
+   const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y)&&(!circSel||o.lv===lv));
    if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,4).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
    if(W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
    card.innerHTML=h;card.classList.toggle('n3',rows.length===3);card.classList.toggle('n4',rows.length>=4);fit();
    {const k=lv+':'+id,m=card.querySelector('.rc-mk'),u=card.querySelector('.rc-unmk');if(m)m.onclick=()=>{MARKS.add(k);saveM();render()};if(u)u.onclick=()=>{MARKS.delete(k);saveM();render()}}
+   card.querySelectorAll('.rc-circ button').forEach(b=>b.onclick=()=>{circSel=b.dataset.c||null;render()});
    card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()};
    card.querySelectorAll('.rc-add button').forEach(b=>b.onclick=()=>{wins.push({lv:b.dataset.lv,y:b.dataset.y});render()});
    card.querySelectorAll('.rc-wx').forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];wins=wins.filter(w=>!(w.lv===c.lv&&w.y===c.y));render()})}
