@@ -204,7 +204,12 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-proj .k{color:#46545c;font-size:20px}
 #rcard .rc-proj .sw{width:18px;height:18px;border-radius:4px}
 #rcard .rc-proj span{color:#46545c}
-#rcard .rc-proj .cl{margin-left:auto;background:#13242e;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
+#rcard .rc-proj .cl{background:#13242e;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
+#rcard .rc-proj .rc-mk{margin-left:auto;font:600 18px Oswald,sans-serif;text-transform:uppercase;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:3px 14px;cursor:pointer}
+#rcard .rc-proj .rc-mk:disabled{opacity:.35;cursor:not-allowed}
+#rcard .rc-proj.on{font-size:30px}#rcard .rc-proj.on .k,#rcard .rc-proj.on span{color:inherit}#rcard .rc-proj.on .sm{font:500 16px Barlow,sans-serif;text-transform:none;opacity:.85;margin-left:auto}
+#rcard .rc-proj .rc-unmk{border:0;background:#0003;color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer;font:600 16px Oswald,sans-serif}
+#rcard .rc-foot{padding:6px 22px 8px;font:500 15px Barlow,sans-serif;color:#5b6b73;width:0;min-width:100%;box-sizing:border-box}
 #rcard{transform-origin:top left}
 #rcard.n3 .rc-name{min-height:96px;padding:10px 20px;gap:18px}#rcard.n4 .rc-name{min-height:78px;padding:6px 18px;gap:14px}
 #rcard.n3 .rc-badge{width:72px;height:72px;font-size:26px;border-width:3px}#rcard.n4 .rc-badge{width:58px;height:58px;font-size:21px;border-width:3px}
@@ -309,6 +314,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
       <label>Título <input type="text" id="mtit" placeholder="Mapa electoral de la República Dominicana" size="34"></label>
       <button class="btn" id="mclear" type="button">Quitar marca</button>
       <p class="note">El logo y los colores se guardan solo en este navegador y no se publican. Para usarlos en la presentación, configúralos en el portátil que vas a llevar.</p></fieldset>
+    <label><input type="checkbox" id="projon"> Mostrar tendencias en pantalla (análisis propio sobre los boletines de la JCE; apagado, el mapa y la tarjeta muestran solo votos contados)</label>
     <label><input type="checkbox" id="ensayo"> Modo ensayo: desbloquear Presidencial, Senado y Diputados antes del 21 de mayo de 2028</label>
   </details>
   <p class="note">Resultados: Junta Central Electoral, relaciones generales definitivas del cómputo (2016: libro «Resultados Electorales 2016»; municipales: marzo 2020 y febrero 2024; presidenciales y congresuales: julio 2020 y mayo 2024; presidencial 2024: detalle por colegio). Presidencial 2020 por municipio: suma de los colegios del 5 de julio de 2020, cuadrada con los totales provinciales de la JCE. Regidores y diputados: método D'Hondt; el cálculo reproduce los 164 repartos de regidores de 2020 y 2024 y los 48 de diputados de 2024. Los 5 diputados nacionales se muestran como los declaró la JCE. En 2016 el libro imprimió tres cifras de partido sin su último dígito (DN, Santiago, SDE); se reconstruyeron, con ±3 votos en el DN. Límites: geoBoundaries (gbOpen, CC BY 4.0); 154 polígonos para 158 municipios.</p>
@@ -350,8 +356,8 @@ const hideLVdm=()=>S.year==='2028'&&NP.mode==='live';
 function ghostRec(lv,id){if(isNew28(id)){if(lv==='alc')return dirRec(LVDM);if(lv==='pres')return X.presLV&&X.presLV[prevYear('pres')]||null;return null}return rec(lv,prevYear(lv),id)}
 function rec(lv,y,id){
   if(isNew28(id)&&y!=='2028')return null;
-  if(lv==='dir')return y==='2028'?projRec('dir',dmIdx(id)):(y==='2024'?dirRec(dmIdx(id)):null);
-  if(lv==='alc'&&y==='2028'&&NP.D)return projRec('alc',NP.alcIdx[id]);
+  if(lv==='dir')return y==='2028'?(PROJ_ON?projRec('dir',dmIdx(id)):countRec('dir',id)):(y==='2024'?dirRec(dmIdx(id)):null);
+  if(lv==='alc'&&y==='2028'&&NP.D)return PROJ_ON?projRec('alc',NP.alcIdx[id]):countRec('alc',id);
   if(y==='2028'){if(lv==='dip'){const C=Object.values(LIVE.dip).filter(c=>c.prov===id);return C.length?{circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead})),pct:C[0].pct}:null}return LIVE[lv][id]||null}
   if(lv==='alc')return DATA.alcalde[y]?.[id]||null;
   if(lv==='sen')return DATA.senador[y]?.[id]||null;
@@ -402,7 +408,8 @@ function npModel(kind){if(!NP.D)return null;const N=NP.D.ens[kind].u.length;cons
   NP.mc[kind]={key,M};return M}
 function npTruth(kind){if(!NP.truth[kind]){const cfg=npCfg('ens',kind),N=NP.D.ens[kind].u.length;NP.truth[kind]=Engine.project(cfg,Engine.stateFromColegios(NP.D,kind,N,cfg.P)).res.map(r=>r.leader)}return NP.truth[kind]}
 function npClass(r){if(r.final)return 'cerrado';if(r.conf==null)return 'reñido';if(r.conf>=.97)return 'seguro';if(r.conf>=.85)return 'probable';if(r.conf>=.65)return 'inclinado';return 'reñido'}
-const NP_CLS={cerrado:'Cerrado',seguro:'Seguro',probable:'Probable',inclinado:'Inclinado','reñido':'Reñido'};
+const NP_CLS={cerrado:'Cómputo al 100%',seguro:'Tendencia clara',probable:'Tendencia',inclinado:'Ventaja leve','reñido':'Reñido'};
+let PROJ_ON=(()=>{try{return localStorage.getItem('rd-wall-proj')==='1'}catch(e){return false}})();
 const NP_OP={cerrado:1,seguro:1,probable:.8,inclinado:.6,'reñido':.42};
 function linesFromShares(cfg,un,share,tot){const D=NP.D,mem={};for(let i=0;i<cfg.P;i++){if(share[i]<=0)continue;const b=un.pact[i]>=0?un.pact[i]:cfg.ownBloc[i];(mem[b]=mem[b]||[]).push(i)}
   const ls=[],lead={};for(const b in mem){const lab=D.blocs[b],grp=mem[b],al=grp.length>1||D.parties[grp[0]]!==lab;let best=grp[0];
@@ -461,7 +468,7 @@ function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!MUN)return;pr
 function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();legend()}
 function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
   let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
-  if(r&&r.proj&&t&&t.win){s+=r.has?`Proyección: ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
+  if(r&&r.proj&&t&&t.win){s+=r.has?`Tendencia (análisis propio): ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
   if(t&&t.win)s+=t.seatMode?`${esc(t.win.lab)}: ${t.win.seats} de ${t.seats} escaños`:`${esc(t.win.lab)} ${pct(t.win.s)} · margen ${pct(t.mar)}`+(r.pct!=null&&r.pct<100?` · ${r.pct}% escrutado`:'');
   else if(shownYear()==='2028'){const p=tally(rec(S.lv,prevYear(S.lv),id));s+=`<span class="note">Sin votos 2028${p&&p.win?` · en ${prevYear(S.lv)}: ${esc(p.win.lab)}`:''}</span>`}
   else s+='<span class="note">Sin datos</span>';
@@ -470,7 +477,7 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   if(vote&&S.mode==='str'&&y){Lg.innerHTML=`<b>% de ${esc(S.party)} · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>0%</span><span>60%+</span></div>`;return}
   if(vote&&S.mode==='swg'){Lg.innerHTML=`<b>${esc(S.party)}: ${S.from} → ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#8a5a2b,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>−25 pts</span><span>+25 pts</span></div>`;return}
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
-    Lg.innerHTML=`<b>Proyección · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} seguro → reñido</div>`;return}
+    Lg.innerHTML=`<b>${PROJ_ON?'Tendencias':'Votos contados'} · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} seguro → reñido</div>`;return}
   const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
   Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':'Ganador'} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
@@ -583,9 +590,9 @@ function projPane(){const P=$('pane'),lv=S.lv,kind=lv,N=NP.D[kind].units.length,
     const w=r.projVal||0;wT+=w;for(const a of t.arr){nat[a.lead]=(nat[a.lead]||0)+w*a.s}comp+=M.st[u].computed;tot+=M.st[u].total||M.cfg.units[u].totalCol});
   const L2=Object.values(cnt).sort((a,b)=>(b.firm+b.prob+b.disp)-(a.firm+a.prob+a.disp)),n=L2.reduce((a,c)=>a+c.firm+c.prob+c.disp,0);
   h+=`<div class="facts"><div><span>Colegios</span><b>${(comp/Math.max(tot,1)*100).toFixed(1)}%</b></div><div><span>Con datos</span><b>${has}/${N}</b></div><div><span>Cerradas</span><b>${fin}</b></div></div>`;
-  h+=`<h3>${kind==='alc'?'Alcaldías':'Direcciones'} proyectadas (${n})</h3>`+L2.slice(0,7).map(c=>{const T=c.firm+c.prob+c.disp;return `<div class="row"><span class="sw" style="background:${swBg(c.k)}"></span><span><b>${esc(c.k)}</b> <span class="note">${c.firm} seguras · ${c.prob} probables · ${c.disp} en disputa</span></span><span class="num"><b>${T}</b></span><span class="bar" style="display:flex"><i style="width:${c.firm/N*100}%;background:${colOf(c.k)}"></i><i style="width:${c.prob/N*100}%;background:${colOf(c.k)};opacity:.6"></i><i style="width:${c.disp/N*100}%;background:${colOf(c.k)};opacity:.3"></i></span></div>`}).join('');
-  if(tr)h+=`<div class="st">Ganador proyectado correcto en <b>${hits} de ${N}</b> frente al resultado final de 2024 (${(hits/N*100).toFixed(0)}%).</div>`;
-  const V=Object.entries(nat).map(([k,v])=>({k,lead:k,lab:k,v,s:v/wT})).sort((a,b)=>b.v-a.v);h+=`<h3>Voto proyectado sumado</h3>`+bars({arr:V,tot:wT},5);
+  h+=`<h3>${kind==='alc'?'Alcaldías':'Direcciones'} por tendencia (${n}) · análisis propio, no oficial</h3>`+L2.slice(0,7).map(c=>{const T=c.firm+c.prob+c.disp;return `<div class="row"><span class="sw" style="background:${swBg(c.k)}"></span><span><b>${esc(c.k)}</b> <span class="note">${c.firm} tendencia clara · ${c.prob} tendencia · ${c.disp} reñidas</span></span><span class="num"><b>${T}</b></span><span class="bar" style="display:flex"><i style="width:${c.firm/N*100}%;background:${colOf(c.k)}"></i><i style="width:${c.prob/N*100}%;background:${colOf(c.k)};opacity:.6"></i><i style="width:${c.disp/N*100}%;background:${colOf(c.k)};opacity:.3"></i></span></div>`}).join('');
+  if(tr)h+=`<div class="st">Tendencia acertada en <b>${hits} de ${N}</b> frente al resultado final de 2024 (${(hits/N*100).toFixed(0)}%).</div>`;
+  const V=Object.entries(nat).map(([k,v])=>({k,lead:k,lab:k,v,s:v/wT})).sort((a,b)=>b.v-a.v);h+=`<h3>Voto estimado sumado</h3>`+bars({arr:V,tot:wT},5);
   const tight=R_.map((r,u)=>({r,u})).filter(x=>!x.r.final&&x.r.has).sort((a,b)=>(a.r.conf??.5)-(b.r.conf??.5)||a.r.margin-b.r.margin).slice(0,8);
   h+=`<h3>Las más reñidas</h3><ul class="jl">${tight.map(({r,u})=>{const id=kind==='alc'?NP.D.geo.alc[u]:'dm:'+u,pr=projRec(kind,u),t=tally(pr);return `<li><button class="back" data-id="${esc(id)}" style="min-height:32px;color:var(--ink)"><b>${esc(nameOf(id).name)}</b></button> · <span class="sw" style="background:${swBg(t.win.lead)}"></span> ${esc(t.win.lab)} por ${r.margin.toFixed(1)} pts · ${NP_CLS[pr.cls]} · ${pr.pct}% contado</li>`}).join('')}</ul>`;
   P.innerHTML=h;wireNP();P.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id))}
@@ -734,7 +741,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi,ds])=>{FICHA=fi;DMSHP=ds;for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -805,7 +812,9 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  const RACE={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldía',dir:'Distrito municipal',reg:'Regidores'};
  const RACEP={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldías',dir:'Directores DM',reg:'Regidores'};
  const SHORT={pres:'Pres',sen:'Sen',dip:'Dip',alc:'Alc',dir:'DM',reg:'Reg'};
- let wins=[],winLv=null,lastOpen=false;   // ventanas añadidas: [{lv,y}]
+ let wins=[],winLv=null,lastOpen=false;
+ const MARKS=new Set((()=>{try{return JSON.parse(localStorage.getItem('rd-wall-marks')||'[]')}catch(e){return []}})()),saveM=()=>{try{localStorage.setItem('rd-wall-marks',JSON.stringify([...MARKS]))}catch(e){}};
+ const pj=$('projon');if(pj){pj.checked=W.PROJ_ON;pj.onchange=()=>{W.setProj(pj.checked);sync()}}   // ventanas añadidas: [{lv,y}]
  function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v;tot+=a.v}}
    if(!tot)return null;return {arr:Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot})),tot}}
  function T(lv,y,id){if(!W.L[lv])return null;
@@ -830,7 +839,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    const nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
    const cs=wins.filter(c=>!(c.lv===lv&&c.y===y)).map(c=>({...c,t:winT(c,lv,id)})).filter(c=>c.t),nc=cs.length;
    const rows=t?t.arr.filter((a,i)=>i<2||(i<4&&a.s>=.08)):[];
-   const pT=cR&&r&&r.proj?W.tally(r):null,pct=r&&r.pct!=null?r.pct:(t?100:0),proj=r&&r.proj,d=W.ficha&&W.ficha(id);
+   const pT=W.PROJ_ON&&r&&r.proj?W.tally(r):null,pct=r&&r.pct!=null?r.pct:(t?100:0),proj=r&&r.proj,d=W.ficha&&W.ficha(id);
    let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button>
    <div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div>
    <div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
@@ -846,11 +855,16 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
          h+=ln?`<div class="rc-c" style="color:${lum(cc)>.55?'#13242e':cc}"><b>${pc(ln.votes/c.t.tot)}%</b><span>${fmt(ln.votes)}</span><small>dentro de una alianza</small></div>`:`<div class="rc-c nc">No<br>compitió</div>`;return}const won=c.t.arr[0].lead===a.lead,cc=W.colOf(a.lead);
        h+=`<div class="rc-c${won?' f':''}" style="${won?`background:${cc};color:${ink(cc)}`:`color:${lum(cc)>.55?'#13242e':cc}`}"><b>${pc(m.s)}%</b><span>${fmt(m.v)}</span></div>`})});
    h+='</div>';
-   if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],cc=W.colOf(a.lead);h+=`<div class="rc-proj"><span class="k">Proyección</span><span class="sw" style="background:${W.swBg(a.lead)}"></span><b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?`<span>${W.esc(b.lead)} ${pc(b.s)}%</span>`:''}<span class="cl">${W.esc(r.final?'Ganador proyectado':(r.cls||''))}</span></div>`}
+   if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],key=lv+':'+id,mk=MARKS.has(key),ok=r.has&&(r.final||(r.conf>=.97&&r.pct>=25));
+     const st=r.final?'Cómputo al 100%':(!r.has||r.pct<10||r.conf==null)?'Muy temprano':r.conf<.85?'Reñido':`Ventaja ${a.lead}`;
+     h+=mk?`<div class="rc-proj on" style="background:${W.colOf(a.lead)};color:${ink(W.colOf(a.lead))}"><span class="k">Tendencia consolidada</span><b>${W.esc(a.lead)}</b><span class="sm">Análisis propio sobre boletines de la JCE</span><button class="rc-unmk" title="Quitar">×</button></div>`
+       :`<div class="rc-proj"><span class="cl">${W.esc(st)}</span><span class="k">Estimación</span><b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?`<span>${W.esc(b.lead)} ${pc(b.s)}%</span>`:''}<button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></div>`}
+   if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines oficiales de la JCE${pT?' · Tendencias: análisis propio, no es un resultado oficial':''}</div>`;
    const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
    if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,4).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
    if(W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
    card.innerHTML=h;card.classList.toggle('n3',rows.length===3);card.classList.toggle('n4',rows.length>=4);fit();
+   {const k=lv+':'+id,m=card.querySelector('.rc-mk'),u=card.querySelector('.rc-unmk');if(m)m.onclick=()=>{MARKS.add(k);saveM();render()};if(u)u.onclick=()=>{MARKS.delete(k);saveM();render()}}
    card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()};
    card.querySelectorAll('.rc-add button').forEach(b=>b.onclick=()=>{wins.push({lv:b.dataset.lv,y:b.dataset.y});render()});
    card.querySelectorAll('.rc-wx').forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];wins=wins.filter(w=>!(w.lv===c.lv&&w.y===c.y));render()})}
