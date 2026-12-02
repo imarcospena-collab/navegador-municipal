@@ -479,7 +479,7 @@ let CAND28=(()=>{try{return JSON.parse(localStorage.getItem('rd-wall-cands')||'{
 function candOf(party,y){if(y==='2028')return NP.mode==='ens'?CANDS['2024'][party]:CAND28[party];return (CANDS[y]||{})[party]}
 const PRS_H=p=>p<3?null:p<10?2.5:p<30?2:p<50?1.5:1;
 function presNat(){if(!NP.D||!NP.D.prs)return null;const M=npModel('prs');if(!M)return null;const D=NP.D,B=D.blocs,pz=NP.prs;let comp=0,tot=0;const cnt={},est={};let dv=0;
-  M.st.forEach((s,u)=>{comp+=s.computed;tot+=s.total||M.cfg.units[u].totalCol;s.votes.forEach((v,i)=>{if(!v)return;const k=B[M.cfg.ownBloc[i]]||D.parties[i];cnt[k]=(cnt[k]||0)+v})});
+  M.st.forEach((s,u)=>{comp+=s.computed;tot+=s.total||M.cfg.units[u].totalCol;const pa=M.cfg.units[u].pact;s.votes.forEach((v,i)=>{if(!v)return;const k=B[pa&&pa[i]>=0?pa[i]:M.cfg.ownBloc[i]]||D.parties[i];cnt[k]=(cnt[k]||0)+v})});
   M.out.res.forEach(r=>{const pv=r.projVal||0;dv+=pv;r.bloc.forEach((s,b)=>{if(s>0)est[B[b]]=(est[B[b]]||0)+s*pv})});
   const pct=tot?comp/tot*100:0,ct=Object.values(cnt).reduce((a,b)=>a+b,0);if(!ct)return {pct,cnt:[],est:null};
   const d24t=Object.values(pz.dom24).reduce((a,b)=>a+b,0),e24t=Object.values(pz.ext24).reduce((a,b)=>a+b,0),es={};for(const k in est)es[k]=est[k]/dv;
@@ -873,6 +873,10 @@ $('bfile').onchange=async e=>{const M=$('pmsg');if(!NP.D){await npLoad()}const a
   M.textContent=npMsg(npCommit(all_,'Archivo'),'Archivo')};
 function applyBol(t){const p=parseBol(t);if(!p.lv||!p.rows.length)return {err:'No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.'};
   if(L[p.lv].gen&&locked(p.lv))return {err:`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`};
+  if(p.lv==='pres'){if(!NP.D||!NP.D.prs)return {err:'El motor presidencial aún se está cargando; vuelve a intentarlo.'};const id=findMun(p.prov||'',p.mun||''),u=id!=null?NP.prsIdx[id]:null;
+    if(u==null)return {err:`No reconozco el municipio «${p.mun||'?'}» (${p.prov||'?'}).`};const total=NP.prs.units[u].col24,computed=Math.min(total,Math.round((p.pct||0)*total/100));
+    const parties=p.rows.filter(r=>r[1]!=='#').map(r=>[r[0],r[2],r[1]||null]);
+    return {p,id,pres:{kind:'prs',u,computed,total,parties},msg:`Presidencial · ${nameOf(id).name}: ${parties.length} líneas, ${p.pct}% de colegios.`}}
   const agr=p.rows.filter(r=>r[1]==='#'||(!r[3]&&r[1]==='')).map(r=>[r[0],r[1]==='#'?1:0,r[2]]);
   let id,M2='';
   if(p.lv==='sen')id=findProv(p.prov);
@@ -888,7 +892,12 @@ function applyBol(t){const p=parseBol(t);if(!p.lv||!p.rows.length)return {err:'N
   return {p,id,msg:`${L[p.lv].n} · ${id.startsWith('Exterior')?id:nameOf(id).name}${p.circ&&!id.startsWith('Exterior')?' C'+p.circ:''}: ${p.rows.filter(r=>r[1]!=='#').length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}. Mapa actualizado.${M2}`}}
 /* un texto con varios boletines (salto de página o cabecera repetida) se carga página por página */
 function splitBol(t){return t.split(/\f|\n(?=[ \t]*(?:SIMULACRO DE BOLET|JUNTA CENTRAL ELECTORAL))/).map(x=>x.trim()).filter(x=>/COLEGIOS/i.test(x))}
-function applyMany(t){const pg=splitBol(t),M=$('pmsg');if(pg.length<=1){const r=applyBol(t);if(r.err){M.textContent=r.err;return false}saveLive();S.lv=r.p.lv;S.year='2028';S.sel=r.id;S.showYear=null;all();M.textContent=r.msg;return true}
+function commitPres(recs,label){for(const r of recs)for(const pp of r.parties){npEnsureParty(pp[0]);if(pp[2])npEnsureBloc(pp[2])}
+  NP.bul.push({id:Date.now()+'-'+NP.bul.length,label,time:new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),recs});saveBul();NP.mc={};NP.mode='live';npPlay(false);S.lv='pres';S.year='2028';S.sel=null;S.showYear=null;all()}
+function applyMany(t){const pg=splitBol(t),M=$('pmsg');
+  if(pg.length&&/PRESIDENT/i.test(pg[0])&&!/(REGIDOR|DIPUTAD|SENADOR)/i.test(pg[0])){const recs=[],errs=[];for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else if(r.pres)recs.push(r.pres)}
+    if(!recs.length){M.textContent=errs[0]||'No reconozco los boletines.';return false}commitPres(recs,'Boletín presidencial');M.textContent=`${recs.length} municipios cargados en la presidencial.${errs.length?` ${errs.length} no se pudieron leer: ${errs.slice(0,2).join(' ')}`:''}`;return true}
+  if(pg.length<=1){const r=applyBol(t);if(r.err){M.textContent=r.err;return false}saveLive();S.lv=r.p.lv;S.year='2028';S.sel=r.id;S.showYear=null;all();M.textContent=r.msg;return true}
   let ok=0,lv=null;const errs=[];for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else{ok++;lv=r.p.lv}}
   if(!ok){M.textContent=errs[0]||'No reconozco los boletines.';return false}
   saveLive();S.lv=lv;S.year='2028';S.sel=null;S.showYear=null;all();M.textContent=`${ok} boletines de ${L[lv].n} cargados. Mapa y cámara actualizados.${errs.length?` ${errs.length} no se pudieron leer: ${errs.slice(0,2).join(' ')}`:''}`;return true}
