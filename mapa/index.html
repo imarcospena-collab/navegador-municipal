@@ -204,7 +204,10 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-proj .k{color:#46545c;font-size:20px}
 #rcard .rc-proj .sw{width:18px;height:18px;border-radius:4px}
 #rcard .rc-proj span{color:#46545c}
-#rcard .rc-proj .cl{background:#13242e;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
+#rcard .rc-proj{flex-wrap:nowrap;white-space:nowrap}
+#rcard .rc-proj .est{font:500 19px Barlow,sans-serif;text-transform:none;color:#46545c;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rcard .rc-proj .est b{font-weight:700;color:#13242e}
+#rcard .rc-proj .cl{background:#13242e;white-space:nowrap;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
 #rcard .rc-proj .rc-mk{margin-left:auto;font:600 18px Oswald,sans-serif;text-transform:uppercase;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:3px 14px;cursor:pointer}
 #rcard .rc-proj .rc-mk:disabled{opacity:.35;cursor:not-allowed}
 #rcard .rc-proj.on{font-size:30px}#rcard .rc-proj.on .k,#rcard .rc-proj.on span{color:inherit}#rcard .rc-proj.on .sm{font:500 16px Barlow,sans-serif;text-transform:none;opacity:.85;margin-left:auto}
@@ -477,7 +480,7 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   if(vote&&S.mode==='str'&&y){Lg.innerHTML=`<b>% de ${esc(S.party)} · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>0%</span><span>60%+</span></div>`;return}
   if(vote&&S.mode==='swg'){Lg.innerHTML=`<b>${esc(S.party)}: ${S.from} → ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#8a5a2b,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>−25 pts</span><span>+25 pts</span></div>`;return}
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
-    Lg.innerHTML=`<b>${PROJ_ON?'Tendencias':'Votos contados'} · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} seguro → reñido</div>`;return}
+    Lg.innerHTML=`<b>${PROJ_ON?'Tendencias':'Votos contados'} · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} tendencia clara → reñido</div>`;return}
   const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
   Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':'Ganador'} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
@@ -858,8 +861,8 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],key=lv+':'+id,mk=MARKS.has(key),ok=r.has&&(r.final||(r.conf>=.97&&r.pct>=25));
      const st=r.final?'Cómputo al 100%':(!r.has||r.pct<10||r.conf==null)?'Muy temprano':r.conf<.85?'Reñido':`Ventaja ${a.lead}`;
      h+=mk?`<div class="rc-proj on" style="background:${W.colOf(a.lead)};color:${ink(W.colOf(a.lead))}"><span class="k">Tendencia consolidada</span><b>${W.esc(a.lead)}</b><span class="sm">Análisis propio sobre boletines de la JCE</span><button class="rc-unmk" title="Quitar">×</button></div>`
-       :`<div class="rc-proj"><span class="cl">${W.esc(st)}</span><span class="k">Estimación</span><b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?`<span>${W.esc(b.lead)} ${pc(b.s)}%</span>`:''}<button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></div>`}
-   if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines oficiales de la JCE${pT?' · Tendencias: análisis propio, no es un resultado oficial':''}</div>`;
+       :`<div class="rc-proj"><span class="cl">${W.esc(st)}</span>${(()=>{const ca=t&&t.arr.find(x=>x.lead===a.lead),cb=b&&t&&t.arr.find(x=>x.lead===b.lead);const diff=!ca||Math.abs(ca.s-a.s)>=.01||(b&&(!cb||Math.abs(cb.s-b.s)>=.01));return diff?`<span class="est">Estimación final: <b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?` · ${W.esc(b.lead)} ${pc(b.s)}%`:''}</span>`:''})()}<button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></div>`}
+   if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines de la JCE${pT?' · Tendencias: análisis propio, no oficial':''}</div>`;
    const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
    if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,4).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
    if(W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
