@@ -609,7 +609,7 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
     Lg.innerHTML=`<b>${PROJ_ON?'Tendencias':'Votos contados'} · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} tendencia clara → reñido</div>`;return}
   const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
-  Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':'Ganador'} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
+  Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':(y==='2028'?'Por delante':'Ganador')} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
 function focusRight(id){const f=[...PRV.features,...MUN.features].find(f=>f.properties.id===id);if(!f)return;const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds(geoOf(f));
   const k=Math.min(14,.5/Math.max((b[1][0]-b[0][0])/(W*.3),(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
@@ -698,8 +698,9 @@ function chamber(lv,y){const t={},add=(f,n)=>t[f]=(t[f]||0)+n;
 function nationalVotes(lv,y){const c={},al={};let tot=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(!T)continue;for(const a of T.arr){c[a.lead]=(c[a.lead]||0)+a.v;tot+=a.v}}
   return {arr:Object.entries(c).map(([k,v])=>({k,lead:k,lab:k,v,s:v/tot})).sort((a,b)=>b.v-a.v),tot}}
 
-function pane(){queueMicrotask(()=>{const w=window.__wall;w&&w.onUpdate&&w.onUpdate()});const P=$('pane'),y=S.year,lv=S.lv;
+function pane(){queueMicrotask(()=>{const w=window.__wall;w&&w.onUpdate&&w.onUpdate();window.__fixMode&&window.__fixMode()});const P=$('pane'),y=S.year,lv=S.lv;
   if((lv==='alc'||lv==='dir')&&y==='2028'&&!S.sel){if(!NP.D){P.innerHTML='<p class="note">Cargando el motor de proyección…</p>';npLoad();return}return projPane()}
+  if(lv==='pres'&&y==='2028'&&!S.sel&&!lockY(lv)){if(!NP.D){P.innerHTML='<p class="note">Cargando el motor de proyección…</p>';npLoad();return}if(NP.D.prs)return presPane()}
   if(lv==='dir'&&!NP.D){P.innerHTML='<p class="note">Cargando distritos municipales…</p>';npLoad();return}
   if(lockY(lv)){P.innerHTML=`<div class="wait"><b>🔒 ${L[lv].n}: se activa el domingo 21 de mayo de 2028</b>Ese día se vota presidente, senadores y diputados. En febrero solo hay elecciones municipales (alcaldías y regidores). Faltan ${days(GEN_DAY)} días.</div><p class="note">Para ensayar con resultados de años anteriores, activa el modo ensayo en «Ajustes», debajo del mapa.</p>`;return}
   if(S.sel)return unitPane();
@@ -711,6 +712,17 @@ function pane(){queueMicrotask(()=>{const w=window.__wall;w&&w.onUpdate&&w.onUpd
     h+=`<h3>Punto de partida: ${py}</h3>`+natBlock(lv,py);P.innerHTML=h;afterNat(lv,py);return}
   h+=natBlock(lv,y);P.innerHTML=h;afterNat(lv,y)}
 
+function presPane(){const P=$('pane');let h=`<h2>Presidencial · 2028</h2><div class="yrs" id="npm" style="margin:8px 0"><button data-m="live" aria-pressed="${NP.mode==='live'}">En vivo</button><button data-m="ens" aria-pressed="${NP.mode==='ens'}">Ensayo 2024</button></div>`;
+  if(NP.mode==='ens')h+=`<div class="st"><div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="npplay" style="min-width:96px">${NP.playing?'❚❚ Pausa':'▶ Reproducir'}</button><input type="range" id="nppct" min="0" max="100" step="1" value="${NP.pct}" style="flex:1;accent-color:var(--pick)" aria-label="Porcentaje de colegios"><b style="font-family:Oswald;font-size:22px;min-width:52px;text-align:right">${NP.pct}%</b></div><p class="note" style="margin:6px 0 0">Repite la presidencial del 19 de mayo de 2024 con los resultados reales de cada colegio. El modelo solo conoce 2020 y lo contado hasta ese momento.</p></div>`;
+  const N=presNat();
+  if(!N||!N.cnt.length){h+=`<div class="wait"><b>Aún no hay votos presidenciales de 2028</b>21 de mayo de 2028. Para ver cómo funciona, pulsa «Ensayo 2024» y luego «Reproducir».</div>`;P.innerHTML=h;wireNP();return}
+  const useE=PROJ_ON&&N.h!=null&&N.est,rows=(useE?N.est:N.cnt.map(c=>({k:c.k,c:c.c,s:c.c}))).slice(0,5);
+  h+=`<div class="facts"><div><span>Colegios</span><b>${N.pct.toFixed(1)}%</b></div><div><span>${useE?'Rango':'Muestra'}</span><b>${useE?'±'+N.h:'contado'}</b></div></div>`;
+  h+=`<h3>${useE?'Estimación nacional · análisis propio':'Votos contados'}</h3>`+rows.map(r=>{const nm=candOf(r.k,'2028'),c=useE?(N.cnt.find(z=>z.k===r.k)||{c:0}).c:r.c;return `<div class="row"><span class="sw" style="background:${swBg(r.k)}"></span><span><b>${esc(nm||r.k)}</b>${nm?` <span class="note">${esc(r.k)}</span>`:''}</span><span class="num"><b>${(r.s*100).toFixed(1)}%</b>${useE?` <span class="note">contado ${(c*100).toFixed(1)}%</span>`:''}</span><span class="bar" style="display:flex"><i style="width:${Math.min(100,r.s*100)}%;background:${colOf(r.k)}"></i></span></div>`}).join('');
+  if(useE){const L0=rows[0],lo=L0.s*100-N.h,hi=L0.s*100+N.h,lab=lo>50.5?'poco probable':hi<49.5?'probable':'en el filo';h+=`<div class="st">Segunda vuelta: <b>${lab}</b> · estimación ${esc(candOf(L0.k,'2028')||L0.k)} ${lo.toFixed(1)}%–${hi.toFixed(1)}%. Incluye una estimación del voto del exterior. No es un resultado oficial.</div>`}
+  else h+=`<p class="note">${PROJ_ON&&N.pct<3?'Muy temprano para estimar.':'Activa «Mostrar tendencias en pantalla» (debajo del mapa) para ver la estimación y la segunda vuelta.'}</p>`;
+  h+=`<p class="note">En modo estudio, el panel grande aparece arriba a la derecha del mapa.</p>`;
+  P.innerHTML=h;wireNP()}
 function projPane(){const P=$('pane'),lv=S.lv,kind=lv,N=NP.D[kind].units.length,showProj=NP.mode==='ens'||NP.bul.length;
   let h=`<h2>${L[lv].n} · 2028</h2><div class="yrs" id="npm" style="margin:8px 0"><button data-m="live" aria-pressed="${NP.mode==='live'}">En vivo</button><button data-m="ens" aria-pressed="${NP.mode==='ens'}">Ensayo 2024</button></div>`;
   if(NP.mode==='ens')h+=`<div class="st"><div style="display:flex;gap:10px;align-items:center"><button class="btn pri" id="npplay" style="min-width:96px">${NP.playing?'❚❚ Pausa':'▶ Reproducir'}</button><input type="range" id="nppct" min="0" max="100" step="1" value="${NP.pct}" style="flex:1;accent-color:var(--pick)" aria-label="Porcentaje de colegios"><b style="font-family:Oswald;font-size:22px;min-width:52px;text-align:right">${NP.pct}%</b></div><p class="note" style="margin:6px 0 0">Los colegios reales del 18 de febrero de 2024 entran en el orden en que llegaron. El modelo solo conoce 2020 y lo contado hasta ese momento.</p></div>`;
@@ -864,6 +876,7 @@ function base28(cid){const b=CONG['2024'].circs.find(c=>c.id===cid);if(b)return 
 const ids28=()=>Object.keys(CONG.seats28).filter(k=>typeof CONG.seats28[k]==='number');
 let rehT=null;
 $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(lv);
+  if(lv==='pres'){if(locked(lv)){S.ensayo=true;const c=$('ensayo');if(c)c.checked=true}if(!NP.D)await npLoad();NP.mode='ens';NP.pct=0;S.year='2028';S.sel=null;all();npPlay(true);$('pmsg').textContent='Ensayo: la presidencial real del 19 de mayo de 2024 colegio a colegio. No son votos de 2028.';return}
   if(lv==='alc'||lv==='dir'){if(!NP.D)await npLoad();NP.mode='ens';NP.pct=0;S.year='2028';S.sel=null;all();npPlay(true);$('pmsg').textContent='Ensayo: la noche real del 18 de febrero de 2024 colegio a colegio, con la proyección en marcha. No son votos de 2028.';return}if(locked(lv)){$('pmsg').textContent='Activa el modo ensayo para ensayar este nivel.';return}
   LIVE[lv]={};const ids=(lv==='dip'?[...ids28(),...CONG['2024'].circs.filter(c=>c.kind==='exterior').map(c=>c.id)]:allIds().filter(id=>rec(lv,src,id))).sort(()=>Math.random()-.5);let i=0;S.year='2028';S.sel=null;all();
   $('pmsg').textContent=`Ensayo: los resultados reales de ${src} van entrando uno a uno como si fuera la noche de 2028. No son votos de 2028.`;
@@ -950,6 +963,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  const recC=(lv,y,id)=>{const r=W.rec(lv,y,id);if(!circSel||!r||!r.circs)return r;const c=r.circs.filter(x=>String(x.circ)===circSel);return c.length?{...r,circs:c}:null};
  const MARKS=new Set((()=>{try{return JSON.parse(localStorage.getItem('rd-wall-marks')||'[]')}catch(e){return []}})()),saveM=()=>{try{localStorage.setItem('rd-wall-marks',JSON.stringify([...MARKS]))}catch(e){}};
  const ci=$('cands28');if(ci){ci.value=Object.entries(W.CAND28).map(([k,v])=>k+'='+v).join(', ');ci.onchange=()=>{W.setCands(ci.value);sync();W.recolor();W.pane()}}
+ {const mo=$('mode'),fix=()=>{const z=W.S.year==='2028';mo.options[0].text=z?'Por delante':'Ganador';mo.options[1].text=z?'Por delante, por margen':'Ganador por margen'};fix();window.__fixMode=fix}
  const pj=$('projon');if(pj){pj.checked=W.PROJ_ON;pj.onchange=()=>{W.setProj(pj.checked);sync()}}   // ventanas añadidas: [{lv,y}]
  function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v;tot+=a.v}}
    if(!tot)return null;return {arr:Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot})),tot}}
