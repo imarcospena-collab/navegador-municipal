@@ -372,7 +372,7 @@ const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'202
 let MUN,PRV,DATA,X,CONG,DMSHP={type:'FeatureCollection',features:[]},CIRCG={features:[]},FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
 try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
 const saveLive=()=>{try{localStorage.setItem('rd-wall-live',JSON.stringify(LIVE))}catch(e){}};
-const locked=lv=>L[lv].gen&&Date.now()<GEN_DAY&&!S.ensayo;
+const locked=lv=>L[lv].gen&&Date.now()<GEN_DAY&&!S.ensayo,lockY=lv=>locked(lv)&&S.year==='2028';
 const years=lv=>[...L[lv].ys,'2028'];
 const prevYear=lv=>L[lv].ys[L[lv].ys.length-1];
 
@@ -590,8 +590,8 @@ function status(){const y=S.year,E=$('ev');const gen=L[S.lv].gen,day=gen?GEN_DAY
   const ids=allIds(),rep=ids.filter(id=>LIVE[S.lv][id]||(S.lv==='dip'&&Object.keys(LIVE.dip).length)).length;
   E.innerHTML=rep?`<span class="live"></span><b>En vivo · ${L[S.lv].n} 2028</b> · ${rep} de ${ids.length} con resultados`:`<b>${gen?'Elecciones presidenciales y congresuales':'Elecciones municipales'} · ${gen?'21 de mayo':'20 de febrero'} de 2028</b> · ${days(day)>0?`faltan ${days(day)} días`:'sin resultados cargados'}`}
 function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-l="${k}" aria-pressed="${S.lv===k}" class="${locked(k)?'lock':''}">${v.n}<small>${locked(k)?'🔒 desde el 21 de mayo de 2028':v.gen?'Mayo 2028':'Febrero 2028'}</small></button>`).join('');
-  $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=S.lv;S.lv=b.dataset.l;if(isSeatLv(S.lv)&&!isSeatLv(was))S.mode='dots';if(!years(S.lv).includes(S.year))S.year='2028';S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
-function yrBar(){const lk=locked(S.lv);$('yr').innerHTML=lk?'':years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}">${y}</button>`).join('');
+  $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=S.lv;S.lv=b.dataset.l;if(isSeatLv(S.lv)&&!isSeatLv(was))S.mode='dots';if(!years(S.lv).includes(S.year))S.year='2028';if(locked(S.lv)&&S.year==='2028')S.year=prevYear(S.lv);S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
+function yrBar(){$('yr').innerHTML=years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}"${y==='2028'&&locked(S.lv)?' class="lock" title="Se activa el 21 de mayo de 2028"':''}>${y}${y==='2028'&&locked(S.lv)?' 🔒':''}</button>`).join('');
   $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
 const isSeatLv=lv=>lv==='dip'||lv==='reg';
 function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=o.value==='dots'?!isSeatLv(S.lv):o.value==='last'?S.lv!=='dip':o.value==='arr'?S.lv!=='sen':o.value==='flip'?isSeatLv(S.lv):!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='last'&&S.lv!=='dip')S.mode='win';if(S.mode==='arr'&&S.lv!=='sen')S.mode='win';if(S.mode==='flip'&&isSeatLv(S.lv))S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
@@ -662,7 +662,7 @@ function nationalVotes(lv,y){const c={},al={};let tot=0;for(const id of allIds()
 function pane(){queueMicrotask(()=>{const w=window.__wall;w&&w.onUpdate&&w.onUpdate()});const P=$('pane'),y=S.year,lv=S.lv;
   if((lv==='alc'||lv==='dir')&&y==='2028'&&!S.sel){if(!NP.D){P.innerHTML='<p class="note">Cargando el motor de proyección…</p>';npLoad();return}return projPane()}
   if(lv==='dir'&&!NP.D){P.innerHTML='<p class="note">Cargando distritos municipales…</p>';npLoad();return}
-  if(locked(lv)){P.innerHTML=`<div class="wait"><b>🔒 ${L[lv].n}: se activa el domingo 21 de mayo de 2028</b>Ese día se vota presidente, senadores y diputados. En febrero solo hay elecciones municipales (alcaldías y regidores). Faltan ${days(GEN_DAY)} días.</div><p class="note">Para ensayar con resultados de años anteriores, activa el modo ensayo en «Ajustes», debajo del mapa.</p>`;return}
+  if(lockY(lv)){P.innerHTML=`<div class="wait"><b>🔒 ${L[lv].n}: se activa el domingo 21 de mayo de 2028</b>Ese día se vota presidente, senadores y diputados. En febrero solo hay elecciones municipales (alcaldías y regidores). Faltan ${days(GEN_DAY)} días.</div><p class="note">Para ensayar con resultados de años anteriores, activa el modo ensayo en «Ajustes», debajo del mapa.</p>`;return}
   if(S.sel)return unitPane();
   let h=`<h2>${L[lv].n} · ${y}</h2>`;
   const reported=allIds().filter(id=>rec(lv,y,id)).length;
@@ -767,7 +767,7 @@ function hist(s,key,lv,id){const ys=years(lv).filter(y=>rec(lv,y,id)),top=new Ma
     s.innerHTML=h};
   dr();new ResizeObserver(dr).observe(s);key.innerHTML=ks.map(k=>`<span style="white-space:nowrap;margin-right:10px"><span class="sw" style="background:${swBg(k)};width:10px;height:10px"></span> ${esc(k)}</span>`).join('')+(L[lv].seat?'<br>Porcentaje de votos de cada agrupación':'')}
 
-function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane();if(id&&document.documentElement.classList.contains('rc-open'))focusRight(id)}
+function pick(id){if(lockY(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane();if(id&&document.documentElement.classList.contains('rc-open'))focusRight(id)}
 function names(){if(L[S.lv].u==='dm'){$('names').innerHTML=NP.D?NP.D.dir.units.map((_,i)=>{const p=dmName(i);return `<option value="${esc(p.name+' ('+p.prov+')')}">`}).join(''):'';return}$('names').innerHTML=(L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.values(EXTRA_U)]:PRV.features.map(f=>f.properties)).map(p=>`<option value="${esc(p.name+(p.prov?' ('+p.prov+')':''))}">`).join('');
 }
 $('q').onchange=e=>{const v=norm(e.target.value);if(L[S.lv].u==='dm'&&NP.D){const i=NP.D.dir.units.findIndex((_,i)=>{const p=dmName(i);return norm(p.name+' ('+p.prov+')')===v||norm(p.name).startsWith(v)});if(i>=0){pick('dm:'+i);const p=NP.D.geo.dir[i],xy=proj([p[0],p[1]]);const W=fig.clientWidth,H=fig.clientHeight;svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-8*xy[0],H/2-8*xy[1]).scale(8))}return}const us=L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))]:PRV.features.map(f=>f.properties);
@@ -836,7 +836,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson','circs.geojson'].map(f=>fetch(f).then(r=>r.json()).catch(()=>null))).then(([m,p,j,x,c,fi,ds,cg])=>{FICHA=fi;DMSHP=ds;CIRCG=cg||{features:[]};for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -929,7 +929,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    return o}
  function layoutChange(open){if(open===lastOpen)return;lastOpen=open;root.classList.toggle('rc-open',open);
    setTimeout(()=>{W.draw();if(open&&W.S.sel)W.focusRight(W.S.sel)},30)}
- function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.locked(S.lv);card.classList.toggle('on',!!on);layoutChange(!!on);if(!on)return;
+ function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.lockY(S.lv);card.classList.toggle('on',!!on);layoutChange(!!on);if(!on)return;
    const lv=S.lv;if(winLv!==lv){wins=[];winLv=lv}if(circFor!==lv+id){circSel=null;circFor=lv+id}
    const y0=S.year,cR=y0==='2028'?W.countRec(lv,id):null,cT=cR?W.tally(cR):null,t0=cT&&cT.arr.length?{arr:cT.arr,tot:cT.arr.reduce((s,a)=>s+a.v,0)}:T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=W.rec(lv,y,id),t=wait?T(lv,y,id):t0;
    const nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
@@ -973,7 +973,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  window.addEventListener('resize',()=>{fit()});
  function ticker(){if(!root.classList.contains('studio'))return;const S=W.S,lv=S.lv,y=S.year;let items=[];
    let ty=y;if(y==='2028'&&!W.allIds().some(id=>T(lv,'2028',id)))ty=W.prevYear(lv);
-   if(!W.locked(lv)){for(const id of W.allIds()){const t=W.tally(W.rec(lv,ty,id));if(!t||t.arr.length<2)continue;items.push({id,m:t.arr[0].s-t.arr[1].s,lead:t.arr[0].lead})}}
+   if(!(W.locked(lv)&&ty==='2028')){for(const id of W.allIds()){const t=W.tally(W.rec(lv,ty,id));if(!t||t.arr.length<2)continue;items.push({id,m:t.arr[0].s-t.arr[1].s,lead:t.arr[0].lead})}}
    items.sort((a,b)=>a.m-b.m);items=items.slice(0,6);
    tick.innerHTML=`<span class="lab">${RACEP[lv]}</span>`+items.map(it=>{const nm=W.nameOf(it.id)||{};return `<button data-id="${W.esc(it.id)}" aria-pressed="${it.id===S.sel}">${W.esc((nm.name||it.id).replace(/\|.*/,''))}<i style="background:${W.colOf(it.lead)}"></i></button>`}).join('')+`<span class="end">Más cerradas ${ty}</span>`;
    tick.querySelectorAll('button').forEach(b=>b.onclick=()=>W.pick(b.dataset.id))}
