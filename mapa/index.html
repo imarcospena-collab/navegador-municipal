@@ -170,6 +170,9 @@ html.studio #rtick{display:flex}
 #rtick .end{background:#f2c400;color:#13242e;font-weight:700;font-size:26px;padding:0 24px;display:flex;align-items:center;text-transform:uppercase}
 html.studio .pen{bottom:92px!important}
 html.studio.rc-open .zoom,html.studio.rc-open .mode{visibility:hidden}
+html.studio.rc-open #pane{display:none}
+#rcard .rc-off{padding:0 28px 6px;font:600 24px Barlow,sans-serif;color:#33424a}
+#rcard .rc-off b{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;color:#13242e}
 #rcard .rc-c.now{background:#eef0f3;color:#6a767d;font-size:26px}
 html.studio .legend{bottom:92px}
 /* Modo estudio: oscuro, pantalla completa 16:9, controles grandes para tocar */
@@ -677,7 +680,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi,ds])=>{FICHA=fi;DMSHP=ds;for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -763,6 +766,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    const cs=comps(lv,y,id),nc=cs.length;if(!root.classList.contains('rc-open'))root.classList.add('rc-open');
    let pct=r&&r.pct!=null?r.pct:(t?100:0);const proj=r&&r.proj;
    let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button><div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div><div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
+   ${(()=>{const d=W.ficha(id);if(!d||!d.officer||!['alc','dir','reg'].includes(lv))return '';return `<div class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'} 2024–2028: <b>${W.esc(d.officer)}</b> (${W.esc(d.officerParty||'')})</div>`})()}
    <div class="rc-sub"><span class="p">${W.esc(prov||'')}</span><span class="rc-in">${wait?`2028: sin votos todavía · último resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado${proj?' · proyección':''}<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados todavía'}</span></div>`;
    h+=`<div class="rc-grid" style="grid-template-columns:1fr 210px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0;text-align:left;padding-left:22px">${proj&&r.cls?'Proyección: '+W.esc(r.cls):'&nbsp;'}</div><div class="rc-hd">${y}${wait?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos':''}</small></div>`+
      cs.map(c=>`<div class="rc-hd">${c.y} · ${SHORT[c.lv]}<small>${c.t?fmt(c.t.tot):''}</small></div>`).join('');
