@@ -205,6 +205,20 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-proj .sw{width:18px;height:18px;border-radius:4px}
 #rcard .rc-proj span{color:#46545c}
 #rcard .rc-proj .cl{margin-left:auto;background:#13242e;color:#fff;border-radius:6px;padding:2px 10px;font-size:20px}
+#rcard{transform-origin:top left}
+#rcard.n3 .rc-name{min-height:96px;padding:10px 20px;gap:18px}#rcard.n4 .rc-name{min-height:78px;padding:6px 18px;gap:14px}
+#rcard.n3 .rc-badge{width:72px;height:72px;font-size:26px;border-width:3px}#rcard.n4 .rc-badge{width:58px;height:58px;font-size:21px;border-width:3px}
+#rcard.n3 .rc-n2{font-size:40px}#rcard.n4 .rc-n2{font-size:34px}
+#rcard.n3 .rc-n1,#rcard.n4 .rc-n1{font-size:20px}
+#rcard.n3 .rc-diff,#rcard.n4 .rc-diff{font-size:18px;margin-top:2px}
+#rcard.n3 .rc-pct b{font-size:46px}#rcard.n4 .rc-pct b{font-size:38px}
+#rcard.n3 .rc-pct sup,#rcard.n4 .rc-pct sup{font-size:20px}
+#rcard.n3 .rc-pct span,#rcard.n4 .rc-pct span{font-size:22px;padding-top:2px}
+#rcard.n3 .rc-pct,#rcard.n4 .rc-pct{gap:2px}
+#rcard.n3 .rc-c b{font-size:36px}#rcard.n4 .rc-c b{font-size:30px}
+#rcard.n3 .rc-c span,#rcard.n4 .rc-c span{font-size:20px}
+#rcard div.rc-add{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#rcard .rc-add button{white-space:nowrap;font-size:18px;padding:3px 12px}
 #rcard .rc-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 22px;border-top:2px solid #d3d8de}
 #rcard .rc-add span{font:600 20px Oswald,sans-serif;text-transform:uppercase;color:#46545c;margin-right:4px}
 #rcard .rc-add button{font:600 20px Oswald,sans-serif;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:4px 14px;cursor:pointer}
@@ -815,31 +829,34 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    const y0=S.year,cR=y0==='2028'?W.countRec(lv,id):null,cT=cR?W.tally(cR):null,t0=cT&&cT.arr.length?{arr:cT.arr,tot:cT.arr.reduce((s,a)=>s+a.v,0)}:T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=W.rec(lv,y,id),t=wait?T(lv,y,id):t0;
    const nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
    const cs=wins.filter(c=>!(c.lv===lv&&c.y===y)).map(c=>({...c,t:winT(c,lv,id)})).filter(c=>c.t),nc=cs.length;
-   const rows=t?t.arr.slice(0,t.arr[2]&&t.arr[2].s>.12?3:2):[];
+   const rows=t?t.arr.filter((a,i)=>i<2||(i<4&&a.s>=.08)):[];
    const pT=cR&&r&&r.proj?W.tally(r):null,pct=r&&r.pct!=null?r.pct:(t?100:0),proj=r&&r.proj,d=W.ficha&&W.ficha(id);
    let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button>
    <div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div>
    <div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
-   <div class="rc-sub"><span class="p">${W.esc(prov)}</span>${d&&d.officer&&['alc','dir','reg'].includes(lv)?`<span class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'}: <b>${W.esc(d.officer)}</b></span>`:''}
+   <div class="rc-sub"><span class="p">${prov&&prov.toLowerCase()!==place.toLowerCase()?W.esc(prov):''}</span>${d&&d.officer&&['alc','dir','reg'].includes(lv)?`<span class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'}: <b>${W.esc(d.officer)}</b></span>`:''}
      <span class="rc-in">${wait?`Sin votos en 2028 · resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados'}</span></div>`;
    h+=`<div class="rc-grid" style="grid-template-columns:minmax(400px,max-content) 200px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0"></div><div class="rc-hd">${y}${wait||nc?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos'+(cR?' contados':''):''}</small></div>`+
-     cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${fmt(c.t.tot)}</small>${rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)} · ${pc(c.t.arr[0].s)}%</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
+     cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${fmt(c.t.tot)}</small>${rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${lum(W.colOf(c.t.arr[0].lead))>.55?'#13242e':W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)} · ${pc(c.t.arr[0].s)}%</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
    rows.forEach((a,i)=>{const col=W.colOf(a.lead),fg=ink(col),diff=i===0&&t.arr[1]?a.v-t.arr[1].v:null;
      const al=(a.lab||a.lead).replace(new RegExp('^'+a.lead+'\\s*','i'),'');
      h+=`<div class="rc-name" style="background:linear-gradient(90deg,${dark(col,.82)} 0%,${col} 45%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span><div><div class="rc-n2">${W.esc(a.lead)}</div>${al?`<div class="rc-n1">${W.esc(al)}</div>`:''}${diff!=null?`<span class="rc-diff">Diferencia ${fmt(diff)}</span>`:''}</div></div>
        <div class="rc-pct" style="background:${dark(col,.72)};color:#fff"><b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)}</span></div>`;
-     cs.forEach(c=>{const m=c.t.arr.find(x=>x.lead===a.lead);if(!m){const ln=c.t.rec&&c.t.rec.lines&&c.t.rec.lines.find(l=>l.party===a.lead&&l.votes>0),cc=W.colOf(a.lead);
+     cs.forEach(c=>{const m=c.t.arr.find(x=>x.lead===a.lead);if(!m){const ln=c.t.rec&&c.t.rec.lines&&c.t.rec.lines.find(l=>l.party===a.lead&&l.votes>=.01*c.t.tot),cc=W.colOf(a.lead);
          h+=ln?`<div class="rc-c" style="color:${lum(cc)>.55?'#13242e':cc}"><b>${pc(ln.votes/c.t.tot)}%</b><span>${fmt(ln.votes)}</span><small>dentro de una alianza</small></div>`:`<div class="rc-c nc">No<br>compitió</div>`;return}const won=c.t.arr[0].lead===a.lead,cc=W.colOf(a.lead);
        h+=`<div class="rc-c${won?' f':''}" style="${won?`background:${cc};color:${ink(cc)}`:`color:${lum(cc)>.55?'#13242e':cc}`}"><b>${pc(m.s)}%</b><span>${fmt(m.v)}</span></div>`})});
    h+='</div>';
    if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],cc=W.colOf(a.lead);h+=`<div class="rc-proj"><span class="k">Proyección</span><span class="sw" style="background:${W.swBg(a.lead)}"></span><b>${W.esc(a.lead)} ${pc(a.s)}%</b>${b?`<span>${W.esc(b.lead)} ${pc(b.s)}%</span>`:''}<span class="cl">${W.esc(r.final?'Ganador proyectado':(r.cls||''))}</span></div>`}
    const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
-   if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,6).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
+   if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,4).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
    if(W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
-   card.innerHTML=h;
+   card.innerHTML=h;card.classList.toggle('n3',rows.length===3);card.classList.toggle('n4',rows.length>=4);fit();
    card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()};
    card.querySelectorAll('.rc-add button').forEach(b=>b.onclick=()=>{wins.push({lv:b.dataset.lv,y:b.dataset.y});render()});
    card.querySelectorAll('.rc-wx').forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];wins=wins.filter(w=>!(w.lv===c.lv&&w.y===c.y));render()})}
+ function fit(){card.style.transform='';const f=$('fig');if(!f||!card.classList.contains('on'))return;const top=card.offsetTop,availH=f.clientHeight-top-170,availW=f.clientWidth*.62;
+   const s=Math.min(1,availH/card.offsetHeight,availW/card.offsetWidth);if(s<1)card.style.transform=`scale(${Math.max(.45,s).toFixed(3)})`}
+ window.addEventListener('resize',()=>{fit()});
  function ticker(){if(!root.classList.contains('studio'))return;const S=W.S,lv=S.lv,y=S.year;let items=[];
    let ty=y;if(y==='2028'&&!W.allIds().some(id=>T(lv,'2028',id)))ty=W.prevYear(lv);
    if(!W.locked(lv)){for(const id of W.allIds()){const t=W.tally(W.rec(lv,ty,id));if(!t||t.arr.length<2)continue;items.push({id,m:t.arr[0].s-t.arr[1].s,lead:t.arr[0].lead})}}
