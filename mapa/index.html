@@ -30,7 +30,7 @@
    PICTURE: the island's municipios filling the screen; a control rail on the right with the five races
    COLOUR and TYPE: sea #bfe3ee, land #fbfbf2, ink #13242e, selection magenta #d6127e; party colours from the 2024 JCE ballot; Oswald + Barlow
    LAYOUT: status bar, map + right rail (race picker, years, national or local card), live-results drawer */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#10303d);--land:light-dark(#cfd3c8,#22343e);
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#10303d);--land:light-dark(#cfd3c8,#22343e);--dotbase:light-dark(#e2e5de,#1f313b);
 --ink:light-dark(#13242e,#e3edf1);--mute:light-dark(#5b6b73,#93a6ae);--line:light-dark(#d5d9cf,#2a4350);--panel:light-dark(#ffffff,#132834);
 --pick:#d6127e;--warn:light-dark(#fff1c7,#3b3216);--warnink:light-dark(#6b4e00,#f3d98a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -290,7 +290,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
   <div class="fig" id="fig">
     <svg id="map" role="img" aria-label="Mapa electoral"></svg>
     <div class="zoom"><button data-z="all">República Dominicana</button><button data-z="gsd">Gran Santo Domingo</button><button data-z="stg">Santiago</button></div>
-    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
+    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="dots">Escaños: un punto por escaño</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
       <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
     <div class="legend" id="legend"></div>
     <div class="tip" id="tip"></div>
@@ -444,16 +444,16 @@ function npLoad(){if(NP.D||NP.loading)return NP.loading;NP.loading=fetch('noche-
 function npPlay(on){NP.playing=on;clearInterval(NP.timer);if(on){if(NP.pct>=100)NP.pct=0;NP.timer=setInterval(()=>{NP.pct=Math.min(100,NP.pct+1);if(NP.pct>=100)npPlay(false);status();recolor();pane()},450)}pane()}
 
 /* ---------- map ---------- */
-const svg=d3.select('#map'),g=svg.append('g'),gu=g.append('g'),gds=g.append('g'),gp=g.append('g'),gd=g.append('g');let curK=1;
+const svg=d3.select('#map'),g=svg.append('g'),gu=g.append('g'),gds=g.append('g'),gp=g.append('g'),gd=g.append('g'),gdot=g.append('g').attr('class','dots').style('pointer-events','none');let curK=1;
 svg.append('defs').html(Object.entries(STRIPE).map(([k,[a,b]])=>`<pattern id="st-${k}" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)"><rect width="8" height="8" fill="${a}"/><rect width="3" height="8" fill="${b}"/></pattern>`).join(''));
 const proj=d3.geoMercator(),path=d3.geoPath(proj),fig=$('fig'),tip=$('tip');
-const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK)});svg.call(zoom);
+const zoom=d3.zoom().scaleExtent([1,40]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;gd.selectAll('circle').attr('r',5.5/curK).attr('stroke-width',1.2/curK);if(S.mode==='dots')layDots()});svg.call(zoom);
 const units=()=>L[S.lv].u==='prov'?PRV.features:MUN.features.filter(f=>!f.properties.new28||S.year==='2028');
 const geoOf=d=>S.year==='2028'&&d.geo28&&L[S.lv].u==='mun'?{type:'Feature',properties:d.properties,geometry:d.geo28}:d;
 const allIds=()=>L[S.lv].u==='dm'?(NP.D?NP.D.dir.units.map((_,i)=>'dm:'+i).filter(id=>!(hideLVdm()&&id==='dm:'+LVDM)):[]):L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties.id),...Object.keys(EXTRA_U)]:PRV.features.map(f=>f.properties.id);
 function nameOf(id){if(dmIdx(id)>=0&&NP.D)return dmName(dmIdx(id));const f=[...MUN.features,...PRV.features].find(f=>f.properties.id===id);return f?f.properties:(EXTRA_U[id]||{name:id})}
 const shownYear=()=>S.year;
-function fill(f){const id=f.properties.id,y=shownYear();if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
+function fill(f){const id=f.properties.id,y=shownYear();if(S.mode==='dots')return 'var(--dotbase)';if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
   if(!r&&y==='2028'&&S.ghost){r=ghostRec(S.lv,id);ghost=true}
   const t=tally(r);if(!t||!t.win)return 'var(--land)';
   let c;if(!ghost&&S.mode==='str'&&L[S.lv].vote){const s=share(r,S.party);c=d3.interpolateRgb('#f4f4f0',colOf(S.party))(Math.min((s||0)/.6,1))}
@@ -478,8 +478,20 @@ function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!MUN)return;pr
   gd.selectAll('circle').data(dms,d=>d.properties.id).join(en=>en.append('circle').attr('class','dm').on('click',(e,d)=>pick(d.properties.id)).on('mousemove',hover).on('mouseleave',()=>tip.style.display='none'))
     .attr('cx',d=>d.xy[0]).attr('cy',d=>d.xy[1]).attr('r',5.5/curK).attr('stroke-width',1.2/curK).attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);
   gu.selectAll('path').style('pointer-events',L[S.lv].u==='dm'?'none':null);
-  gu.selectAll('path.sel').raise();legend()}
-function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();legend()}
+  gu.selectAll('path.sel').raise();buildDots();legend()}
+let DOTS=[];
+function buildDots(){DOTS=[];if(S.mode!=='dots'||!isSeatLv(S.lv)){gdot.selectAll('*').remove();return}const y=shownYear();
+  for(const f of units()){const id=f.properties.id;let r=rec(S.lv,y,id),gh=false;if(!r&&y==='2028'&&S.ghost){r=ghostRec(S.lv,id);gh=true}const t=tally(r);if(!t||!t.arr)continue;
+    const seats=[];for(const a of t.arr.slice().sort((a,b)=>(b.seats||0)-(a.seats||0)||b.v-a.v))for(let i=0;i<(a.seats||0);i++)seats.push(a.lead);if(!seats.length)continue;
+    const anc=f.properties.id==='Santo Domingo'&&L[S.lv].u==='prov'?MUN.features.find(m=>m.properties.id==='Santo Domingo Este|Santo Domingo'):null;const c=path.centroid(anc?anc:geoOf(f));if(!isFinite(c[0]))continue;const n=seats.length,cols=Math.ceil(Math.sqrt(n*1.15)),rows=Math.ceil(n/cols);
+    seats.forEach((p,i)=>{const row=Math.floor(i/cols),inRow=Math.min(cols,n-row*cols),col=i%cols;DOTS.push({id,p,cx:c[0],cy:c[1],dx:col-(inRow-1)/2,dy:row-(rows-1)/2,cols,rows,gh,sel:id===S.sel})})}
+  const s=gdot.selectAll('circle').data(DOTS);s.exit().remove();s.enter().append('circle').merge(s).attr('fill',d=>mapFill(d.p)).attr('fill-opacity',d=>d.gh?.5:1).attr('stroke',d=>d.sel?'#ffd400':'#fff').classed('dsel',d=>d.sel);layDots()}
+function layDots(){const k=curK||1,f=Math.sqrt(Math.max(1,k*.6)),lvR=(S.lv==='reg'?3.4:6.6)/f,pitch=(S.lv==='reg'?3.4*2+2:6.6*2+2)/f,r=lvR,gap=3/k;
+  const C={};for(const d of DOTS){if(!C[d.id])C[d.id]={x:d.cx,y:d.cy,hw:d.cols*pitch/2+gap,hh:d.rows*pitch*.92/2+gap,ox:0,oy:0}}const L_=Object.values(C);
+  for(let it=0;it<40;it++){let moved=false;for(let i=0;i<L_.length;i++)for(let j=i+1;j<L_.length;j++){const a=L_[i],b=L_[j],dx=(b.x+b.ox)-(a.x+a.ox),dy=(b.y+b.oy)-(a.y+a.oy),px=a.hw+b.hw-Math.abs(dx),py=a.hh+b.hh-Math.abs(dy);
+      if(px>0&&py>0){moved=true;if(px<py){const s=(dx>=0?1:-1)*px/2;a.ox-=s;b.ox+=s}else{const s=(dy>=0?1:-1)*py/2;a.oy-=s;b.oy+=s}}}if(!moved)break}
+  gdot.selectAll('circle').attr('cx',d=>d.cx+C[d.id].ox+d.dx*pitch).attr('cy',d=>d.cy+C[d.id].oy+d.dy*pitch*.92).attr('r',r).attr('stroke-width',d=>(d.sel?2:1)/f)}
+function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();buildDots();legend()}
 function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
   let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
   if(r&&r.proj&&t&&t.win){s+=r.has?`Tendencia (análisis propio): ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
@@ -488,6 +500,8 @@ function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(
   else s+='<span class="note">Sin datos</span>';
   tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px'}
 function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
+  if(S.mode==='dots'&&isSeatLv(S.lv)){const c={};for(const d of DOTS)c[d.p]=(c[d.p]||0)+1;const ks=Object.entries(c).sort((a,b)=>b[1]-a[1]);const gh=DOTS.some(d=>d.gh);
+    Lg.innerHTML=`<b>${L[S.lv].n} · ${y}${gh?' (claro: '+prevYear(S.lv)+')':''}</b>`+ks.map(([k,n])=>`<div class="k"><span class="sw" style="background:${swBg(k)};border-radius:50%"></span>${esc(k)} <b style="margin-left:auto;padding-left:10px">${n}</b></div>`).join('')+`<div class="note" style="margin-top:4px">1 punto = 1 escaño${S.lv==='dip'?' · '+DOTS.length+' territoriales':''}</div>`;return}
   if(vote&&S.mode==='str'&&y){Lg.innerHTML=`<b>% de ${esc(S.party)} · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>0%</span><span>60%+</span></div>`;return}
   if(vote&&S.mode==='swg'){Lg.innerHTML=`<b>${esc(S.party)}: ${S.from} → ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#8a5a2b,#f4f4f0,${colOf(S.party)})"></div><div style="display:flex;justify-content:space-between"><span>−25 pts</span><span>+25 pts</span></div>`;return}
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
@@ -513,10 +527,11 @@ function status(){const y=S.year,E=$('ev');const gen=L[S.lv].gen,day=gen?GEN_DAY
   const ids=allIds(),rep=ids.filter(id=>LIVE[S.lv][id]||(S.lv==='dip'&&Object.keys(LIVE.dip).length)).length;
   E.innerHTML=rep?`<span class="live"></span><b>En vivo · ${L[S.lv].n} 2028</b> · ${rep} de ${ids.length} con resultados`:`<b>${gen?'Elecciones presidenciales y congresuales':'Elecciones municipales'} · ${gen?'21 de mayo':'20 de febrero'} de 2028</b> · ${days(day)>0?`faltan ${days(day)} días`:'sin resultados cargados'}`}
 function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-l="${k}" aria-pressed="${S.lv===k}" class="${locked(k)?'lock':''}">${v.n}<small>${locked(k)?'🔒 desde el 21 de mayo de 2028':v.gen?'Mayo 2028':'Febrero 2028'}</small></button>`).join('');
-  $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lv=b.dataset.l;if(!years(S.lv).includes(S.year))S.year='2028';S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
+  $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=S.lv;S.lv=b.dataset.l;if(isSeatLv(S.lv)&&!isSeatLv(was))S.mode='dots';if(!years(S.lv).includes(S.year))S.year='2028';S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
 function yrBar(){const lk=locked(S.lv);$('yr').innerHTML=lk?'':years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}">${y}</button>`).join('');
   $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
-function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=!vote&&o.value!=='win'&&o.value!=='mar');if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
+const isSeatLv=lv=>lv==='dip'||lv==='reg';
+function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=o.value==='dots'?!isSeatLv(S.lv):!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
   const ps=new Set();for(const y of L[S.lv].ys)for(const id of allIds()){const r=rec(S.lv,y,id);for(const l of lines(r))ps.add(l.party);if(r&&r.blocs)r.blocs.forEach(b=>ps.add(b[0]))}
   const P=[...ps].sort();if(!P.includes(S.party))S.party=P.includes('PRM')?'PRM':P[0];
   $('party').innerHTML=P.map(p=>`<option ${p===S.party?'selected':''}>${esc(p)}</option>`).join('');$('party').hidden=!(vote&&(S.mode==='str'||S.mode==='swg'));
