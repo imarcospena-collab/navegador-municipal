@@ -171,17 +171,44 @@ html.studio #rtick{display:flex}
 html.studio .pen{bottom:92px!important}
 html.studio.rc-open .zoom,html.studio.rc-open .mode{visibility:hidden}
 html.studio.rc-open #pane{display:none}
-#rcard .rc-off{padding:0 28px 6px;font:600 24px Barlow,sans-serif;color:#33424a}
-#rcard .rc-off b{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;color:#13242e}
 #rcard .rc-c.now{background:#eef0f3;color:#6a767d;font-size:26px}
 html.studio .legend{bottom:92px}
+
+/* franja compacta de niveles y años (modo estudio) */
+.snav{display:none}
+html.studio .snav{display:flex;gap:14px;align-items:center;flex:1;justify-content:center;min-width:0}
+html.studio .snav .lv{display:flex;gap:4px;grid-template-columns:none;background:#0b1a22;border-radius:10px;padding:4px}
+html.studio .snav .lv button{min-height:40px;font-size:18px;padding:0 14px;border-radius:7px;border:0;background:transparent;flex-direction:row;align-items:center;gap:6px;white-space:nowrap}
+html.studio .snav .lv button small{display:none}
+html.studio .snav .lv button.lock::after{content:'🔒';font-size:12px;opacity:.7}
+html.studio .snav .lv button[aria-pressed=true]{background:#f2f4f7;color:#13242e}
+html.studio .snav .yrs{display:flex;gap:4px;background:#0b1a22;border-radius:10px;padding:4px;margin:0}
+html.studio .snav .yrs button{min-height:40px;min-width:0;font-size:18px;padding:0 14px;border-radius:7px;border:0;background:transparent}
+html.studio .snav .yrs button[aria-pressed=true]{background:#d6127e;color:#fff}
+html.studio.rc-open .wall{grid-template-columns:minmax(0,1fr)}
+html.studio .snav .lv button,html.studio .snav .yrs button{flex:none}
+html.studio .snav .yrs{flex-direction:row;flex-wrap:nowrap}
+@media (max-width:1760px){html.studio .topbar{flex-wrap:wrap}html.studio .snav{order:3;flex-basis:100%;justify-content:flex-start;padding-bottom:2px}
+}
+html.studio.rc-open .rail{display:none}
+#rcard{max-width:calc(100% - 40px)}
+#rcard .rc-sub{flex-wrap:wrap;row-gap:2px}
+#rcard .rc-hd .gw{display:block;font-size:17px;font-weight:600;margin-top:2px}
+#rcard .rc-w{position:relative}
+#rcard .rc-wx{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:#13242e22;color:#13242e;font:600 16px Oswald,sans-serif;cursor:pointer;line-height:1}
+#rcard .rc-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 22px;border-top:2px solid #d3d8de}
+#rcard .rc-add span{font:600 20px Oswald,sans-serif;text-transform:uppercase;color:#46545c;margin-right:4px}
+#rcard .rc-add button{font:600 20px Oswald,sans-serif;border:2px solid #13242e;background:#fff;color:#13242e;border-radius:999px;padding:4px 14px;cursor:pointer}
+#rcard .rc-add button:hover{background:#13242e;color:#fff}
+#rcard .rc-off{font:500 22px Barlow,sans-serif;text-transform:none;color:#33424a}
+#rcard .rc-off b{font-weight:700;color:#13242e}
 /* Modo estudio: oscuro, pantalla completa 16:9, controles grandes para tocar */
 .studiobtn{display:flex;gap:8px;align-items:center}
 html.studio body{font-size:19px}
 html.studio .band{display:none}
 html.studio .topbar{padding:8px 20px}
 html.studio .topbar h1{font-size:28px}
-html.studio .wall{height:calc(100vh - 62px);min-height:0;grid-template-columns:minmax(0,1fr) clamp(440px,30vw,560px)}
+html.studio .wall{height:calc(100vh - var(--tb,62px));min-height:0;grid-template-columns:minmax(0,1fr) clamp(440px,30vw,560px)}
 html.studio .rail{padding:18px 20px 28px}
 html.studio .lv{gap:10px}
 html.studio .lv button{min-height:70px;font-size:21px;border-radius:14px;padding:8px 16px}
@@ -213,6 +240,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
 <body>
 <header class="topbar">
   <div class="brandwrap"><img id="blogo" alt="" hidden><div><h1 id="btitle">Mapa electoral de la República Dominicana</h1><div class="ev" id="ev"></div></div></div>
+  <nav class="snav" id="snav" aria-label="Elección y año"></nav>
   <div class="studiobtn"><input type="search" id="q" list="names" placeholder="Buscar municipio o provincia…" aria-label="Buscar">
   <datalist id="names"></datalist><button class="btn" id="studio" title="Modo estudio (tecla E)" aria-pressed="false">Modo estudio</button></div>
 </header>
@@ -614,7 +642,7 @@ function hist(s,key,lv,id){const ys=years(lv).filter(y=>rec(lv,y,id)),top=new Ma
     s.innerHTML=h};
   dr();new ResizeObserver(dr).observe(s);key.innerHTML=ks.map(k=>`<span style="white-space:nowrap;margin-right:10px"><span class="sw" style="background:${swBg(k)};width:10px;height:10px"></span> ${esc(k)}</span>`).join('')+(L[lv].seat?'<br>Porcentaje de votos de cada agrupación':'')}
 
-function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane();if(id&&document.documentElement.classList.contains('studio'))focusRight(id)}
+function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane();if(id&&document.documentElement.classList.contains('rc-open'))focusRight(id)}
 function names(){if(L[S.lv].u==='dm'){$('names').innerHTML=NP.D?NP.D.dir.units.map((_,i)=>{const p=dmName(i);return `<option value="${esc(p.name+' ('+p.prov+')')}">`}).join(''):'';return}$('names').innerHTML=(L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.values(EXTRA_U)]:PRV.features.map(f=>f.properties)).map(p=>`<option value="${esc(p.name+(p.prov?' ('+p.prov+')':''))}">`).join('');
 }
 $('q').onchange=e=>{const v=norm(e.target.value);if(L[S.lv].u==='dm'&&NP.D){const i=NP.D.dir.units.findIndex((_,i)=>{const p=dmName(i);return norm(p.name+' ('+p.prov+')')===v||norm(p.name).startsWith(v)});if(i>=0){pick('dm:'+i);const p=NP.D.geo.dir[i],xy=proj([p[0],p[1]]);const W=fig.clientWidth,H=fig.clientHeight;svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-8*xy[0],H/2-8*xy[1]).scale(8))}return}const us=L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))]:PRV.features.map(f=>f.properties);
@@ -680,7 +708,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi,ds])=>{FICHA=fi;DMSHP=ds;for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -742,52 +770,74 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
 </script>
 
 <script>
-/* ---- Tarjeta de carrera y barra inferior (modo estudio) ---- */
+/* ---- Tarjeta de carrera, ventanas de años y barra inferior (modo estudio) ---- */
 (()=>{const W=window.__wall;if(!W)return;
  const $=i=>document.getElementById(i),card=$('rcard'),tick=$('rtick'),root=document.documentElement;
  const lum=hx=>{hx=(hx||'#888').replace('#','');if(hx.length===3)hx=hx.split('').map(c=>c+c).join('');const c=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
- const ink=c=>lum(c)>.55?'#13242e':'#fff',dark=(c,f)=>{const n=parseInt((c||'#888').replace('#','').padEnd(6,'0'),16);const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return `rgb(${r},${g},${b})`};
+ const ink=c=>lum(c)>.55?'#13242e':'#fff',dark=(c,f)=>{const n=parseInt((c||'#888').replace('#','').padEnd(6,'0'),16);return `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`};
  const fmt=n=>Math.round(n).toLocaleString('es-DO'),pc=s=>(s*100).toFixed(1);
- const RACEP={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldías',dir:'Directores DM',reg:'Regidores'};const RACE={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldía',dir:'Distrito municipal',reg:'Regidores'};
- const SHORT={pres:'Pres',sen:'Sen',dip:'Dip',alc:'Alc',dir:'Dir',reg:'Reg'};
- function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v}tot+=t.tot||t.arr.reduce((s,a)=>s+a.v,0)}
-   if(!tot)return null;const arr=Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot}));return {arr,tot}}
- function T(lv,y,id){if(!W.L[lv]||!W.L[lv].ys.includes(y)&&y!=='2028')return null;const u=W.L[lv].u;
-   if((lv==='pres'||lv==='alc')&&u==='mun'&&id&&!id.includes('|')&&W.PRVIDS().includes(id))return provAgg(lv,y,id);
-   let t=W.tally(W.rec(lv,y,id));if((!t||!t.arr.length)&&W.isNew28(id)&&y===W.prevYear(lv))t=W.tally(W.ghostRec(lv,id));if(!t||!t.arr.length)return null;return {arr:t.arr,tot:t.tot||t.arr.reduce((s,a)=>s+a.v,0)}}
- function comps(lv,y,id){const isProv=W.L[lv].u==='prov',out=[],py=y==='2028'?W.prevYear(lv):(W.L[lv].ys[W.L[lv].ys.indexOf(y)-1]||null);
-   const presY=y==='2028'?'2024':y;
-   if(py)out.push({lv,y:py});
-   if(lv!=='pres'){if(W.L.pres.ys.includes(presY))out.push({lv:'pres',y:presY,prov:isProv})}else if(W.L.alc.ys.includes(presY))out.push({lv:'alc',y:presY});
-   if(lv==='reg'&&W.L.alc.ys.includes(presY))out.splice(1,0,{lv:'alc',y:presY});
-   return out.slice(0,2).map(c=>{let t=null;if(c.prov){const nm=W.nameOf(id);t=provAgg(c.lv,c.y,(nm&&nm.name)||id)}else if(W.L[c.lv].u===W.L[lv].u||(W.L[c.lv].u==='mun'&&W.L[lv].u==='mun'))t=T(c.lv,c.y,id);return {...c,t}}).filter(c=>c.t)}
- function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.locked(S.lv);card.classList.toggle('on',!!on);if(!on){if(root.classList.contains('rc-open'))root.classList.remove('rc-open');return}
-   const lv=S.lv,y0=S.year,r0=W.rec(lv,y0,id),t0=T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=wait?W.rec(lv,y,id):r0,t=wait?T(lv,y,id):t0,nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
-   const cs=comps(lv,y,id),nc=cs.length;if(!root.classList.contains('rc-open'))root.classList.add('rc-open');
-   let pct=r&&r.pct!=null?r.pct:(t?100:0);const proj=r&&r.proj;
-   let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button><div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div><div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
-   ${(()=>{const d=W.ficha(id);if(!d||!d.officer||!['alc','dir','reg'].includes(lv))return '';return `<div class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'} 2024–2028: <b>${W.esc(d.officer)}</b> (${W.esc(d.officerParty||'')})</div>`})()}
-   <div class="rc-sub"><span class="p">${W.esc(prov||'')}</span><span class="rc-in">${wait?`2028: sin votos todavía · último resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado${proj?' · proyección':''}<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados todavía'}</span></div>`;
-   h+=`<div class="rc-grid" style="grid-template-columns:1fr 210px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0;text-align:left;padding-left:22px">${proj&&r.cls?'Proyección: '+W.esc(r.cls):'&nbsp;'}</div><div class="rc-hd">${y}${wait?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos':''}</small></div>`+
-     cs.map(c=>`<div class="rc-hd">${c.y} · ${SHORT[c.lv]}<small>${c.t?fmt(c.t.tot):''}</small></div>`).join('');
+ const RACE={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldía',dir:'Distrito municipal',reg:'Regidores'};
+ const RACEP={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldías',dir:'Directores DM',reg:'Regidores'};
+ const SHORT={pres:'Pres',sen:'Sen',dip:'Dip',alc:'Alc',dir:'DM',reg:'Reg'};
+ let wins=[],winLv=null,lastOpen=false;   // ventanas añadidas: [{lv,y}]
+ function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v;tot+=a.v}}
+   if(!tot)return null;return {arr:Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot})),tot}}
+ function T(lv,y,id){if(!W.L[lv])return null;
+   let t=W.tally(W.rec(lv,y,id));if((!t||!t.arr.length)&&W.isNew28(id)&&y===W.prevYear(lv))t=W.tally(W.ghostRec(lv,id));
+   if(!t||!t.arr.length)return null;return {arr:t.arr,tot:t.tot||t.arr.reduce((s,a)=>s+a.v,0)}}
+ function winT(c,lv,id){const uMain=W.L[lv].u,uC=W.L[c.lv].u;
+   if(uC===uMain)return T(c.lv,c.y,id);
+   if(uMain==='prov'&&uC==='mun'){const nm=W.nameOf(id);return provAgg(c.lv,c.y,(nm&&nm.name)||id)}
+   return null}
+ function options(lv,y,id){const o=[],uMain=W.L[lv].u,seen=new Set([lv+':'+y]);
+   const add=(l,yy)=>{const k=l+':'+yy;if(seen.has(k))return;seen.add(k);if(winT({lv:l,y:yy},lv,id))o.push({lv:l,y:yy})};
+   [...W.L[lv].ys].reverse().forEach(yy=>add(lv,yy));
+   if(lv==='reg')[...W.L.alc.ys].reverse().forEach(yy=>add('alc',yy));
+   if(lv!=='pres')[...W.L.pres.ys].reverse().forEach(yy=>add('pres',yy));
+   if(lv==='pres')[...W.L.alc.ys].reverse().forEach(yy=>add('alc',yy));
+   return o}
+ function layoutChange(open){if(open===lastOpen)return;lastOpen=open;root.classList.toggle('rc-open',open);
+   setTimeout(()=>{W.draw();if(open&&W.S.sel)W.focusRight(W.S.sel)},30)}
+ function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.locked(S.lv);card.classList.toggle('on',!!on);layoutChange(!!on);if(!on)return;
+   const lv=S.lv;if(winLv!==lv){wins=[];winLv=lv}
+   const y0=S.year,t0=T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=W.rec(lv,y,id),t=wait?T(lv,y,id):t0;
+   const nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
+   const cs=wins.filter(c=>!(c.lv===lv&&c.y===y)).map(c=>({...c,t:winT(c,lv,id)})).filter(c=>c.t),nc=cs.length;
    const rows=t?t.arr.slice(0,t.arr[2]&&t.arr[2].s>.12?3:2):[];
+   const pct=r&&r.pct!=null?r.pct:(t?100:0),proj=r&&r.proj,d=W.ficha&&W.ficha(id);
+   let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button>
+   <div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div>
+   <div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
+   <div class="rc-sub"><span class="p">${W.esc(prov)}</span>${d&&d.officer&&['alc','dir','reg'].includes(lv)?`<span class="rc-off">${d.race==='Alcalde'?'Alcalde(sa)':'Director(a)'}: <b>${W.esc(d.officer)}</b></span>`:''}
+     <span class="rc-in">${wait?`Sin votos en 2028 · resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado${proj?' · proyección':''}<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados'}</span></div>`;
+   h+=`<div class="rc-grid" style="grid-template-columns:minmax(400px,1fr) 200px${' 180px'.repeat(nc)}"><div class="rc-hd" style="border-left:0"></div><div class="rc-hd">${y}${wait||nc?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos':''}</small></div>`+
+     cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${fmt(c.t.tot)}</small>${rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)}</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
    rows.forEach((a,i)=>{const col=W.colOf(a.lead),fg=ink(col),diff=i===0&&t.arr[1]?a.v-t.arr[1].v:null;
-     const al=(a.lab||a.lead).replace(new RegExp('^'+a.lead+'\\s*','i'),'')||'';
-     h+=`<div class="rc-name" style="background:linear-gradient(90deg,${dark(col,.82)} 0%,${col} 38%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span><div><div class="rc-n2">${W.esc(a.lead)}</div><div class="rc-n1">${W.esc(al||'')}</div>${diff!=null?`<span class="rc-diff">Diferencia ${fmt(diff)}</span>`:''}</div></div>
-       <div class="rc-pct" style="background:${dark(col,.72)};color:${ink(dark(col,.72))}"><b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)}</span></div>`;
-     cs.forEach(c=>{const m=c.t&&c.t.arr.find(x=>x.lead===a.lead);if(!m){h+=`<div class="rc-c na">—</div>`;return}const won=c.t.arr[0].lead===a.lead,cc=W.colOf(a.lead);
-       h+=`<div class="rc-c${won?' f':''}" style="${won?`background:${cc};color:${ink(cc)}`:`color:${lum(cc)>.55?'#13242e':cc}`}"><span class="w" style="${won?'':''}">${W.esc(a.lead)}</span><b>${pc(m.s)}%</b><span>${fmt(m.v)}</span></div>`})});
+     const al=(a.lab||a.lead).replace(new RegExp('^'+a.lead+'\\s*','i'),'');
+     h+=`<div class="rc-name" style="background:linear-gradient(90deg,${dark(col,.82)} 0%,${col} 45%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span><div><div class="rc-n2">${W.esc(a.lead)}</div>${al?`<div class="rc-n1">${W.esc(al)}</div>`:''}${diff!=null?`<span class="rc-diff">Diferencia ${fmt(diff)}</span>`:''}</div></div>
+       <div class="rc-pct" style="background:${dark(col,.72)};color:#fff"><b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)}</span></div>`;
+     cs.forEach(c=>{const m=c.t.arr.find(x=>x.lead===a.lead);if(!m){h+=`<div class="rc-c na">—</div>`;return}const won=c.t.arr[0].lead===a.lead,cc=W.colOf(a.lead);
+       h+=`<div class="rc-c${won?' f':''}" style="${won?`background:${cc};color:${ink(cc)}`:`color:${lum(cc)>.55?'#13242e':cc}`}"><b>${pc(m.s)}%</b><span>${fmt(m.v)}</span></div>`})});
    h+='</div>';
-   if(W.isNew28&&W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
-   card.innerHTML=h;card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()}}
- function ticker(){if(!root.classList.contains('studio')){return}const S=W.S,lv=S.lv,y=S.year;let items=[];
+   const opts=options(lv,y,id).filter(o=>!wins.some(w=>w.lv===o.lv&&w.y===o.y));
+   if(t&&opts.length&&nc<3)h+=`<div class="rc-add"><span>Comparar con</span>${opts.slice(0,6).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}</div>`;
+   if(W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
+   card.innerHTML=h;card.style.width=Math.max(820,612+180*nc)+'px';
+   card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()};
+   card.querySelectorAll('.rc-add button').forEach(b=>b.onclick=()=>{wins.push({lv:b.dataset.lv,y:b.dataset.y});render()});
+   card.querySelectorAll('.rc-wx').forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];wins=wins.filter(w=>!(w.lv===c.lv&&w.y===c.y));render()})}
+ function ticker(){if(!root.classList.contains('studio'))return;const S=W.S,lv=S.lv,y=S.year;let items=[];
    let ty=y;if(y==='2028'&&!W.allIds().some(id=>T(lv,'2028',id)))ty=W.prevYear(lv);
    if(!W.locked(lv)){for(const id of W.allIds()){const t=W.tally(W.rec(lv,ty,id));if(!t||t.arr.length<2)continue;items.push({id,m:t.arr[0].s-t.arr[1].s,lead:t.arr[0].lead})}}
    items.sort((a,b)=>a.m-b.m);items=items.slice(0,6);
    tick.innerHTML=`<span class="lab">${RACEP[lv]}</span>`+items.map(it=>{const nm=W.nameOf(it.id)||{};return `<button data-id="${W.esc(it.id)}" aria-pressed="${it.id===S.sel}">${W.esc((nm.name||it.id).replace(/\|.*/,''))}<i style="background:${W.colOf(it.lead)}"></i></button>`}).join('')+`<span class="end">Más cerradas ${ty}</span>`;
-   tick.querySelectorAll('button').forEach(b=>b.onclick=()=>{W.pick(b.dataset.id);W.focusRight(b.dataset.id)})}
- function sync(){render();ticker()}
+   tick.querySelectorAll('button').forEach(b=>b.onclick=()=>W.pick(b.dataset.id))}
+ /* niveles y años arriba, en una franja compacta */
+ const snav=$('snav'),lvEl=$('lv'),yrEl=$('yr'),rail=document.querySelector('.rail'),paneEl=$('pane');
+ function placeNav(){const s=root.classList.contains('studio');if(s&&lvEl.parentNode!==snav){snav.append(lvEl,yrEl)}else if(!s&&lvEl.parentNode===snav){rail.insertBefore(lvEl,paneEl);rail.insertBefore(yrEl,paneEl)}}
+ function sync(){placeNav();render();ticker()}
  W.onUpdate=sync;
+ const tb=document.querySelector('.topbar');new ResizeObserver(()=>{root.style.setProperty('--tb',tb.offsetHeight+'px')}).observe(tb);
  let wasS=null;new MutationObserver(()=>{const s=root.classList.contains('studio');if(s!==wasS){wasS=s;sync()}}).observe(root,{attributes:true,attributeFilter:['class']});
  sync()})();
 </script>
