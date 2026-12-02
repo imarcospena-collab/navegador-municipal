@@ -124,6 +124,54 @@ html.studio #blogo{height:46px}
 .marca input[type=text]{font:16px Barlow,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px}
 .marca input[type=color]{width:48px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--panel);vertical-align:middle}
 .marca .note{flex-basis:100%;margin:0}
+
+/* ---- Tarjeta de carrera (modo estudio, estilo pared de TV) ---- */
+#rcard{position:absolute;left:2.2%;top:4.5%;width:64%;max-width:1150px;z-index:6;display:none;font-family:Oswald,sans-serif;color:#13242e;
+  background:linear-gradient(180deg,#f7f8fa 0%,#e3e7ec 100%);border:6px solid #fbfcfd;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+html.studio #rcard.on{display:block}
+#rcard .rc-h{display:flex;align-items:center;gap:18px;padding:16px 80px 0 28px;text-transform:uppercase}
+#rcard .rc-pl{padding:2px 28px 0;font-weight:700;font-size:64px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#13242e}
+#rcard .rc-y{font-weight:700;font-size:44px;color:#123a74;line-height:1}
+#rcard .rc-bar{width:3px;height:38px;background:#13242e;align-self:center;opacity:.7}
+#rcard .rc-race{font-weight:600;font-size:38px;letter-spacing:.5px;color:#123a74}
+#rcard .rc-place{font-weight:700;font-size:58px;line-height:1;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcard .rc-sub{display:flex;align-items:center;gap:18px;padding:0 28px 14px;font-weight:600;font-size:32px;text-transform:uppercase}
+#rcard .rc-sub .p{opacity:.75;white-space:nowrap}
+#rcard .rc-in{margin-left:auto;font-size:30px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#rcard .rc-in i{display:block;width:150px;height:8px;border-radius:4px;background:#c9ced6;overflow:hidden}
+#rcard .rc-in i b{display:block;height:100%;background:#e6b800}
+#rcard .rc-grid{display:grid}
+#rcard .rc-hd{font-size:22px;font-weight:600;text-align:center;padding:8px 6px;background:#eef0f3;border-left:2px solid #d3d8de;line-height:1.15}
+#rcard .rc-hd small{display:block;font-size:20px;font-weight:500;opacity:.8}
+#rcard .rc-name{display:flex;align-items:center;gap:22px;padding:18px 22px;color:#fff;min-height:132px;position:relative}
+#rcard .rc-badge{width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:34px;border:4px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 6px rgba(0,0,0,.12)}
+#rcard .rc-n1{font-size:26px;font-weight:500;text-transform:uppercase;line-height:1.05}
+#rcard .rc-n2{font-size:50px;font-weight:700;text-transform:uppercase;line-height:1}
+#rcard .rc-diff{display:block;white-space:nowrap;margin-top:6px;font-size:21px;font-weight:600;text-transform:uppercase;opacity:.92}
+#rcard .rc-pct{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px}
+#rcard .rc-pct b{font-size:58px;font-weight:700;line-height:1}
+#rcard .rc-pct b sup{font-size:26px}
+#rcard .rc-pct span{font-size:28px;border-top:2px solid rgba(255,255,255,.35);padding-top:4px;font-family:Barlow,sans-serif;font-weight:600}
+#rcard .rc-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:2px solid #d3d8de;background:#fbfcfd;text-transform:uppercase}
+#rcard .rc-c .w{font-size:26px;font-weight:700}
+#rcard .rc-c b{font-size:44px;font-weight:700;line-height:1}
+#rcard .rc-c span{font-size:24px;font-family:Barlow,sans-serif;font-weight:600;color:#33424a}
+#rcard .rc-c.f{color:#fff}#rcard .rc-c.f span{color:#ffffffd9}
+#rcard .rc-c.na{color:#8a959c;font-size:22px}
+#rcard .rc-x{position:absolute;right:14px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#13242e;color:#fff;font:600 24px Oswald,sans-serif;cursor:pointer}
+#rcard .rc-note{padding:10px 26px 14px;font:500 20px Barlow,sans-serif;color:#46545c}
+/* barra inferior */
+#rtick{position:absolute;left:0;right:0;bottom:0;height:76px;z-index:5;display:none;background:#f6f7f9;border-top:3px solid #13242e;font-family:Oswald,sans-serif}
+html.studio #rtick{display:flex}
+#rtick .lab{background:#fff;color:#123a74;font-weight:700;font-size:30px;padding:0 26px;display:flex;align-items:center;border-right:3px solid #13242e;text-transform:uppercase;box-shadow:inset 0 -6px 0 #d6127e}
+#rtick button{flex:1;min-width:0;border:0;border-right:1px solid #cfd5db;background:transparent;font:600 26px Oswald,sans-serif;color:#13242e;text-transform:uppercase;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;position:relative}
+#rtick button i{position:absolute;left:18%;right:18%;bottom:10px;height:5px;border-radius:3px}
+#rtick button[aria-pressed=true]{background:#13242e;color:#fff}
+#rtick .end{background:#f2c400;color:#13242e;font-weight:700;font-size:26px;padding:0 24px;display:flex;align-items:center;text-transform:uppercase}
+html.studio .pen{bottom:92px!important}
+html.studio.rc-open .zoom,html.studio.rc-open .mode{visibility:hidden}
+#rcard .rc-c.now{background:#eef0f3;color:#6a767d;font-size:26px}
+html.studio .legend{bottom:92px}
 /* Modo estudio: oscuro, pantalla completa 16:9, controles grandes para tocar */
 .studiobtn{display:flex;gap:8px;align-items:center}
 html.studio body{font-size:19px}
@@ -173,6 +221,8 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
       <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
     <div class="legend" id="legend"></div>
     <div class="tip" id="tip"></div>
+    <div id="rcard" role="region" aria-label="Tarjeta de la carrera"></div>
+    <div id="rtick" role="toolbar" aria-label="Carreras"></div>
     <canvas id="tele" aria-hidden="true"></canvas>
     <div class="pen" id="pen" role="group" aria-label="Dibujar sobre el mapa">
       <button id="penon" aria-pressed="false" title="Dibujar (tecla D)">✎ Dibujar</button>
@@ -367,6 +417,9 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
   Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':'Ganador'} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
+function focusRight(id){const f=[...PRV.features,...MUN.features].find(f=>f.properties.id===id);if(!f)return;const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds(geoOf(f));
+  const k=Math.min(14,.5/Math.max((b[1][0]-b[0][0])/(W*.3),(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
+  svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W*.83-k*cx,H/2-k*cy).scale(k))}
 function zoomTo(fs,max){const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds({type:'FeatureCollection',features:fs});
   const k=Math.min(max||40,.85/Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
   svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*cx,H/2-k*cy).scale(k))}
@@ -450,7 +503,7 @@ function chamber(lv,y){const t={},add=(f,n)=>t[f]=(t[f]||0)+n;
 function nationalVotes(lv,y){const c={},al={};let tot=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(!T)continue;for(const a of T.arr){c[a.lead]=(c[a.lead]||0)+a.v;tot+=a.v}}
   return {arr:Object.entries(c).map(([k,v])=>({k,lead:k,lab:k,v,s:v/tot})).sort((a,b)=>b.v-a.v),tot}}
 
-function pane(){const P=$('pane'),y=S.year,lv=S.lv;
+function pane(){queueMicrotask(()=>{const w=window.__wall;w&&w.onUpdate&&w.onUpdate()});const P=$('pane'),y=S.year,lv=S.lv;
   if((lv==='alc'||lv==='dir')&&y==='2028'&&!S.sel){if(!NP.D){P.innerHTML='<p class="note">Cargando el motor de proyección…</p>';npLoad();return}return projPane()}
   if(lv==='dir'&&!NP.D){P.innerHTML='<p class="note">Cargando distritos municipales…</p>';npLoad();return}
   if(locked(lv)){P.innerHTML=`<div class="wait"><b>🔒 ${L[lv].n}: se activa el domingo 21 de mayo de 2028</b>Ese día se vota presidente, senadores y diputados. En febrero solo hay elecciones municipales (alcaldías y regidores). Faltan ${days(GEN_DAY)} días.</div><p class="note">Para ensayar con resultados de años anteriores, activa el modo ensayo en «Ajustes», debajo del mapa.</p>`;return}
@@ -558,7 +611,7 @@ function hist(s,key,lv,id){const ys=years(lv).filter(y=>rec(lv,y,id)),top=new Ma
     s.innerHTML=h};
   dr();new ResizeObserver(dr).observe(s);key.innerHTML=ks.map(k=>`<span style="white-space:nowrap;margin-right:10px"><span class="sw" style="background:${swBg(k)};width:10px;height:10px"></span> ${esc(k)}</span>`).join('')+(L[lv].seat?'<br>Porcentaje de votos de cada agrupación':'')}
 
-function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane()}
+function pick(id){if(locked(S.lv))return;S.sel=id;S.showYear=null;S.cmp=null;recolor();pane();if(id&&document.documentElement.classList.contains('studio'))focusRight(id)}
 function names(){if(L[S.lv].u==='dm'){$('names').innerHTML=NP.D?NP.D.dir.units.map((_,i)=>{const p=dmName(i);return `<option value="${esc(p.name+' ('+p.prov+')')}">`}).join(''):'';return}$('names').innerHTML=(L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.values(EXTRA_U)]:PRV.features.map(f=>f.properties)).map(p=>`<option value="${esc(p.name+(p.prov?' ('+p.prov+')':''))}">`).join('');
 }
 $('q').onchange=e=>{const v=norm(e.target.value);if(L[S.lv].u==='dm'&&NP.D){const i=NP.D.dir.units.findIndex((_,i)=>{const p=dmName(i);return norm(p.name+' ('+p.prov+')')===v||norm(p.name).startsWith(v)});if(i>=0){pick('dm:'+i);const p=NP.D.geo.dir[i],xy=proj([p[0],p[1]]);const W=fig.clientWidth,H=fig.clientHeight;svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-8*xy[0],H/2-8*xy[1]).scale(8))}return}const us=L[S.lv].u==='mun'?[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))]:PRV.features.map(f=>f.properties);
@@ -624,7 +677,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L};
+window.__wall={NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,nameOf,prevYear,colOf,swBg,esc,isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson'].map(f=>fetch(f).then(r=>r.json()))).then(([m,p,j,x,c,fi,ds])=>{FICHA=fi;DMSHP=ds;for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -683,6 +736,56 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  $('mtit').oninput=e=>{B.title=e.target.value.trim();save();apply()};
  $('mclear').onclick=()=>{B={};try{localStorage.removeItem(K)}catch(e){}bar.classList.remove('branded');apply()};
  apply()})();
+</script>
+
+<script>
+/* ---- Tarjeta de carrera y barra inferior (modo estudio) ---- */
+(()=>{const W=window.__wall;if(!W)return;
+ const $=i=>document.getElementById(i),card=$('rcard'),tick=$('rtick'),root=document.documentElement;
+ const lum=hx=>{hx=(hx||'#888').replace('#','');if(hx.length===3)hx=hx.split('').map(c=>c+c).join('');const c=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+ const ink=c=>lum(c)>.55?'#13242e':'#fff',dark=(c,f)=>{const n=parseInt((c||'#888').replace('#','').padEnd(6,'0'),16);const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return `rgb(${r},${g},${b})`};
+ const fmt=n=>Math.round(n).toLocaleString('es-DO'),pc=s=>(s*100).toFixed(1);
+ const RACEP={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldías',dir:'Directores DM',reg:'Regidores'};const RACE={pres:'Presidencial',sen:'Senado',dip:'Diputados',alc:'Alcaldía',dir:'Distrito municipal',reg:'Regidores'};
+ const SHORT={pres:'Pres',sen:'Sen',dip:'Dip',alc:'Alc',dir:'Dir',reg:'Reg'};
+ function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v}tot+=t.tot||t.arr.reduce((s,a)=>s+a.v,0)}
+   if(!tot)return null;const arr=Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot}));return {arr,tot}}
+ function T(lv,y,id){if(!W.L[lv]||!W.L[lv].ys.includes(y)&&y!=='2028')return null;const u=W.L[lv].u;
+   if((lv==='pres'||lv==='alc')&&u==='mun'&&id&&!id.includes('|')&&W.PRVIDS().includes(id))return provAgg(lv,y,id);
+   let t=W.tally(W.rec(lv,y,id));if((!t||!t.arr.length)&&W.isNew28(id)&&y===W.prevYear(lv))t=W.tally(W.ghostRec(lv,id));if(!t||!t.arr.length)return null;return {arr:t.arr,tot:t.tot||t.arr.reduce((s,a)=>s+a.v,0)}}
+ function comps(lv,y,id){const isProv=W.L[lv].u==='prov',out=[],py=y==='2028'?W.prevYear(lv):(W.L[lv].ys[W.L[lv].ys.indexOf(y)-1]||null);
+   const presY=y==='2028'?'2024':y;
+   if(py)out.push({lv,y:py});
+   if(lv!=='pres'){if(W.L.pres.ys.includes(presY))out.push({lv:'pres',y:presY,prov:isProv})}else if(W.L.alc.ys.includes(presY))out.push({lv:'alc',y:presY});
+   if(lv==='reg'&&W.L.alc.ys.includes(presY))out.splice(1,0,{lv:'alc',y:presY});
+   return out.slice(0,2).map(c=>{let t=null;if(c.prov){const nm=W.nameOf(id);t=provAgg(c.lv,c.y,(nm&&nm.name)||id)}else if(W.L[c.lv].u===W.L[lv].u||(W.L[c.lv].u==='mun'&&W.L[lv].u==='mun'))t=T(c.lv,c.y,id);return {...c,t}}).filter(c=>c.t)}
+ function render(){const S=W.S,id=S.sel,on=root.classList.contains('studio')&&id&&!W.locked(S.lv);card.classList.toggle('on',!!on);if(!on){if(root.classList.contains('rc-open'))root.classList.remove('rc-open');return}
+   const lv=S.lv,y0=S.year,r0=W.rec(lv,y0,id),t0=T(lv,y0,id),wait=!t0&&y0==='2028',y=wait?W.prevYear(lv):y0,r=wait?W.rec(lv,y,id):r0,t=wait?T(lv,y,id):t0,nm=W.nameOf(id)||{},place=(nm.name||id).replace(/\|.*/,''),prov=nm.prov||'';
+   const cs=comps(lv,y,id),nc=cs.length;if(!root.classList.contains('rc-open'))root.classList.add('rc-open');
+   let pct=r&&r.pct!=null?r.pct:(t?100:0);const proj=r&&r.proj;
+   let h=`<button class="rc-x" aria-label="Cerrar tarjeta">×</button><div class="rc-h"><span class="rc-y">${y0}</span><span class="rc-bar"></span><span class="rc-race">${RACE[lv]}</span></div><div class="rc-pl" style="font-size:${place.length>24?44:place.length>18?54:64}px">${W.esc(place)}</div>
+   <div class="rc-sub"><span class="p">${W.esc(prov||'')}</span><span class="rc-in">${wait?`2028: sin votos todavía · último resultado ${y}`:t?`${pct.toFixed(pct<100?1:0)}% contado${proj?' · proyección':''}<i><b style="width:${Math.min(100,pct)}%"></b></i>`:'Sin resultados todavía'}</span></div>`;
+   h+=`<div class="rc-grid" style="grid-template-columns:1fr 210px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0;text-align:left;padding-left:22px">${proj&&r.cls?'Proyección: '+W.esc(r.cls):'&nbsp;'}</div><div class="rc-hd">${y}${wait?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos':''}</small></div>`+
+     cs.map(c=>`<div class="rc-hd">${c.y} · ${SHORT[c.lv]}<small>${c.t?fmt(c.t.tot):''}</small></div>`).join('');
+   const rows=t?t.arr.slice(0,t.arr[2]&&t.arr[2].s>.12?3:2):[];
+   rows.forEach((a,i)=>{const col=W.colOf(a.lead),fg=ink(col),diff=i===0&&t.arr[1]?a.v-t.arr[1].v:null;
+     const al=(a.lab||a.lead).replace(new RegExp('^'+a.lead+'\\s*','i'),'')||'';
+     h+=`<div class="rc-name" style="background:linear-gradient(90deg,${dark(col,.82)} 0%,${col} 38%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span><div><div class="rc-n2">${W.esc(a.lead)}</div><div class="rc-n1">${W.esc(al||'')}</div>${diff!=null?`<span class="rc-diff">Diferencia ${fmt(diff)}</span>`:''}</div></div>
+       <div class="rc-pct" style="background:${dark(col,.72)};color:${ink(dark(col,.72))}"><b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)}</span></div>`;
+     cs.forEach(c=>{const m=c.t&&c.t.arr.find(x=>x.lead===a.lead);if(!m){h+=`<div class="rc-c na">—</div>`;return}const won=c.t.arr[0].lead===a.lead,cc=W.colOf(a.lead);
+       h+=`<div class="rc-c${won?' f':''}" style="${won?`background:${cc};color:${ink(cc)}`:`color:${lum(cc)>.55?'#13242e':cc}`}"><span class="w" style="${won?'':''}">${W.esc(a.lead)}</span><b>${pc(m.s)}%</b><span>${fmt(m.v)}</span></div>`})});
+   h+='</div>';
+   if(W.isNew28&&W.isNew28(id))h+=`<div class="rc-note">Municipio nuevo en 2028. Hasta ahora era distrito municipal de Santo Domingo Norte: las cifras de ${y} son de su elección de director.</div>`;
+   card.innerHTML=h;card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()}}
+ function ticker(){if(!root.classList.contains('studio')){return}const S=W.S,lv=S.lv,y=S.year;let items=[];
+   let ty=y;if(y==='2028'&&!W.allIds().some(id=>T(lv,'2028',id)))ty=W.prevYear(lv);
+   if(!W.locked(lv)){for(const id of W.allIds()){const t=W.tally(W.rec(lv,ty,id));if(!t||t.arr.length<2)continue;items.push({id,m:t.arr[0].s-t.arr[1].s,lead:t.arr[0].lead})}}
+   items.sort((a,b)=>a.m-b.m);items=items.slice(0,6);
+   tick.innerHTML=`<span class="lab">${RACEP[lv]}</span>`+items.map(it=>{const nm=W.nameOf(it.id)||{};return `<button data-id="${W.esc(it.id)}" aria-pressed="${it.id===S.sel}">${W.esc((nm.name||it.id).replace(/\|.*/,''))}<i style="background:${W.colOf(it.lead)}"></i></button>`}).join('')+`<span class="end">Más cerradas ${ty}</span>`;
+   tick.querySelectorAll('button').forEach(b=>b.onclick=()=>{W.pick(b.dataset.id);W.focusRight(b.dataset.id)})}
+ function sync(){render();ticker()}
+ W.onUpdate=sync;
+ let wasS=null;new MutationObserver(()=>{const s=root.classList.contains('studio');if(s!==wasS){wasS=s;sync()}}).observe(root,{attributes:true,attributeFilter:['class']});
+ sync()})();
 </script>
 </body>
 </html>
