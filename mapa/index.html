@@ -486,7 +486,7 @@ function presNat(){if(!NP.D||!NP.D.prs)return null;
     const pct=T.pct!=null?T.pct:0,cnt=Object.keys(c).map(k=>({k,c:c[k]/ct})).sort((a,b)=>b.c-a.c);let h=PRS_H(pct),est=null;
     /* total nacional: se corrige el sesgo habitual de los primeros colegios (calibrado con la noche de 2024) */
     if(h!=null&&pct<100){const row=NATBIAS[Math.max(0,Math.min(99,Math.round(pct)-1))],bl=pp=>{for(const [sg,b] of T.lines)if(sg===pp)return b||sg;return null},adj={};
-      [['PRM',0],['FP',1],['PLD',2]].forEach(([pp,i])=>{const k=bl(pp);if(k&&adj[k]==null)adj[k]=row[i]/100});
+      {const kp=bl('PRM');if(kp)adj[kp]=row[0]/100;cnt.filter(x=>x.k!==kp).slice(0,2).forEach((x,i)=>adj[x.k]=row[i+1]/100)}/* PRM, principal oposición, segunda oposición */
       let e=cnt.map(x=>({k:x.k,c:x.c,s:Math.max(0,x.c-(adj[x.k]||0))}));const z=e.reduce((a,x)=>a+x.s,0);e.forEach(x=>x.s/=z);est=e.sort((a,b)=>b.s-a.s);
       h=Math.max(NAT_H(pct),Math.round(2*row[3]*100*2)/2)}
     return {pct,h:est?h:null,est,nat:true,cnt}}
