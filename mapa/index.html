@@ -857,7 +857,7 @@ $('q').onchange=e=>{const v=norm(e.target.value);if(L[S.lv].u==='dm'&&NP.D){cons
 function all(){lvBar();yrBar();modeBar();status();names();draw();pane()}
 
 /* ---------- live 2028 ---------- */
-function parseBol(t){const out=[];let need=0,m,bloc='';const num=r=>(m=t.match(r))?+m[1].replace(/,/g,''):null;
+function parseBol(t){const out=[];let need=0,m,bloc='';const ind=/\n[ \t]+(?:\d{1,2}\s+)?[A-ZÑ]/.test('\n'+t);const num=r=>(m=t.match(r))?+m[1].replace(/,/g,''):null;
   const lv=/REGIDOR/i.test(t)?'reg':/DIPUTAD/i.test(t)?'dip':/SENADOR/i.test(t)?'sen':/PRESIDENT/i.test(t)?'pres':/ALCALD/i.test(t)?'alc':null;
   const prov=(m=t.match(/Provincia\s*:\s*\d*\s*([^\n]+?)(?:\s+(?:Circunscripci[oó]n|Distrito Municipal)\s*:.*)?\s*$/im))?m[1].trim():null;
   const mun=(m=t.match(/Municipio\s*:\s*\d*\s*([^\n]+?)\s*$/im))?m[1].trim():null,circ=(m=t.match(/Circunscripci[oó]n\s*:\s*(\d+)/i))?+m[1]:null;
@@ -866,9 +866,11 @@ function parseBol(t){const out=[];let need=0,m,bloc='';const num=r=>(m=t.match(r
     const al=/\bY ALIADOS\b/i.test(name);let sig;
     if(al){const after=name.split(/\bY ALIADOS\b/i)[1].trim();sig=after||name.replace(/\s*\bY ALIADOS\b.*$/i,'').trim()}else{const tk=name.split(/\s+/);sig=tk.length>2?tk.slice(-1)[0]:name}
     sig=SIGN[sig.toUpperCase()]||sig.toUpperCase();if(/^(TOTAL|VOTOS|COLEGIOS)/.test(sig))continue;
+    if(ind){if(/^[ \t]/.test(l)&&bloc){out.push([sig,bloc,v,1]);continue}bloc='';if(al){bloc=sig;out.push([sig,'#',v])}else out.push([sig,'',v]);continue}
     if(need>0){out.push([sig,bloc,v,1]);need-=v;continue}
     if(al){bloc=sig;need=v;out.push([sig,'#',v])}else out.push([sig,'',v])}
-  return {lv,prov,mun,circ,pct:pc,val:num(/VOTOS VALIDOS\s*:\s*([\d,]+)/i),nul:num(/VOTOS NULOS\s*:\s*([\d,]+)/i),emit:num(/VOTOS EMITIDOS\s*:\s*([\d,]+)/i),reg:num(/TOTAL DE INSCRITOS\s*:\s*([\d,]+)/i),rows:out}}
+  for(const r of out)if(r[1]==='#'){const sm=out.filter(z=>z[3]&&z[1]===r[0]).reduce((a,z)=>a+z[2],0);if(sm>r[2])r[2]=sm}
+  return {lv,prov:prov||(/EXTERIOR/i.test(t)?'Exterior':null),mun,circ,pct:pc,val:num(/VOTOS VALIDOS\s*:\s*([\d,]+)/i),nul:num(/VOTOS NULOS\s*:\s*([\d,]+)/i),emit:num(/VOTOS EMITIDOS\s*:\s*([\d,]+)/i),reg:num(/TOTAL DE INSCRITOS\s*:\s*([\d,]+)/i),rows:out}}
 function findMun(prov,mun){const pn=norm(PALIAS[norm(prov)]||prov),mn=norm(MALIAS[norm(mun)]||mun);const all_=[...MUN.features.map(f=>f.properties),...Object.entries(EXTRA_U).map(([id,p])=>({...p,id}))];
   const c=all_.filter(p=>norm(p.name)===mn);return (c.find(p=>norm(p.prov)===pn)||(c.length===1?c[0]:null))?.id}
 function findProv(prov){const pn=norm(PALIAS[norm(prov)]||prov);return PRV.features.find(f=>norm(f.properties.id)===pn)?.properties.id}
@@ -882,10 +884,13 @@ function npMsg(res,src){const w=res.v.issues.filter(i=>i.lvl!=='info').map(i=>i.
 $('bfile').onchange=async e=>{const M=$('pmsg');if(!NP.D){await npLoad()}const all_=[];let txt='';
   for(const f of e.target.files){try{if(/\.pdf$/i.test(f.name)){M.textContent='Leyendo '+f.name+'…';pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
       const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise,pages=[];
-      for(let p=1;p<=doc.numPages;p++){if(p%10===0)M.textContent=`Leyendo ${f.name}: página ${p} de ${doc.numPages}`;const pg=await doc.getPage(p),tc=await pg.getTextContent();pages.push(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width})))}
-      const pt=pages.map(pp=>Bulletin.linesFromItems(pp).map(l=>l.t).join('\n')).join('\n\f\n');if(otherLv(pt))txt+=(txt?'\n\f\n':'')+pt;else all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;if(!otherLv(t))all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
+      for(let p=1;p<=doc.numPages;p++){if(p%10===0)M.textContent=`Leyendo ${f.name}: página ${p} de ${doc.numPages}`;const pg=await doc.getPage(p),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1});pages.push(tc.items.map(i=>{const mt=pdfjsLib.Util.transform(vp.transform,i.transform);return {str:i.str,x:mt[4],y:vp.height-mt[5],w:i.width}}))}
+      const pt=pdfPagesText(pages);if(otherLv(pt))txt+=(txt?'\n\f\n':'')+pt;else all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;if(!otherLv(t))all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
   e.target.value='';if(!all_.length){if(txt&&/(SENADOR|DIPUTAD|REGIDOR|PRESIDENT)/i.test(txt)){applyMany(txt);return}M.textContent='No encontré boletines en el archivo. Para los PDF de senadores, diputados o regidores, pega el texto en el recuadro.';return}
   M.textContent=npMsg(npCommit(all_,'Archivo'),'Archivo')};
+/* texto de las páginas de un PDF de la JCE; las líneas sangradas (miembros de una alianza) llevan un espacio delante */
+function pdfPagesText(pages){return pages.map(pp=>{const ls=Bulletin.linesFromItems(pp),rx=ls.filter(l=>/^(?:\d{1,2}\s+)?[A-ZÑÁÉÍÓÚ.]{2}.*\d[\d,]*(?:\s+[\d.,]+%?)*$/.test(l.t)&&!l.t.includes(':')).map(l=>l.x),b=rx.length?Math.min(...rx):0;
+  return ls.map(l=>(rx.length&&l.x>b+4&&/^(?:\d{1,2}\s+)?[A-ZÑÁÉÍÓÚ.]/.test(l.t)?' ':'')+l.t).join('\n')}).join('\n\f\n')}
 function applyBol(t){const p=parseBol(t);if(!p.lv||!p.rows.length)return {err:'No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.'};
   if(L[p.lv].gen&&locked(p.lv))return {err:`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`};
   if(p.lv==='pres'&&(/TOTAL\s+NACIONAL/i.test(t)||(!p.mun&&!p.prov))){const ls=p.rows.filter(r=>r[1]!=='#'||!p.rows.some(z=>z[1]===r[0])).map(r=>[r[0],r[1]==='#'?'':r[1],r[2]]);
@@ -941,7 +946,7 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 
-window.__wall={restOf,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson','circs.geojson'].map(f=>fetch(f).then(r=>r.json()).catch(()=>null))).then(([m,p,j,x,c,fi,ds,cg])=>{FICHA=fi;DMSHP=ds;CIRCG=cg||{features:[]};for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
