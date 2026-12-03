@@ -479,7 +479,10 @@ const CANDS={'2016':{PLD:'Danilo Medina',PRM:'Luis Abinader'},'2020':{PRM:'Luis 
 let CAND28=(()=>{try{return JSON.parse(localStorage.getItem('rd-wall-cands')||'{}')}catch(e){return {}}})();
 function candOf(party,y){if(y==='2028')return NP.mode==='ens'?CANDS['2024'][party]:CAND28[party];return (CANDS[y]||{})[party]}
 const PRS_H=p=>p<3?null:p<10?2.5:p<30?2:p<50?1.5:1;
-function presNat(){if(!NP.D||!NP.D.prs)return null;const M=npModel('prs');if(!M)return null;const D=NP.D,B=D.blocs,pz=NP.prs;let comp=0,tot=0;const cnt={},est={};let dv=0;
+function presNat(){if(!NP.D||!NP.D.prs)return null;
+  if(NP.mode==='live'&&LIVE.presTot&&!NP.bul.some(b=>b.recs.some(r=>r.kind==='prs'))){const T=LIVE.presTot,c={};let ct=0;for(const [sg,bl,v] of T.lines){const k=bl||sg;c[k]=(c[k]||0)+v;ct+=v}
+    return {pct:T.pct!=null?T.pct:0,h:null,est:null,nat:true,cnt:Object.keys(c).map(k=>({k,c:c[k]/ct})).sort((a,b)=>b.c-a.c)}}
+  const M=npModel('prs');if(!M)return null;const D=NP.D,B=D.blocs,pz=NP.prs;let comp=0,tot=0;const cnt={},est={};let dv=0;
   M.st.forEach((s,u)=>{comp+=s.computed;tot+=s.total||M.cfg.units[u].totalCol;const pa=M.cfg.units[u].pact;s.votes.forEach((v,i)=>{if(!v)return;const k=B[pa&&pa[i]>=0?pa[i]:M.cfg.ownBloc[i]]||D.parties[i];cnt[k]=(cnt[k]||0)+v})});
   M.out.res.forEach(r=>{const pv=r.projVal||0;dv+=pv;r.bloc.forEach((s,b)=>{if(s>0)est[B[b]]=(est[B[b]]||0)+s*pv})});
   const pct=tot?comp/tot*100:0,ct=Object.values(cnt).reduce((a,b)=>a+b,0);if(!ct)return {pct,cnt:[],est:null};
@@ -880,11 +883,14 @@ $('bfile').onchange=async e=>{const M=$('pmsg');if(!NP.D){await npLoad()}const a
   for(const f of e.target.files){try{if(/\.pdf$/i.test(f.name)){M.textContent='Leyendo '+f.name+'…';pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
       const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise,pages=[];
       for(let p=1;p<=doc.numPages;p++){if(p%10===0)M.textContent=`Leyendo ${f.name}: página ${p} de ${doc.numPages}`;const pg=await doc.getPage(p),tc=await pg.getTextContent();pages.push(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width})))}
-      all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;if(!otherLv(t))all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
+      const pt=pages.map(pp=>Bulletin.linesFromItems(pp).map(l=>l.t).join('\n')).join('\n\f\n');if(otherLv(pt))txt+=(txt?'\n\f\n':'')+pt;else all_.push(...Bulletin.parsePdfPages(pages))}else{const t=await f.text();txt+=(txt?'\n':'')+t;if(!otherLv(t))all_.push(...Bulletin.parseAny(t).recs)}}catch(err){M.textContent=f.name+': '+err.message;return}}
   e.target.value='';if(!all_.length){if(txt&&/(SENADOR|DIPUTAD|REGIDOR|PRESIDENT)/i.test(txt)){applyMany(txt);return}M.textContent='No encontré boletines en el archivo. Para los PDF de senadores, diputados o regidores, pega el texto en el recuadro.';return}
   M.textContent=npMsg(npCommit(all_,'Archivo'),'Archivo')};
 function applyBol(t){const p=parseBol(t);if(!p.lv||!p.rows.length)return {err:'No reconozco el boletín: falta el nivel (alcalde, regidor, senador, diputado o presidente) o las líneas de votos.'};
   if(L[p.lv].gen&&locked(p.lv))return {err:`${L[p.lv].n} está bloqueado hasta el 21 de mayo de 2028 (actívalo con el modo ensayo para probar).`};
+  if(p.lv==='pres'&&(/TOTAL\s+NACIONAL/i.test(t)||(!p.mun&&!p.prov))){const ls=p.rows.filter(r=>r[1]!=='#'||!p.rows.some(z=>z[1]===r[0])).map(r=>[r[0],r[1]==='#'?'':r[1],r[2]]);
+    return {p,id:null,presTot:{pct:p.pct,val:p.val,nul:p.nul,emit:p.emit,reg:p.reg,lines:ls},msg:`Presidencial · total nacional: ${ls.length} líneas${p.pct!=null?`, ${p.pct}% de colegios`:''}.`}}
+  if(p.lv==='pres'&&!p.mun)return {err:'Boletín presidencial provincial: la pared usa los boletines por municipio o el total nacional.'};
   if(p.lv==='pres'){if(!NP.D||!NP.D.prs)return {err:'El motor presidencial aún se está cargando; vuelve a intentarlo.'};const id=findMun(p.prov||'',p.mun||''),u=id!=null?NP.prsIdx[id]:null;
     if(u==null)return {err:`No reconozco el municipio «${p.mun||'?'}» (${p.prov||'?'}).`};const total=NP.prs.units[u].col24,computed=Math.min(total,Math.round((p.pct||0)*total/100));
     const parties=p.rows.filter(r=>r[1]!=='#').map(r=>[r[0],r[2],r[1]||null]);
@@ -907,7 +913,8 @@ function splitBol(t){return t.split(/\f|\n(?=[ \t]*(?:SIMULACRO DE BOLET|JUNTA C
 function commitPres(recs,label){for(const r of recs)for(const pp of r.parties){npEnsureParty(pp[0]);if(pp[2])npEnsureBloc(pp[2])}
   NP.bul.push({id:Date.now()+'-'+NP.bul.length,label,time:new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}),recs});saveBul();NP.mc={};NP.mode='live';npPlay(false);S.lv='pres';S.year='2028';S.sel=null;S.showYear=null;all()}
 function applyMany(t){const pg=splitBol(t),M=$('pmsg');
-  if(pg.length&&/PRESIDENT/i.test(pg[0])&&!/(REGIDOR|DIPUTAD|SENADOR)/i.test(pg[0])){const recs=[],errs=[];for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else if(r.pres)recs.push(r.pres)}
+  if(pg.length&&/PRESIDENT/i.test(pg[0])&&!/(REGIDOR|DIPUTAD|SENADOR)/i.test(pg[0])){const recs=[],errs=[];let tot=null;for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else if(r.pres)recs.push(r.pres);else if(r.presTot)tot=r.presTot}
+    if(tot){LIVE.presTot=tot;saveLive();NP.mc={};NP.mode='live';npPlay(false);S.lv='pres';S.year='2028';S.sel=null;S.showYear=null;all();M.textContent=`Total nacional presidencial cargado: ${tot.pct!=null?tot.pct+'% de colegios. ':''}Se muestran los votos contados; la estimación necesita los boletines por municipio.`;if(!recs.length)return true}
     if(!recs.length){M.textContent=errs[0]||'No reconozco los boletines.';return false}commitPres(recs,'Boletín presidencial');M.textContent=`${recs.length} municipios cargados en la presidencial.${errs.length?` ${errs.length} no se pudieron leer: ${errs.slice(0,2).join(' ')}`:''}`;return true}
   if(pg.length<=1){const r=applyBol(t);if(r.err){M.textContent=r.err;return false}saveLive();S.lv=r.p.lv;S.year='2028';S.sel=r.id;S.showYear=null;all();M.textContent=r.msg;return true}
   let ok=0,lv=null;const errs=[];for(const x of pg){const r=applyBol(x);if(r.err)errs.push(r.err);else{ok++;lv=r.p.lv}}
