@@ -373,7 +373,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
   </details>
   <details class="box opts"><summary>Ajustes</summary>
     <label><select id="cby"><option value="lead">Color: partido que más votos aportó a la candidatura</option><option value="head">Color: partido que encabeza la boleta (etiqueta JCE)</option></select></label>
-    <label><input type="checkbox" id="ghost" checked> En 2028, mostrar el último resultado en tono claro donde aún no hay votos</label>
+    <label><input type="checkbox" id="ghost"> En 2028, mostrar el último resultado en tono claro donde aún no hay votos</label>
     <fieldset class="marca"><legend>Marca del canal (solo en este navegador)</legend>
       <label class="btn" style="display:inline-flex;align-items:center">Cargar logo (PNG o SVG)<input type="file" id="mlogo" accept="image/*" hidden></label>
       <label>Color de la barra <input type="color" id="mcol" value="#13242e"></label>
@@ -410,7 +410,7 @@ const MALIAS={'santiago':'Santiago de los Caballeros','higuey':'Salvaleón de Hi
 const SIGN={'F.AMPLIO':'FAMP','F. AMPLIO':'FAMP','AMPLIO':'FAMP','FRENTE AMPLIO':'FAMP','VERDE':'PASOVE'};
 const MUNI_DAY=new Date('2028-02-20T06:00:00-04:00'),GEN_DAY=new Date('2028-05-21T06:00:00-04:00');
 const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1},dip:{n:'Diputados',u:'prov',ys:['2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1},dir:{n:'Directores DM',u:'dm',ys:['2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2020','2024'],seat:1}};
-const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:true,ensayo:false,showYear:null};
+const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:false,ensayo:false,showYear:null};
 let MUN,PRV,DATA,X,CONG,DMSHP={type:'FeatureCollection',features:[]},CIRCG={features:[]},FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
 try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
 const saveLive=()=>{try{localStorage.setItem('rd-wall-live',JSON.stringify(LIVE))}catch(e){}};
