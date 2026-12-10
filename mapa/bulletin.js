@@ -11,7 +11,7 @@
     return t.replace(/\s/g, '');
   }
   function num(s) { if (s === undefined || s === null) return NaN; const t = String(s).replace(/[,.\s]/g, ''); return /^\d+$/.test(t) ? parseInt(t, 10) : NaN; }
-  function pad3(s) { return String(parseInt(s, 10)).padStart(3, '0'); }
+  function pad3(s) { s = String(s).trim(); return /^\d+$/.test(s) ? String(parseInt(s, 10)).padStart(3, '0') : s.toUpperCase(); }
 
   const PARTY_RE = /^(?:(\d{1,2})\s+)?(.*\S)\s+([A-ZÑ0-9.]+)\s+(\d[\d,.]*)\s+(\d{1,3}(?:[.,]\d+)?)\s*%\s*$/;
 
@@ -26,8 +26,8 @@
     if (!nivel) return null;
     const g = (re) => { const m = txt.match(re); return m ? m[1] : null; };
     const rec = {
-      nivel, prov: g(/Provincia\s*:\s*(\d+)/i), mun: g(/Municipio\s*:\s*(\d+)/i), dm: g(/Distrito\s+Municipal\s*:\s*(\d+)/i), circ: g(/Circunscripci[oó]n\s*:\s*(\d+)/i),
-      munName: (txt.match(/Municipio\s*:\s*\d+\s*-?\s*([^\n]+?)(?:\s{2,}|\n|$)/i) || [])[1] || null,
+      nivel, prov: g(/Provincia\s*:\s*(\d+)/i), mun: g(/Municipio\s*:\s*([A-Z]?\d+)/i), dm: g(/Distrito\s+Municipal\s*:\s*(\d+)/i), circ: g(/Circunscripci[oó]n\s*:\s*(\d+)/i),
+      munName: (txt.match(/Municipio\s*:\s*[A-Z]?\d+\s*-?\s*([^\n]+?)(?:\s{2,}|\n|$)/i) || [])[1] || null,
       total: num(g(/TOTAL\s+DE\s+COLEGIOS\s*:\s*([\d,.]+)/i)), computed: num(g(/COLEGIOS\s+COMPUTADOS\s*:\s*([\d,.]+)/i)),
       valid: num(g(/VOTOS\s+V[AÁ]LIDOS\s*:\s*([\d,.]+)/i)), parties: [], issues: []
     };
