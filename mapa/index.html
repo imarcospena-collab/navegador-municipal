@@ -474,8 +474,21 @@ function npLive(kind){const D=NP.D,cfg=npCfg('live',kind),P=cfg.P,U=cfg.units.le
   for(let u=0;u<U;u++)st[u]={computed:0,total:D[kind].units[u].col24,votes:new Float64Array(P)};
   for(const b of NP.bul)for(const r of b.recs){if(r.kind!==kind)continue;const s=st[r.u];if(r.computed<s.computed)continue;s.computed=r.computed;s.total=r.total;s.votes=new Float64Array(P);const o={};let has=false;
     for(const [sig,v,bl] of r.parties){const i=D.parties.indexOf(sig);if(i<0)continue;s.votes[i]+=v;if(bl){o[i]=bl;has=true}}ov[r.u]=has?o:null}
-  const units=cfg.units.map((un,u)=>{if(!ov[u])return un;const pact=Int32Array.from(un.pact);for(const i in ov[u])pact[i]=npEnsureBloc(ov[u][i]);return Object.assign({},un,{pact})});
+  /* unidades sin boletín: alianzas 2028 deducidas de los boletines ya cargados (mayoría en la provincia; si no, en el país), no las de 2024 */
+  const A=npAli28(kind),pk=kind==='prs'?'pn':'p';
+  const units=cfg.units.map((un,u)=>{const pact=Int32Array.from(un.pact);
+    if(ov[u]){for(const i in ov[u])pact[i]=npEnsureBloc(ov[u][i]);return Object.assign({},un,{pact})}
+    const pm=A.prov[D[kind].units[u][pk]]||{};let ch=false;
+    for(let i=0;i<pact.length;i++){if(!(un.baseV[i]>0)&&!(un.baseV2&&un.baseV2[i]>0))continue;const lb=A.top(pm[i])||A.top(A.nat[i]);if(lb){pact[i]=npEnsureBloc(lb);ch=true}}
+    return ch?Object.assign({},un,{pact}):un});
   return {st,cfg:Object.assign({},cfg,{units,B:D.blocs.length,ownBloc:npOwn()})}}
+function npAli28(kind){const src=kind==='prs'?['prs']:['alc','dir'],key=kind+'|'+NP.bul.length+'|'+(NP.bul.length?NP.bul[NP.bul.length-1].id:'');if(NP.ali&&NP.ali[key])return NP.ali[key];
+  const D=NP.D,prov={},nat={},last={},add=(m,i,lb)=>{const o=m[i]=m[i]||{};o[lb]=(o[lb]||0)+1};
+  for(const b of NP.bul)for(const r of b.recs)if(src.includes(r.kind))last[r.kind+'|'+r.u]=r;
+  for(const r of Object.values(last)){const un=D[r.kind].units[r.u],p=r.kind==='prs'?un.pn:un.p,pm=prov[p]=prov[p]||{};
+    for(const [sig,,bl] of r.parties){if(!bl)continue;const i=D.parties.indexOf(sig);if(i<0)continue;add(pm,i,bl);add(nat,i,bl)}}
+  const top=o=>{if(!o)return null;let k=null,n=0;for(const x in o)if(o[x]>n){n=o[x];k=x}return k};
+  NP.ali=NP.ali||{};return NP.ali[key]={prov,nat,top}}
 function npModel(kind){if(!NP.D)return null;const N=NP.D.ens[kind].u.length;const key=NP.mode==='ens'?'e'+kind+NP.pct+NP.cfgVer:'l'+kind+NP.bul.length+'|'+NP.cfgVer;
   if(NP.mc[kind]&&NP.mc[kind].key===key)return NP.mc[kind].M;let M;
   if(NP.mode==='ens'){const cfg=npCfg('ens',kind),k=Math.round(N*NP.pct/100),st=Engine.stateFromColegios(NP.D,kind,k,cfg.P);M={cfg,st,out:Engine.project(cfg,st,null,npCal(kind)),k,N}}

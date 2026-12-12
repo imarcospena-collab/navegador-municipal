@@ -28,6 +28,7 @@
     const rec = {
       nivel, prov: g(/Provincia\s*:\s*(\d+)/i), mun: g(/Municipio\s*:\s*([A-Z]?\d+)/i), dm: g(/Distrito\s+Municipal\s*:\s*(\d+)/i), circ: g(/Circunscripci[oó]n\s*:\s*(\d+)/i),
       munName: (txt.match(/Municipio\s*:\s*[A-Z]?\d+\s*-?\s*([^\n]+?)(?:\s{2,}|\n|$)/i) || [])[1] || null,
+      dmName: (txt.match(/Distrito\s+Municipal\s*:\s*\d+\s*-?\s*([^\n]+?)(?:\s{2,}|\n|$)/i) || [])[1] || null,
       total: num(g(/TOTAL\s+DE\s+COLEGIOS\s*:\s*([\d,.]+)/i)), computed: num(g(/COLEGIOS\s+COMPUTADOS\s*:\s*([\d,.]+)/i)),
       valid: num(g(/VOTOS\s+V[AÁ]LIDOS\s*:\s*([\d,.]+)/i)), parties: [], issues: []
     };

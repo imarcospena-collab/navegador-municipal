@@ -9,6 +9,7 @@
   const SV_MIN_PCT = 15;        // la etiqueta de segunda vuelta no sale de «en el filo» antes de esto
   const SV_IN = 0.5, SV_OUT = 1; // entra si el rango deja el 50% a más de 0.5; sale solo si lo cruza por 1
   const TEND_K = 2;             // tendencia: ventaja ≥ 2 × rango (los rangos del 1.º y el 2.º no se tocan)
+  const TEND_KEEP = 1;          // una vez mostrada, se mantiene mientras el mismo líder conserve ventaja ≥ 1 × rango (evita que aparezca y desaparezca)
   const VAL_COL = 236;          // votos válidos por colegio en el país (2020: 237.5; 2024: 236.0)
   /* Tamaño medio de los colegios contados (válidos por colegio / 236): banda que vimos en las repeticiones realistas
      (0.5–99.5%, ampliada ±15% por participación). Fuera de la banda: la noche no se parece a 2020 ni a 2024. */
@@ -44,9 +45,11 @@
   }
 
   /* Tendencia: clave del primero, o null. Nunca con deriva ni antes del mínimo. */
-  function tendencia(est, h, pct, deriva) {
+  function tendencia(est, h, pct, deriva, prev, keep) {
     if (!est || est.length < 2 || h == null || deriva || pct < MIN_PCT) return null;
-    return (est[0].s - est[1].s) * 100 >= TEND_K * h - 1e-9 ? est[0].k : null;
+    const m = (est[0].s - est[1].s) * 100, k = keep == null ? TEND_KEEP : keep;
+    if (prev && prev === est[0].k && m >= k * h - 1e-9) return prev;
+    return m >= TEND_K * h - 1e-9 ? est[0].k : null;
   }
 
   /* Etiqueta de segunda vuelta con histéresis. s: estimación del primero (0–1); prev: etiqueta del boletín anterior.
@@ -62,7 +65,8 @@
 
   /* Recorre los boletines nacionales en orden y aplica las cuatro reglas. hist: [{pct, ncol, val, shares:[{k,c}]}].
      Devuelve el estado del último boletín. */
-  function evaluar(hist, prm) {
+  function evaluar(hist, prm, opts) {
+    const keep = opts && opts.keep != null ? opts.keep : TEND_KEEP; let tend = null;
     const H = (hist || []).filter(b => b && b.pct != null && b.shares && b.shares.length).slice().sort((a, b) => a.pct - b.pct);
     let deriva = false, motivo = null, sv = null, tam = null, out = null;
     for (const b of H) {
@@ -80,11 +84,12 @@
         }
         sv = segundaVuelta(est[0].s, h, pct, sv);
       } else { h = null; sv = null; }
-      out = { pct, cnt, est, h: est ? h : null, centro, deriva, motivo, tam, sv, tend: tendencia(est, h, pct, deriva) };
+      tend = tendencia(est, h, pct, deriva, tend, keep);
+      out = { pct, cnt, est, h: est ? h : null, centro, deriva, motivo, tam, sv, tend };
     }
     return out;
   }
 
-  const api = { NATBIAS, MIN_PCT, SV_MIN_PCT, SV_IN, SV_OUT, TEND_K, VAL_COL, TAM, rango, corregir, tamBanda, fueraDePatron, tendencia, segundaVuelta, evaluar };
+  const api = { NATBIAS, MIN_PCT, SV_MIN_PCT, SV_IN, SV_OUT, TEND_K, TEND_KEEP, VAL_COL, TAM, rango, corregir, tamBanda, fueraDePatron, tendencia, segundaVuelta, evaluar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Reglas = api;
 })(typeof window !== 'undefined' ? window : globalThis);

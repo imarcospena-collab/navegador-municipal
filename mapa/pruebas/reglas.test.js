@@ -48,6 +48,16 @@ ok(R.tendencia([{ k: 'A', s: .452 }, { k: 'B', s: .41 }], 2, 40, false) === 'A',
 ok(R.tendencia([{ k: 'A', s: .452 }, { k: 'B', s: .41 }], 2.5, 20, false) === null, 'ventaja 4.2 < 5: sin tendencia');
 ok(R.tendencia([{ k: 'A', s: .461 }, { k: 'B', s: .41 }], 2.5, 20, false) === 'A', 'ventaja 5.1 ≥ 5: tendencia');
 ok(R.tendencia([{ k: 'A', s: .60 }, { k: 'B', s: .30 }], 2, 40, true) === null, 'con deriva: sin tendencia');
+// Tendencia con histéresis: una vez mostrada se mantiene si el mismo líder conserva ventaja ≥ 1 × rango
+ok(R.tendencia([{ k: 'A', s: .426 }, { k: 'B', s: .40 }], 2.5, 25, false, 'A') === 'A', 'se mantiene: ventaja 2.6 ≥ 2.5 con el mismo líder');
+ok(R.tendencia([{ k: 'A', s: .42 }, { k: 'B', s: .40 }], 2.5, 25, false, 'A') === null, 'se retira: ventaja 2.0 < 2.5');
+ok(R.tendencia([{ k: 'B', s: .43 }, { k: 'A', s: .40 }], 2.5, 25, false, 'A') === null, 'cambia el líder: no se hereda');
+ok(R.tendencia([{ k: 'A', s: .60 }, { k: 'B', s: .30 }], 2, 40, true, 'A') === null, 'con deriva se retira aunque viniera de antes');
+// Simulacro 2028 (escenario más probable, dic. 2026): la tendencia salía a las 19:00, se iba y volvía a las 22:00
+const sim28 = [[12.35, { PRM: 43.42, FP: 34.32, PLD: 17.92, OTROS: 4.34 }], [24.1, { PRM: 43.03, FP: 35.31, PLD: 17.42, OTROS: 4.24 }], [37.47, { PRM: 42.73, FP: 36.1, PLD: 16.97, OTROS: 4.2 }],
+  [50.45, { PRM: 42.56, FP: 36.51, PLD: 16.76, OTROS: 4.17 }], [62.23, { PRM: 42.34, FP: 36.86, PLD: 16.69, OTROS: 4.11 }], [80.31, { PRM: 42.03, FP: 37.32, PLD: 16.66, OTROS: 3.99 }]].map(([pct, o]) => ({ pct, shares: sh(o) }));
+const tSim = sim28.map((_, j) => R.evaluar(sim28.slice(0, j + 1), 'PRM').tend);
+ok(tSim.every(t => t === 'PRM'), `simulacro 2028: la tendencia PRM no se retira (${tSim.join(', ')})`);
 // Segunda vuelta con histéresis
 ok(R.segundaVuelta(.54, 2.5, 12, null) === 'en el filo', 'antes del 15%: siempre «en el filo»');
 ok(R.segundaVuelta(.531, 2.5, 20, null) === 'poco probable', 'entra: extremo bajo 50.6 > 50.5');
@@ -118,6 +128,15 @@ for (const M of [-4, -3, -2, -1, -0.5, 0.5, 1, 2, 3, 4]) for (const set of ['P24
   if (mal / n > peor) { peor = mal / n; peorEsc = `${set} margen ${M}`; }
 }
 ok(peor < 0.01, `tendencia equivocada < 1% en todos los escenarios (peor: ${(peor * 100).toFixed(2)}% ${peorEsc})`);
+
+// c2) Tendencia que aparece y luego se retira (con histéresis): meta < 3% de las noches
+let retiradas = 0, nT = 0;
+for (const M of [-6, -4, -3, -2, -1, 0.5, 1, 2, 3, 4, 6, 10]) for (const set of ['P24', 'P20']) for (const rep of REP.sets[set]) {
+  const { hist } = noche(rep, set.slice(1), 'margen', M), t = recorrer(hist).map(s => s && s.tend); nT++;
+  let vis = false, ret = false; for (const x of t) { if (x) vis = true; else if (vis) ret = true; } if (ret) retiradas++;
+}
+console.log(`   tendencia retirada en ${(retiradas / nT * 100).toFixed(2)}% de las noches realistas`);
+ok(retiradas / nT < 0.03, `tendencia que se retira < 3% (${(retiradas / nT * 100).toFixed(2)}%)`);
 
 // d) Segunda vuelta: la etiqueta clara nunca contradice el final; no va y viene
 let malSV = 0, nSV = 0, vaivenes = 0;
