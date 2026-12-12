@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa electoral RD</title>
+<meta name="claude:search" content="Mapa electoral interactivo de la República Dominicana al estilo de una pared de televisión: se toca un municipio o provincia para ver resultados de alcaldías, regidores, senado, diputados y presidencial de 2016, 2020 y 2024. Incluye reparto D'Hondt de escaños con umbral opcional, mapas de participación y su cambio entre elecciones, y un modo estudio para transmisión.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -337,7 +338,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
   <div class="fig" id="fig">
     <svg id="map" role="img" aria-label="Mapa electoral"></svg>
     <div class="zoom"><button data-z="all">República Dominicana</button><button data-z="gsd">Gran Santo Domingo</button><button data-z="stg">Santiago</button></div>
-    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="dots">Escaños: un punto por escaño</option><option value="last">Último escaño en juego</option><option value="arr">Senador frente a su presidencial (arrastre)</option><option value="flip">Cambios de partido</option><option value="rest">Por contar: colegios restantes</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option></select>
+    <div class="mode"><select id="mode" aria-label="Vista del mapa"><option value="win">Ganador</option><option value="mar">Ganador por margen</option><option value="dots">Escaños: un punto por escaño</option><option value="last">Último escaño en juego</option><option value="arr">Senador frente a su presidencial (arrastre)</option><option value="flip">Cambios de partido</option><option value="rest">Por contar: colegios restantes</option><option value="str">Fuerza de un partido</option><option value="swg">Cambio frente a otro año</option><option value="part">Participación</option><option value="partc">Cambio en participación</option></select>
       <select id="party" aria-label="Partido" hidden></select><select id="from" aria-label="Año de comparación" hidden></select></div>
     <div class="legend" id="legend"></div>
     <div class="tip" id="tip"></div>
@@ -383,6 +384,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
     <label style="display:block">Candidatos presidenciales 2028 (tras las primarias): <input id="cands28" type="text" placeholder="PRM=Nombre, FP=Nombre, PLD=Nombre" style="width:100%"></label>
     <label><input type="checkbox" id="projon"> Mostrar tendencias en pantalla (análisis propio sobre los boletines de la JCE; apagado, el mapa y la tarjeta muestran solo votos contados)</label>
     <label><input type="checkbox" id="ensayo"> Modo ensayo: desbloquear Presidencial, Senado y Diputados antes del 21 de mayo de 2028</label>
+    <label style="display:block">Umbral para repartir regidores y diputados (D'Hondt): <select id="umbral"><option value="0">Sin umbral</option><option value="0.01">1% de los votos de la demarcación</option><option value="0.03">3% de los votos de la demarcación</option></select><br><span class="note">En 2020 y 2024 ningún partido ganó un escaño con menos del 4.5% de su demarcación, así que el umbral no cambia ningún reparto pasado; puede pesar en 2028 en los concejos grandes.</span></label>
   </details>
   <p class="note">Resultados: Junta Central Electoral, relaciones generales definitivas del cómputo (2016: libro «Resultados Electorales 2016»; municipales: marzo 2020 y febrero 2024; presidenciales y congresuales: julio 2020 y mayo 2024; presidencial 2024: detalle por colegio). Presidencial 2020 por municipio: suma de los colegios del 5 de julio de 2020, cuadrada con los totales provinciales de la JCE. Regidores y diputados: método D'Hondt; el cálculo reproduce los 164 repartos de regidores de 2020 y 2024 y los 48 de diputados de 2024. Los 5 diputados nacionales se muestran como los declaró la JCE. En 2016 el libro imprimió tres cifras de partido sin su último dígito (DN, Santiago, SDE); se reconstruyeron, con ±3 votos en el DN. Límites: geoBoundaries (gbOpen, CC BY 4.0); 154 polígonos para 158 municipios.</p>
 </section>
@@ -409,13 +411,14 @@ const PALIAS={'la estrelleta':'Elías Piña','elias pina':'Elías Piña','salced
 const MALIAS={'santiago':'Santiago de los Caballeros','higuey':'Salvaleón de Higüey','la vega':'Concepción de la Vega','puerto plata':'San Felipe de Puerto Plata','montecristi':'San Fernando de Monte Cristi','monte cristi':'San Fernando de Monte Cristi','barahona':'Santa Cruz de Barahona','el seibo':'Santa Cruz del Seybo','el seybo':'Santa Cruz del Seybo','samana':'Santa Bárbara de Samaná','sabaneta':'San Ignacio de Sabaneta','hato mayor':'Hato Mayor del Rey','azua':'Azua de Compostela','san juan':'San Juan de la Maguana','neyba':'Neiba','comendador':'Comendador','elias pina':'Comendador','yaguate':'San Gregorio de Yaguate','tabara arriba':'Tábara Arriba','villa tabara arriba':'Tábara Arriba','haina':'Bajos de Haina','bajos de haina':'Bajos de Haina','cotui':'Cotuí','jimani':'Jimaní','eugenio maria de hostos':'Hostos','villa vasquez':'Villa Vázquez','villa isabela':'La Isabela','villa montellano':'Montellano','san gregorio de nigua':'Nigua','villa la mata':'La Mata','villa los almacigos':'Los Almácigos','san antonio de guerra':'Guerra'};
 const SIGN={'F.AMPLIO':'FAMP','F. AMPLIO':'FAMP','AMPLIO':'FAMP','FRENTE AMPLIO':'FAMP','VERDE':'PASOVE'};
 const MUNI_DAY=new Date('2028-02-20T06:00:00-04:00'),GEN_DAY=new Date('2028-05-21T06:00:00-04:00');
-const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1},dip:{n:'Diputados',u:'prov',ys:['2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1},dir:{n:'Directores DM',u:'dm',ys:['2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2020','2024'],seat:1}};
+const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1,esc:1},dip:{n:'Diputados',u:'prov',ys:['2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1,esc:1},dir:{n:'Directores DM',u:'dm',ys:['2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2020','2024'],seat:1}};
 const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:false,ensayo:false,showYear:null};
 let MUN,PRV,DATA,X,CONG,DMSHP={type:'FeatureCollection',features:[]},CIRCG={features:[]},FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
 try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
 const saveLive=()=>{try{localStorage.setItem('rd-wall-live',JSON.stringify(LIVE))}catch(e){}};
 const locked=lv=>L[lv].gen&&Date.now()<GEN_DAY&&!S.ensayo,lockY=lv=>locked(lv)&&S.year==='2028';
-const years=lv=>[...L[lv].ys,'2028'];
+const ESCY='Escenario',fut=y=>y==='2028'||y===ESCY;
+const years=lv=>[...L[lv].ys,...(L[lv].esc?[ESCY]:[]),'2028'];
 const prevYear=lv=>L[lv].ys[L[lv].ys.length-1];
 
 /* ---------- records ---------- */
@@ -424,6 +427,7 @@ const hideLVdm=()=>S.year==='2028'&&NP.mode==='live';
 function ghostRec(lv,id){if(isNew28(id)){if(lv==='alc')return dirRec(LVDM);if(lv==='pres')return X.presLV&&X.presLV[prevYear('pres')]||null;return null}return rec(lv,prevYear(lv),id)}
 function rec(lv,y,id){
   if(isNew28(id)&&y!=='2028')return null;
+  if(y===ESCY)return L[lv].esc?escRec(lv,id):null;
   if(lv==='dir')return y==='2028'?(PROJ_ON?projRec('dir',dmIdx(id)):countRec('dir',id)):(y==='2024'?dirRec(dmIdx(id)):null);
   if(lv==='alc'&&y==='2028'&&NP.D)return PROJ_ON?projRec('alc',NP.alcIdx[id]):countRec('alc',id);
   if(lv==='pres'&&y==='2028'&&NP.D&&NP.D.prs)return PROJ_ON?projRec('prs',NP.prsIdx[id]):countRec('pres',id);
@@ -435,10 +439,12 @@ function rec(lv,y,id){
   if(lv==='dip')return dipProv(y,id);
   return null}
 function dipProv(y,id,live){const C=y?CONG[y].circs.filter(c=>c.prov===id):Object.values(live||{});if(!C.length)return null;return {circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead}))}}
-function dh(agr,k){const q=[];agr.forEach(([s,,n])=>{for(let d=1;d<=k;d++)q.push({s,d,q:n/d,n})});q.sort((a,b)=>b.q-a.q||b.n-a.n);
+let UMB=0;try{UMB=+localStorage.getItem('rd-wall-umbral')||0}catch(e){}
+/* D'Hondt. UMB: umbral legal (fracción de los votos de la demarcación); quien no lo alcanza no entra al reparto. */
+function dh(agr,k){const tot=agr.reduce((a,x)=>a+x[2],0),cut=UMB*tot,q=[];agr.forEach(([s,,n])=>{if(UMB&&n<cut)return;for(let d=1;d<=k;d++)q.push({s,d,q:n/d,n})});q.sort((a,b)=>b.q-a.q||b.n-a.n);
   const win=q.slice(0,k),seats={};agr.forEach(([s])=>seats[s]=0);win.forEach(x=>seats[x.s]++);const last=win[k-1];let flip=null;
-  for(const [s,,n] of agr){if(!last||s===last.s)continue;const need=Math.floor(last.q*(seats[s]+1)-n)+1;if(need>0&&(!flip||need<flip.n))flip={s,n:need}}
-  return {seats,win,last,flip}}
+  for(const [s,,n] of agr){if(!last||s===last.s)continue;let need=Math.floor(last.q*(seats[s]+1)-n)+1;if(UMB&&n<cut)need=Math.max(need,Math.ceil(UMB*(tot-n)/(1-UMB))-n);if(need>0&&(!flip||need<flip.n))flip={s,n:need}}
+  return {seats,win,last,flip,cut,out:UMB?agr.filter(a=>a[2]<cut).map(a=>a[0]):[]}}
 const ck=(k,lead)=>S.cby==='lead'?((lead&&lead[k])||k):k;
 function tally(r){if(!r)return null;
   if(r.circs){const c={},v={};let tot=0,seats=0,al={};for(const ci of r.circs){const d=dh(ci.agr,ci.seats);for(const [s,a,n] of ci.agr){v[s]=(v[s]||0)+n;tot+=n;if(a)al[s]=1}for(const s in d.seats){c[s]=(c[s]||0)+d.seats[s];seats+=d.seats[s]}}
@@ -539,8 +545,83 @@ function restOf(lv,id){const cR=(lv==='alc'||lv==='dir'||lv==='pres')?countRec(l
   else if(lv==='dip'){const cs=Object.values(LIVE.dip||{}).filter(c=>c.prov===id||c.id===id);if(cs.length){let w=0,p=0;for(const c of cs){const v=c.agr.reduce((a,x)=>a+x[2],0);V+=v;w+=v;p+=(c.pct!=null?c.pct:100)*v}pct=w?p/w:null}}
   else{const r=LIVE[lv]&&LIVE[lv][id];if(r){pct=r.pct!=null?r.pct:100;V=(r.lines||[]).reduce((a,l)=>a+l[2],0)||(r.circs||[]).reduce((a,c)=>a+c.agr.reduce((b,x)=>b+x[2],0),0)}}
   if(pct==null)return {rem:1,none:true};const rem=Math.max(0,1-pct/100);return {rem,pct,comp,totc,V,R:pct>0?V*(100-pct)/pct:null}}
+/* ---------- escenario (modo juego) ----------
+   Swing uniforme sobre 2024: cada control suma o resta puntos al bloque que encabeza ese partido en todas las demarcaciones;
+   el resto de bloques se ajusta en proporción. Opción: FP y PLD juntos. Hipotético: no es encuesta ni proyección. */
+const ESC_P=['PRM','FP','PLD'],ESC_MAX=15;
+let ESC={d:{},uni:false};try{const z=JSON.parse(localStorage.getItem('rd-wall-esc')||'null');if(z&&z.d)ESC={d:z.d,uni:!!z.uni}}catch(e){}
+const saveEsc=()=>{try{localStorage.setItem('rd-wall-esc',JSON.stringify(ESC))}catch(e){}};
+function escRec(lv,id){const t=tally(rec(lv,'2024',id));if(!t||!t.tot)return null;
+  const sh={},al={};for(const a of t.arr){sh[a.lead]=(sh[a.lead]||0)+a.s;if(a.lab!==a.k)al[a.lead]=1}
+  const U='FP+PLD';if(ESC.uni&&(sh.FP!=null||sh.PLD!=null)){sh[U]=(sh.FP||0)+(sh.PLD||0);al[U]=1;delete sh.FP;delete sh.PLD}
+  const adj={};for(const p of ESC_P){const d=(+ESC.d[p]||0)/100;const k=ESC.uni&&(p==='FP'||p==='PLD')?U:p;if(sh[k]!=null&&d)adj[k]=(adj[k]||0)+d}
+  const out={};let fx=0,rest=0;for(const k in sh){if(k in adj){out[k]=Math.max(.002,sh[k]+adj[k]);fx+=out[k]}else rest+=sh[k]}
+  if(fx>.995||(!rest&&fx)){const z=fx/(rest?.995:1);for(const k in adj)out[k]/=z;fx=rest?.995:1}
+  for(const k in sh)if(!(k in adj))out[k]=rest?sh[k]*(1-fx)/rest:0;
+  return {blocs:Object.entries(out).map(([k,v])=>[k,al[k]?1:0,Math.round(v*t.tot)]),lead:{},esc:1}}
+/* Con FP y PLD juntos, el lado de 2024 se suma igual para comparar (no cuenta como cambio de manos). */
+function escMerge(T){if(!T||!ESC.uni||!T.arr)return T;const m={};for(const c of T.arr){const k=c.lead==='FP'||c.lead==='PLD'?'FP+PLD':c.lead;const o=m[k]||(m[k]={...c,k,lead:k,lab:k==='FP+PLD'?'FP+PLD y aliados':c.lab,v:0,s:0,seats:0});o.v+=c.v;o.s+=c.s;o.seats+=(c.seats||0)}
+  const arr=Object.values(m).sort((a,b)=>b.v-a.v);return {...T,arr,win:arr[0],mar:arr.length>1?arr[0].s-arr[1].s:arr[0].s}}
+const escNL=k=>ESC.uni&&(k==='FP'||k==='PLD')?'FP+PLD':k;
+function escCtl(lv){const row=p=>{const v=+ESC.d[p]||0;return `<div class="row" style="grid-template-columns:14px 52px minmax(0,1fr) 72px"><span class="sw" style="background:${swBg(p)}"></span><b>${p}</b><input type="range" data-esc="${p}" min="-${ESC_MAX}" max="${ESC_MAX}" step="0.5" value="${v}" aria-label="Cambio de ${p} en puntos" style="width:100%;accent-color:${colOf(p)}"><span class="num" id="escv-${p}">${ptsTxt(v/100)}</span></div>`};
+  return `<div class="st" style="border-color:var(--pick)"><b>Escenario hipotético</b><br><span class="note" style="font-size:14px">Mueve el voto de cada partido en todas las ${lv==='sen'?'provincias':'demarcaciones'} por igual, sobre el resultado de 2024. No es una encuesta ni una proyección.</span>
+    ${ESC_P.map(row).join('')}<div class="opts"><label><input type="checkbox" id="escuni" ${ESC.uni?'checked':''}> FP y PLD van juntos (suma sus votos de 2024)</label></div><button class="btn" id="escreset" type="button">Volver a 2024</button></div>`}
+function escRes(lv){const now={},was={},fl=[],cl=[];
+  for(const id of allIds()){const a=tally(rec(lv,ESCY,id)),b=tally(rec(lv,'2024',id));if(!a||!a.win||!b||!b.win)continue;const bw=escNL(b.win.lead);now[a.win.lead]=(now[a.win.lead]||0)+1;was[bw]=(was[bw]||0)+1;if(a.win.lead!==bw)fl.push({id,a,b,bw});if(a.mar<.03)cl.push({id,a})}
+  const ks=[...new Set([...Object.keys(now),...Object.keys(was)])].sort((x,y)=>(now[y]||0)-(now[x]||0)||(was[y]||0)-(was[x]||0)),N=Object.values(now).reduce((a,b)=>a+b,0);
+  const it=x=>`<button class="back" data-pid="${esc(x.id)}" style="min-height:30px;color:var(--ink)">${esc(nameOf(x.id).name)}</button>`;
+  fl.sort((p,q)=>q.a.mar-p.a.mar);cl.sort((p,q)=>p.a.mar-q.a.mar);
+  return `<h3>${lv==='sen'?'Senadurías':'Alcaldías'} por delante en el escenario (${N})</h3>`+ks.map(k=>{const d=(now[k]||0)-(was[k]||0);return `<div class="row"><span class="sw" style="background:${swBg(k)}"></span><span><b>${esc(k)}</b></span><span class="num"><b>${now[k]||0}</b> <span class="${d>0?'up':d<0?'dn':'note'}" style="font-size:15px">${d>0?'+'+d:d<0?'−'+(-d):'='}</span></span></div>`}).join('')+
+   `<p class="note">En color, el cambio frente a 2024${ESC.uni?' (en 2024, los escaños de FP y de PLD se cuentan juntos)':''}.</p><h3>Cambian de manos (${fl.length})</h3>`+(fl.length?`<ul class="jl">${fl.map(x=>`<li style="display:flex;justify-content:space-between;align-items:center;gap:8px">${it(x)}<span class="num" style="font-size:15px">${esc(x.bw)} → <span style="color:${colOf(x.a.win.lead)}">${esc(x.a.win.lead)}</span> · ${(x.a.mar*100).toFixed(1)}</span></li>`).join('')}</ul>`:'<p class="note">Ninguna: con estos números todas quedan como en 2024.</p>')+
+   `<h3>En el filo: menos de 3 puntos (${cl.length})</h3>`+(cl.length?`<ul class="jl">${cl.slice(0,10).map(x=>`<li style="display:flex;justify-content:space-between;align-items:center;gap:8px">${it(x)}<span class="num" style="font-size:15px">${esc(x.a.win.lead)} +${(x.a.mar*100).toFixed(1)}</span></li>`).join('')}</ul>`:'<p class="note">Ninguna.</p>')}
+function escUpdate(){saveEsc();recolor();const r=$('escres');if(r)r.innerHTML=escRes(S.lv)+natBlock0(S.lv,ESCY);window.__wall&&window.__wall.onUpdate&&window.__wall.onUpdate()}
+/* ---------- participación ---------- */
+COL['FP+PLD']=COL.FP;
+const PART_C0='#f4f4f0',PART_C1='#155e63',PART_DN='#c2410c',PART_LO=.30,PART_HI=.85,PART_D=.20;
+const isPart=m=>m==='part'||m==='partc';
+const ptsTxt=d=>(d>=0?'+':'−')+Math.abs(d*100).toFixed(1)+' pts';
+let _p24reg=null;
+/* Presidencial 2024: el dato por municipio no trae inscritos. Se reparten los inscritos de cada provincia (boletín de senador,
+   mismo día y mismo padrón) según el peso de cada municipio en los inscritos presidenciales de 2020. */
+function p24reg(id){if(!_p24reg){_p24reg={};const sum={},P20=X.pres['2020']||{};for(const [k,v] of Object.entries(P20)){const pv=k.split('|')[1];sum[pv]=(sum[pv]||0)+(v.reg||0)}
+  for(const [k,v] of Object.entries(P20)){const pv=k.split('|')[1],sn=DATA.senador['2024']&&DATA.senador['2024'][pv];if(sn&&sn.reg&&sum[pv])_p24reg[k]=sn.reg*v.reg/sum[pv]}}return _p24reg[id]||null}
+/* {t, emit, reg, est} o null. Alcaldías y regidores: boleta municipal (sin los distritos municipales, que eligen director).
+   Diputados: la boleta congresual de la provincia (la misma del Senado). */
+function partOf(lv,y,id){
+  if(y==='2028'){const r=LIVE[lv]&&LIVE[lv][id];return r&&r.reg&&r.emit&&(r.pct==null||r.pct>=100)?{t:r.emit/r.reg,emit:r.emit,reg:r.reg}:null}
+  let r=null;
+  if(lv==='alc'||lv==='reg')r=DATA.alcalde[y]&&DATA.alcalde[y][id];
+  else if(lv==='sen'||lv==='dip')r=DATA.senador[y]&&DATA.senador[y][id];
+  else if(lv==='pres'){const p=X.pres[y]&&X.pres[y][id];if(!p)return null;
+    if(p.reg&&p.emit)r=p;
+    else if(y==='2024'&&p.emit){const g=p24reg(id);return g?{t:p.emit/g,emit:p.emit,reg:Math.round(g),est:'inscritos'}:null}
+    else if(y==='2016'&&p.val&&p.reg){const a=DATA.alcalde['2016']&&DATA.alcalde['2016'][id],nr=a&&a.emit&&a.nul?a.nul/a.emit:0,e=p.val/(1-nr);return {t:e/p.reg,emit:Math.round(e),reg:p.reg,est:'emitidos'}}}
+  return r&&r.reg&&r.emit?{t:r.emit/r.reg,emit:r.emit,reg:r.reg}:null}
+function natPart(lv,y){let e=0,g=0,est=null;for(const id of allIds()){const a=partOf(lv,y,id);if(a){e+=a.emit;g+=a.reg;est=est||a.est}}return g?{t:e/g,emit:e,reg:g,est}:null}
+function partNote(lv,y){const n=[];
+  if(lv==='pres'&&y==='2024')n.push('Presidencial 2024: los inscritos por municipio son una estimación (los de cada provincia, repartidos según 2020).');
+  if(lv==='pres'&&y==='2016')n.push('Presidencial 2016: los votos emitidos por municipio son una estimación (válidos más el % de nulos de la boleta municipal de ese día).');
+  if(lv==='alc'||lv==='reg')n.push('Boleta municipal; no incluye los distritos municipales.');
+  if(lv==='dip')n.push('Boleta congresual de cada provincia.');
+  return n.length?`<div class="note" style="max-width:260px;margin-top:4px">${n.join(' ')}</div>`:''}
+function partColor(lv,y,id){const a=partOf(lv,y,id);if(!a)return 'var(--land)';
+  if(S.mode==='part')return d3.interpolateRgb(PART_C0,PART_C1)(Math.max(0,Math.min(1,(a.t-PART_LO)/(PART_HI-PART_LO))));
+  const b=partOf(lv,S.from,id);if(!b)return 'var(--land)';const d=a.t-b.t;return d3.interpolateRgb(PART_C0,d>=0?PART_C1:PART_DN)(Math.min(Math.abs(d)/PART_D,1))}
+function partHist(lv,id){const H=L[lv].ys.map(z=>({z,a:partOf(lv,z,id)})).filter(x=>x.a);if(!H.length)return '';
+  return `<p class="note" style="font-size:15px">Participación: ${H.map(x=>`${x.z} <b>${pct(x.a.t)}</b>${x.a.est?'*':''}`).join(' · ')}${H.some(x=>x.a.est)?' · <span title="estimada">* estimada</span>':''}</p>`}
+function partNat(lv,y){if(!isPart(S.mode)||y==='2028'||lv==='dir')return '';const n=natPart(lv,y);if(!n)return '';
+  const hist=L[lv].ys.map(z=>({z,p:natPart(lv,z)})).filter(x=>x.p),cmp=S.mode==='partc';
+  const U=allIds().map(id=>({id,a:partOf(lv,y,id),b:cmp?partOf(lv,S.from,id):null})).filter(x=>x.a&&(!cmp||x.b)),key=x=>cmp?x.a.t-x.b.t:x.a.t;U.sort((p,q)=>key(q)-key(p));
+  const li=x=>`<li style="display:flex;justify-content:space-between;align-items:center"><button class="back" data-pid="${esc(x.id)}" style="min-height:32px;color:var(--ink)">${esc(nameOf(x.id).name)}</button><span class="num" style="font-size:16px">${cmp?ptsTxt(key(x)):pct(x.a.t)}</span></li>`;
+  const u=L[lv].u==='prov'?'provincias':'municipios';
+  let h=`<h3>Participación · ${L[lv].n}</h3><div class="facts">${hist.map(x=>`<div><span>${x.z}${x.p.est?'*':''}</span><b>${pct(x.p.t)}</b></div>`).join('')}</div>`;
+  if(cmp){const m=natPart(lv,S.from);if(m)h+=`<p>Nacional: <b>${pct(m.t)}</b> en ${S.from} → <b>${pct(n.t)}</b> en ${y} (${ptsTxt(n.t-m.t)}).</p>`;
+    if((lv==='alc'||lv==='reg')&&(S.from==='2016'||y==='2016'))h+=`<p class="note">En 2016 las municipales se votaron el mismo día que la presidencial; desde 2020 van solas, en febrero o marzo. Buena parte de la caída es eso.</p>`}
+  const hi=cmp?(key(U[0])>=0?'Más subió':'Menos bajó'):'Más alta',lo=cmp?(key(U[U.length-1])<0?'Más bajó':'Menos subió'):'Más baja';
+  h+=`<h3>${hi}</h3><ul class="jl">${U.slice(0,5).map(li).join('')}</ul><h3>${lo}</h3><ul class="jl">${U.slice(-5).reverse().map(li).join('')}</ul>`;
+  return h+`<p class="note">Votos emitidos entre inscritos, de las relaciones definitivas de la JCE.${hist.some(x=>x.p.est)?' * Con estimación (ver la leyenda del mapa).':''}</p>`}
 function fill(f){const id=f.properties.id,y=shownYear();
-  if(S.mode==='rest'&&y==='2028'){if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';const q=restOf(S.lv,id);return q.rem<=0?BASE():REST(q.none?1:q.rem)}if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';let r=rec(S.lv,y,id),ghost=false;
+  if(S.mode==='rest'&&y==='2028'){if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';const q=restOf(S.lv,id);return q.rem<=0?BASE():REST(q.none?1:q.rem)}if(L[S.lv].u==='dm'&&!f.dm)return 'var(--land)';if(isPart(S.mode)&&y!=='2028')return partColor(S.lv,y,id);let r=rec(S.lv,y,id),ghost=false;
   if(!r&&y==='2028'&&S.ghost){r=ghostRec(S.lv,id);ghost=true}
   const t=tally(r);if(!t||!t.win)return S.mode==='dots'||S.mode==='last'?BASE():'var(--land)';
   if(S.mode==='dots'){const w=t.arr.slice().sort((a,b)=>b.v-a.v)[0];return d3.interpolateRgb(BASE(),colOf(w.lead))((ghost?.1:.18)+.5*Math.min(w.s/.65,1))}
@@ -579,8 +660,8 @@ const _pp={};function presProv(y,prov){const k=y+'|'+prov;if(k in _pp)return _pp
   const arr=tot?Object.entries(acc).map(([lead,v])=>({lead,v,s:v/tot})).sort((a,b)=>b.v-a.v):null;return _pp[k]=arr}
 function arrOf(id,y){const t=tally(rec('sen',y,id));if(!t||!t.arr.length)return null;const P=presProv(y,id);if(!P)return null;const w=t.arr[0],pw=P.find(x=>x.lead===w.lead);
   return {w:w.lead,sen:w.s,pres:pw?pw.s:0,d:w.s-(pw?pw.s:0),split:P[0].lead!==w.lead,pwin:P[0].lead}}
-const prevOf=(lv,y)=>{const ys=L[lv].ys;if(y==='2028')return ys[ys.length-1];const i=ys.indexOf(y);return i>0?ys[i-1]:null};
-function flipOf(lv,y,id){const py=prevOf(lv,y);if(!py)return null;const a=tally(rec(lv,y,id)),b=tally(rec(lv,py,id));if(!a||!b||!a.win||!b.win)return null;return {now:a.win.lead,was:b.win.lead,py,flip:a.win.lead!==b.win.lead}}
+const prevOf=(lv,y)=>{const ys=L[lv].ys;if(y==='2028'||y===ESCY)return ys[ys.length-1];const i=ys.indexOf(y);return i>0?ys[i-1]:null};
+function flipOf(lv,y,id){const py=prevOf(lv,y);if(!py)return null;const a=tally(rec(lv,y,id)),b=tally(rec(lv,py,id));if(!a||!b||!a.win||!b.win)return null;const bw=y===ESCY?escNL(b.win.lead):b.win.lead;return {now:a.win.lead,was:bw,py,flip:a.win.lead!==bw}}
 function drawMarks(){gdl.selectAll('g.mk').remove();if(!(S.mode==='arr'&&S.lv==='sen')&&S.mode!=='flip')return;const y=shownYear(),k=curK||1,u=Math.min(Math.sqrt(k),1.8)/k,fs=12*u,ph=18*u,items=[];
   for(const F of units()){const id=F.properties.id,c=path.centroid(geoOf(F));if(!isFinite(c[0]))continue;
     if(S.mode==='arr'){const a=arrOf(id,y);if(!a)continue;if(k<2.2&&Math.abs(a.d)<.05&&!a.split)continue;items.push({p:c,txt:(a.d>=0?'+':'−')+Math.abs(a.d*100).toFixed(1)+(a.split?' · divide':''),col:colOf(a.w),gold:a.split})}
@@ -622,6 +703,9 @@ function layDots(){const k=curK||1,f=Math.sqrt(Math.max(1,k*.6)),lvR=(S.lv==='re
   gdot.selectAll('circle').attr('cx',d=>d.cx+C[d.key].ox+d.dx*pitch).attr('cy',d=>d.cy+C[d.key].oy+d.dy*pitch*.92).attr('r',r).attr('stroke-width',d=>(d.sel?2:1)/f)}
 function recolor(){const nu=units().length,cu=gu.selectAll('path').size(),nd=L[S.lv].u==='dm'&&NP.D?NP.D.geo.dir.length-(hideLVdm()?1:0):0;if(nu!==cu||nd!==gd.selectAll('circle').size()+gds.selectAll('path').size()||gu.selectAll('path').filter(d=>!!d.geo28).size()){draw();return}gu.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gd.selectAll('circle').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP()+.05:1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path').attr('fill',fill).attr('fill-opacity',d=>isGhost(d)?GOP():1).classed('sel',d=>d.properties.id===S.sel);gds.selectAll('path.sel').raise();gu.selectAll('path.sel').raise();drawCircs();buildDots();drawLast();drawMarks();legend()}
 function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(r),b=fig.getBoundingClientRect(),nm=d.dm?nameOf(id):d.properties;
+  if(isPart(S.mode)&&shownYear()!=='2028'){const y=shownYear(),a=partOf(S.lv,y,id),c=S.mode==='partc'?partOf(S.lv,S.from,id):null;
+    tip.innerHTML=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`+(a?`Participación ${y}: <b>${pct(a.t)}</b>${a.est?' (estimada)':''}<br>${fmt(a.emit)} de ${fmt(a.reg)} inscritos`+(c?`<br>${S.from}: ${pct(c.t)} · <b>${ptsTxt(a.t-c.t)}</b>`:S.mode==='partc'?`<br>Sin dato de ${S.from}`:''):'Sin datos de participación');
+    tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
   let s=`<b>${esc(nm.name)}</b>${nm.prov?' · '+esc(nm.prov):''}<br>`;
   if(r&&r.proj&&t&&t.win){s+=r.has?`Tendencia (análisis propio): ${esc(t.win.lab)} ${pct(t.win.s)} · <b>${NP_CLS[r.cls]}</b> (${Math.round((r.final?1:r.conf||.5)*100)}%) · ${r.pct}% de colegios`:`Sin colegios todavía · base: ${esc(t.win.lab)}`;tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px';return}
   if(t&&t.win)s+=t.seatMode?`${esc(t.win.lab)}: ${t.win.seats} de ${t.seats} escaños`:`${esc(t.win.lab)} ${pct(t.win.s)} · margen ${pct(t.mar)}`+(r.pct!=null&&r.pct<100?` · ${r.pct}% escrutado`:'');
@@ -629,6 +713,10 @@ function hover(e,d){const id=d.properties.id,r=rec(S.lv,shownYear(),id),t=tally(
   else s+='<span class="note">Sin datos</span>';
   tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-270)+'px';tip.style.top=Math.min(e.clientY-b.top+14,b.height-80)+'px'}
 function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
+  if(isPart(S.mode)&&y!=='2028'){const n=natPart(S.lv,y),ft=`<div style="display:flex;justify-content:space-between">`;
+    if(S.mode==='part')Lg.innerHTML=`<b>Participación · ${L[S.lv].n} ${y}</b><div class="ramp" style="background:linear-gradient(90deg,${PART_C0},${PART_C1})"></div>${ft}<span>${PART_LO*100}% o menos</span><span>${PART_HI*100}%+</span></div>${n?`<div class="k">Nacional: <b style="margin-left:auto;padding-left:8px">${pct(n.t)}</b></div>`:''}${partNote(S.lv,y)}`;
+    else{const m=natPart(S.lv,S.from);Lg.innerHTML=`<b>Participación · ${S.from} → ${y}</b><div class="ramp" style="background:linear-gradient(90deg,${PART_DN},${PART_C0},${PART_C1})"></div>${ft}<span>−${PART_D*100} pts</span><span>+${PART_D*100} pts</span></div>${n&&m?`<div class="k">Nacional: <b style="margin-left:auto;padding-left:8px">${pct(m.t)} → ${pct(n.t)}</b></div>`:''}${[...new Set([partNote(S.lv,S.from),partNote(S.lv,y)])].join('')}`}
+    return}
   if(S.mode==='rest'&&y==='2028'){const Q=units().filter(f=>!(L[S.lv].u==='dm'&&!f.dm)).map(f=>restOf(S.lv,f.properties.id)),dn=Q.filter(q=>!q.none&&q.rem<=0).length,nd=Q.filter(q=>q.none).length,R=Q.reduce((a,q)=>a+(q.R||0),0);
     Lg.innerHTML=`<b>Por contar · ${y}</b><div class="ramp" style="background:linear-gradient(90deg,#fff3b0,#d96a00)"></div><div style="display:flex;justify-content:space-between"><span>casi todo contado</span><span>todo por contar</span></div><div class="k"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:${BASE()};border:1px solid #8aa"></i>Todo contado</div>
     <div class="k">Con todo contado: <b style="margin-left:auto;padding-left:8px">${dn} de ${Q.length}</b></div><div class="k">Sin datos todavía: <b style="margin-left:auto;padding-left:8px">${nd}</b></div>${R>0?`<div class="k">Votos por contar donde ya hay datos: <b style="margin-left:auto;padding-left:8px">≈${fmt(Math.round(R/1000)*1000)}</b></div>`:''}<div class="note" style="max-width:250px">Estimación propia: los votos que faltan se calculan con el ritmo de lo ya contado en cada demarcación.</div>`;return}
@@ -647,7 +735,7 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
     Lg.innerHTML=`<b>${PROJ_ON?'Tendencias':'Votos contados'} · ${NP.mode==='ens'?'ensayo 2024':'en vivo'}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+`<div class="k" style="margin-top:4px">${['seguro','probable','inclinado','reñido'].map(c=>`<span class="sw" style="background:${d3.interpolateRgb('#f4f4f0','#555')(NP_OP[c])}" title="${NP_CLS[c]}"></span>`).join('')} tendencia clara → reñido</div>`;return}
   const ks=new Set();for(const id of allIds()){const t=tally(rec(S.lv,y,id));if(t&&t.win)ks.add(t.win.lead)}
-  Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':(y==='2028'?'Por delante':'Ganador')} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
+  Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':(fut(y)?'Por delante':'Ganador')} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
 function focusRight(id){const f=[...PRV.features,...MUN.features].find(f=>f.properties.id===id);if(!f)return;const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds(geoOf(f));
   const k=Math.min(14,.5/Math.max((b[1][0]-b[0][0])/(W*.3),(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
@@ -663,6 +751,7 @@ function days(d){return Math.ceil((d-Date.now())/864e5)}
 function status(){const y=S.year,E=$('ev');const gen=L[S.lv].gen,day=gen?GEN_DAY:MUNI_DAY;
   if(y==='2028'&&(S.lv==='alc'||S.lv==='dir')&&NP.D&&(NP.mode==='ens'||NP.bul.length)){const M=npModel(S.lv);let c=0,t=0,h=0;M.st.forEach((s,u)=>{c+=s.computed;t+=s.total||M.cfg.units[u].totalCol;if(s.computed)h++});
     E.innerHTML=`<span class="live"></span><b>${NP.mode==='ens'?'Ensayo con la noche del 18 de febrero de 2024':'En vivo · '+L[S.lv].n+' 2028'}</b> · ${(c/Math.max(t,1)*100).toFixed(1)}% de colegios · ${h} de ${M.st.length} con datos`;return}
+  if(y===ESCY){E.innerHTML=`<b>${L[S.lv].n} · escenario hipotético</b> · sobre los resultados de 2024; no es una encuesta ni una proyección`;return}
   if(y!=='2028'){E.innerHTML=`<b>${L[S.lv].n} ${y}</b> · resultados oficiales de la JCE`;return}
   const ids=allIds(),rep=ids.filter(id=>LIVE[S.lv][id]||(S.lv==='dip'&&Object.keys(LIVE.dip).length)).length;
   E.innerHTML=rep?`<span class="live"></span><b>En vivo · ${L[S.lv].n} 2028</b> · ${rep} de ${ids.length} con resultados`:`<b>${gen?'Elecciones presidenciales y congresuales':'Elecciones municipales'} · ${gen?'21 de mayo':'20 de febrero'} de 2028</b> · ${days(day)>0?`faltan ${days(day)} días`:'sin resultados cargados'}`}
@@ -671,19 +760,23 @@ function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-
 function yrBar(){$('yr').innerHTML=years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}"${y==='2028'&&locked(S.lv)?' class="lock" title="Se activa el 21 de mayo de 2028"':''}>${y}${y==='2028'&&locked(S.lv)?' 🔒':''}</button>`).join('');
   $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
 const isSeatLv=lv=>lv==='dip'||lv==='reg';
-function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=o.value==='dots'?!isSeatLv(S.lv):o.value==='last'?S.lv!=='dip':o.value==='arr'?S.lv!=='sen':o.value==='flip'?isSeatLv(S.lv):o.value==='rest'?S.year!=='2028':!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='last'&&S.lv!=='dip')S.mode='win';if(S.mode==='arr'&&S.lv!=='sen')S.mode='win';if(S.mode==='flip'&&isSeatLv(S.lv))S.mode='win';if(S.mode==='rest'&&S.year!=='2028')S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';m.value=S.mode;
+function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=isPart(o.value)?(S.lv==='dir'||fut(S.year)||(o.value==='partc'&&L[S.lv].ys.length<2)):o.value==='dots'?!isSeatLv(S.lv):o.value==='last'?S.lv!=='dip':o.value==='arr'?S.lv!=='sen':o.value==='flip'?isSeatLv(S.lv):o.value==='rest'?S.year!=='2028':!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='last'&&S.lv!=='dip')S.mode='win';if(S.mode==='arr'&&S.lv!=='sen')S.mode='win';if(S.mode==='flip'&&isSeatLv(S.lv))S.mode='win';if(S.mode==='rest'&&S.year!=='2028')S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';if(isPart(S.mode)&&(S.lv==='dir'||fut(S.year)||(S.mode==='partc'&&L[S.lv].ys.length<2)))S.mode=isSeatLv(S.lv)?'dots':'win';m.value=S.mode;
   const ps=new Set();for(const y of L[S.lv].ys)for(const id of allIds()){const r=rec(S.lv,y,id);for(const l of lines(r))ps.add(l.party);if(r&&r.blocs)r.blocs.forEach(b=>ps.add(b[0]))}
   const P=[...ps].sort();if(!P.includes(S.party))S.party=P.includes('PRM')?'PRM':P[0];
   $('party').innerHTML=P.map(p=>`<option ${p===S.party?'selected':''}>${esc(p)}</option>`).join('');$('party').hidden=!(vote&&(S.mode==='str'||S.mode==='swg'));
-  const F=years(S.lv).filter(y=>y!==S.year&&y!=='2028');if(!F.includes(S.from))S.from=F[F.length-1];$('from').innerHTML=F.map(y=>`<option ${y===S.from?'selected':''}>${y}</option>`).join('');$('from').hidden=!(vote&&S.mode==='swg')}
-$('mode').onchange=e=>{S.mode=e.target.value;modeBar();recolor()};$('party').onchange=e=>{S.party=e.target.value;recolor()};$('from').onchange=e=>{S.from=e.target.value;recolor()};
+  const F=years(S.lv).filter(y=>y!==S.year&&y!=='2028');if(!F.includes(S.from))S.from=F[F.length-1];$('from').innerHTML=F.map(y=>`<option ${y===S.from?'selected':''}>${y}</option>`).join('');$('from').hidden=!((vote&&S.mode==='swg')||S.mode==='partc')}
+$('mode').onchange=e=>{const was=S.mode;S.mode=e.target.value;modeBar();recolor();if(isPart(was)||isPart(S.mode))pane()};$('party').onchange=e=>{S.party=e.target.value;recolor()};$('from').onchange=e=>{S.from=e.target.value;recolor();if(isPart(S.mode))pane()};
+$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b)pick(b.dataset.pid);if(e.target.id==='escreset'){ESC={d:{},uni:false};pane();escUpdate()}});
+$('pane').addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.esc;if(p){ESC.d[p]=+e.target.value;const v=$('escv-'+p);if(v)v.textContent=ptsTxt(ESC.d[p]/100);escUpdate()}});
+$('pane').addEventListener('change',e=>{if(e.target.id==='escuni'){ESC.uni=e.target.checked;escUpdate()}});
 
-function bars(t,max){return t.arr.slice(0,max||8).map((c,i)=>`<div class="row"><span class="sw" style="background:${swBg(c.lead)}"></span><span>${i===0?'<b>':''}${esc(c.lab)}${i===0?(S.year==='2028'?'</b>':' ✓</b>'):''}${c.lead!==c.k?` <span class="note">más votos: ${esc(c.lead)}</span>`:''}</span><span class="num">${t.seatMode?`<b>${c.seats}</b> esc. · `:''}${pct(c.s)} · ${fmt(c.v)}</span><span class="bar"><i style="width:${(c.s*100).toFixed(1)}%;background:${colOf(c.lead)}"></i></span></div>`).join('')}
+function bars(t,max){return t.arr.slice(0,max||8).map((c,i)=>`<div class="row"><span class="sw" style="background:${swBg(c.lead)}"></span><span>${i===0?'<b>':''}${esc(c.lab)}${i===0?(fut(S.year)?'</b>':' ✓</b>'):''}${c.lead!==c.k?` <span class="note">más votos: ${esc(c.lead)}</span>`:''}</span><span class="num">${t.seatMode?`<b>${c.seats}</b> esc. · `:''}${pct(c.s)} · ${fmt(c.v)}</span><span class="bar"><i style="width:${(c.s*100).toFixed(1)}%;background:${colOf(c.lead)}"></i></span></div>`).join('')}
 function seatSq(t){return `<div class="sq">${t.arr.flatMap(c=>Array(c.seats).fill(`<i style="background:${colOf(c.lead)}" title="${esc(c.lab)}"></i>`)).join('')}</div>`}
 function dhTable(ci){const r=dh(ci.agr,ci.seats),wq=new Set(r.win.map(w=>w.s+'|'+w.d)),k=ci.seats,tot=ci.agr.reduce((a,b)=>a+b[2],0);
   return `<div class="scroll"><table class="t"><tr><th>${esc(ci.circ?(String(ci.circ).includes('·')?ci.circ:'Circ. '+ci.circ):'')}</th><th>Votos</th>${[...Array(Math.min(k,12))].map((_,i)=>`<th>÷${i+1}</th>`).join('')}<th>Esc.</th></tr>`+
-   ci.agr.slice().sort((a,b)=>b[2]-a[2]).filter(a=>a[2]/tot>.004||r.seats[a[0]]).map(([s,al,n])=>`<tr><td><span class="sw" style="background:${swBg(ck(s,ci.lead))}"></span> ${esc(s)}${al?'+':''}</td><td>${fmt(n)}</td>${[...Array(Math.min(k,12))].map((_,i)=>{const w=wq.has(s+'|'+(i+1));return `<td class="${w?'w':''}" style="${w?'background:'+colOf(ck(s,ci.lead)):''}">${fmt(n/(i+1))}</td>`}).join('')}<td><b>${r.seats[s]||0}</b></td></tr>`).join('')+'</table></div>'+
-   (r.flip?`<p class="note">Último escaño: <b>${esc(r.last.s)}</b>. ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos para quitárselo.</p>`:'')}
+   ci.agr.slice().sort((a,b)=>b[2]-a[2]).filter(a=>a[2]/tot>.004||r.seats[a[0]]).map(([s,al,n])=>`<tr${r.out.includes(s)?' style="opacity:.5"':''}><td><span class="sw" style="background:${swBg(ck(s,ci.lead))}"></span> ${esc(s)}${al?'+':''}${r.out.includes(s)?' <small>bajo el umbral</small>':''}</td><td>${fmt(n)}</td>${[...Array(Math.min(k,12))].map((_,i)=>{const w=wq.has(s+'|'+(i+1));return `<td class="${w?'w':''}" style="${w?'background:'+colOf(ck(s,ci.lead)):''}">${fmt(n/(i+1))}</td>`}).join('')}<td><b>${r.seats[s]||0}</b></td></tr>`).join('')+'</table></div>'+
+   (UMB?`<p class="note">Umbral del ${+(UMB*100).toFixed(1)}%: <b>${fmt(Math.ceil(r.cut))}</b> votos para entrar al reparto${r.out.length?` · fuera: ${r.out.length} partido${r.out.length>1?'s':''}`:''}.</p>`:'')+
+   (r.flip?`<p class="note">Último escaño: <b>${esc(r.last.s)}</b>. ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos para quitárselo${UMB&&r.out.includes(r.flip.s)?' (incluye llegar al umbral)':''}.</p>`:'')}
 
 function hemi(svg,cols,label){const dr=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const N=cols.length;let R=Math.min(W/2-4,H-26),r0=R*.36;
   for(let pass=0;pass<2;pass++){
@@ -782,7 +875,8 @@ function projPane(){const P=$('pane'),lv=S.lv,kind=lv,N=NP.D[kind].units.length,
 function natBlockSafe(lv){if(lv==='dir'){const w={};NP.D.dir.units.forEach((_,u)=>{const t=tally(dirRec(u));if(t&&t.win)w[t.win.lead]=(w[t.win.lead]||0)+1});return `<div>${Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${n}</span>`).join('')}</div>`}return natBlock(lv,prevYear(lv))}
 function wireNP(){const P=$('pane');P.querySelectorAll('#npm button').forEach(b=>b.onclick=()=>{NP.mode=b.dataset.m;if(NP.mode!=='ens')npPlay(false);status();recolor();pane()});
   const pl=$('npplay');if(pl)pl.onclick=()=>npPlay(!NP.playing);const sl=$('nppct');if(sl)sl.oninput=e=>{NP.pct=+e.target.value;npPlay(false);status();recolor();pane()}}
-function natBlock(lv,y){
+function natBlock(lv,y){if(y===ESCY)return escCtl(lv)+`<div id="escres">${escRes(lv)+natBlock0(lv,y)}</div>`;return partNat(lv,y)+natBlock0(lv,y)+(isSeatLv(lv)?`<p class="note">Reparto D'Hondt ${UMB?'con umbral del '+(+(UMB*100).toFixed(1))+'% de cada demarcación':'sin umbral'} (se cambia en «Ajustes»).</p>`:'')}
+function natBlock0(lv,y){
   if(lv==='dir')return natBlockSafe('dir');
   if(lv==='sen'||lv==='dip'){const t=chamber(lv,y),fs=Object.keys(t).sort((a,b)=>t[b]-t[a]),N0=fs.reduce((a,f)=>a+t[f],0),N=lv==='sen'?32:(y==='2028'?170:190),parts=fs.map(f=>[f,t[f]]);
     let h=thresholds(parts,N,lv)+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto del borrador de Resolución 00-2026 de la JCE: un escaño por cada 46,087 electores del padrón de 2024, mínimo 2 por provincia; Puerto Plata pasa a una sola circunscripción), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
@@ -794,7 +888,7 @@ function natBlock(lv,y){
     return `<p><span style="font-size:40px;font-weight:800">${fmt(N)}</span> regidores</p>${fs.map(f=>`<div class="row"><span class="sw" style="background:${swBg(f)}"></span><span><b>${esc(f)}</b></span><span class="num"><b>${s[f]}</b> · mayoría en ${maj[f]||0} concejos</span><span class="bar"><i style="width:${(s[f]/N*100).toFixed(1)}%;background:${colOf(f)}"></i></span></div>`).join('')}`}
   const w={};let n=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(T&&T.win){w[T.win.lead]=(w[T.win.lead]||0)+1;n++}}
   const fs=Object.keys(w).sort((a,b)=>w[b]-w[a]),V=nationalVotes(lv,y);
-  let h=`<h3>${y==='2028'?(lv==='pres'?'Municipios por delante':'Alcaldías por delante'):(lv==='pres'?'Municipios ganados':'Alcaldías ganadas')} (${n})</h3><div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${w[f]}</span>`).join('')}</div>`;
+  let h=`<h3>${fut(y)?(lv==='pres'?'Municipios por delante':'Alcaldías por delante'):(lv==='pres'?'Municipios ganados':'Alcaldías ganadas')} (${n})</h3><div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${w[f]}</span>`).join('')}</div>`;
   h+=`<h3>Votos sumados de ${lv==='pres'?'todos los municipios':'las '+(y==='2028'?159:158)+' alcaldías'}</h3>`+bars(V,6);
   if(lv==='pres'){const top=V.arr[0];h+=y==='2028'?`<p class="note">Suma de lo que muestra el mapa${PROJ_ON?' (incluye la estimación, análisis propio)':' (votos contados)'}, sin el voto del exterior. La JCE es la única que proclama.</p>`:`<p class="note">${top&&top.s>.5?`${esc(top.k)} y aliados supera el 50% + 1: ganaría en primera vuelta.`:'Nadie supera el 50% + 1: habría segunda vuelta el 25 de junio de 2028.'} El total excluye el voto del exterior.</p>`}
   return h}
@@ -810,9 +904,9 @@ function unitPane(){const P=$('pane'),lv=S.lv,id=S.sel,p=nameOf(id),ys=years(lv)
   if(!t){h+=y==='2028'?`<div class="wait"><b>2028: sin votos todavía</b>${L[lv].gen?'21 de mayo':'20 de febrero'} de 2028. Mientras tanto, compáralo con años anteriores.</div>`:'<p class="note">Sin datos para este año.</p>';
     const py=prevYear(lv),pt=tally(rec(lv,py,id));if(y==='2028'&&pt)h+=`<h3>Último resultado (${py})</h3>`+(pt.seatMode?seatSq(pt):'')+bars(pt,5)}
   else{
-    if(!t.seatMode)h+=`<div class="facts"><div><span>Votos válidos</span><b>${fmt(t.tot)}</b></div><div><span>Margen</span><b>${pct(t.mar)}</b></div><div><span>${r.pct!=null?'Escrutado':'Participación'}</span><b>${r.pct!=null?r.pct+'%':t.turn?pct(t.turn):'–'}</b></div></div>`;
+    if(!t.seatMode)h+=`<div class="facts"><div><span>Votos válidos</span><b>${fmt(t.tot)}</b></div><div><span>Margen</span><b>${pct(t.mar)}</b></div><div><span>${r.pct!=null?'Escrutado':'Participación'}</span><b>${r.pct!=null?r.pct+'%':(()=>{const a=partOf(lv,y,id);return a?pct(a.t)+(a.est?'*':''):t.turn?pct(t.turn):'–'})()}</b></div></div>`;
     else h+=`<p><b style="font-size:28px">${t.seats}</b> escaños · ${t.win.seats*2>t.seats?`mayoría de ${esc(t.win.lead)}`:'sin mayoría absoluta'}</p>`+seatSq(t);
-    h+=bars(t);
+    h+=bars(t)+(y===ESCY?(()=>{const b=tally(rec(lv,'2024',id));return b&&b.win?`<p class="note" style="font-size:15px">En 2024: <b>${esc(b.win.lab)}</b> ${pct(b.win.s)}, margen ${pct(b.mar)}. Esto es un escenario hipotético (controles en «Todo el país»), no una encuesta.</p>`:''})():partHist(lv,id));
     if(t.seatMode)h+=`<details><summary>Tabla D'Hondt</summary>${r.circs.map(dhTable).join('')}</details>`;
     const ls=lines(r);if(ls.length&&(r.blocs||ls.some(l=>l.bloc)))h+=`<details><summary>Votos por partido (${ls.length})</summary>${ls.slice().sort((a,b)=>b.votes-a.votes).map(l=>`<div class="row" style="margin:3px 0"><span class="sw" style="background:${swBg(l.party)}"></span><span>${esc(l.party)}${l.bloc?` <span class="note">en ${esc(l.bloc)} y aliados</span>`:''}</span><span class="num">${l.ap?'≈':''}${fmt(l.votes)}</span></div>`).join('')}</details>`}
   const others=ys.filter(z=>z!==y&&rec(lv,z,id));
@@ -843,7 +937,7 @@ function fichaHTML(id){const d=FICHA[id];if(!d)return '';const nf=n=>n==null?'�
    ${F.length?`<div class="facts">${F.map(([a,v,s])=>`<div><span>${a}</span><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`).join('')}</div>`:''}
    ${cons?`<p class="note">${cons}</p>`:''}
    <p class="note">Fuentes: ${src.join('; ')}.${d.note?' '+esc(d.note):''}</p></details>`}
-function cmpTable(lv,id,a,b){const A=tally(rec(lv,a,id)),B=tally(rec(lv,b,id));if(!B)return '';
+function cmpTable(lv,id,a,b){let A=tally(rec(lv,a,id)),B=tally(rec(lv,b,id));if(a===ESCY)B=escMerge(B);if(b===ESCY)A=escMerge(A);if(!B)return '';
   if(!A)return `<p class="note">En ${b}: ${esc(B.win.lab)} ${B.seatMode?`${B.win.seats} de ${B.seats} escaños`:pct(B.win.s)}.</p>`;
   const ks=[...new Set([...A.arr,...B.arr].map(c=>c.lead))].slice(0,7);const get=(T,k)=>T.arr.filter(c=>c.lead===k).reduce((o,c)=>({s:o.s+c.s,seats:o.seats+(c.seats||0)}),{s:0,seats:0});
   return `<table class="t"><tr><th>Partido</th><th>${b}</th><th>${a}</th><th>Cambio</th></tr>${ks.map(k=>{const x=get(B,k),z=get(A,k),d=A.seatMode?z.seats-x.seats:(z.s-x.s)*100;
@@ -954,6 +1048,8 @@ $('rehearse').onclick=async()=>{clearInterval(rehT);const lv=S.lv,src=prevYear(l
 /* ---------- settings ---------- */
 $('cby').onchange=e=>{S.cby=e.target.value;all()};$('ghost').onchange=e=>{S.ghost=e.target.checked;recolor();legend()};
 $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
+$('umbral').value=String(UMB);if($('umbral').value!==String(UMB)){UMB=0;$('umbral').value='0'}
+$('umbral').onchange=e=>{UMB=+e.target.value;try{localStorage.setItem('rd-wall-umbral',String(UMB))}catch(_){}all();window.__wall&&window.__wall.onUpdate&&window.__wall.onUpdate()};
 
 window.__wall={restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
@@ -1030,7 +1126,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  const recC=(lv,y,id)=>{const r=W.rec(lv,y,id);if(!circSel||!r||!r.circs)return r;const c=r.circs.filter(x=>String(x.circ)===circSel);return c.length?{...r,circs:c}:null};
  const MARKS=new Set((()=>{try{return JSON.parse(localStorage.getItem('rd-wall-marks')||'[]')}catch(e){return []}})()),saveM=()=>{try{localStorage.setItem('rd-wall-marks',JSON.stringify([...MARKS]))}catch(e){}};
  const ci=$('cands28');if(ci){ci.value=Object.entries(W.CAND28).map(([k,v])=>k+'='+v).join(', ');ci.onchange=()=>{W.setCands(ci.value);sync();W.recolor();W.pane()}}
- {const mo=$('mode'),fix=()=>{const z=W.S.year==='2028';mo.options[0].text=z?'Por delante':'Ganador';mo.options[1].text=z?'Por delante, por margen':'Ganador por margen'};fix();window.__fixMode=fix}
+ {const mo=$('mode'),fix=()=>{const z=W.S.year==='2028'||W.S.year==='Escenario';mo.options[0].text=z?'Por delante':'Ganador';mo.options[1].text=z?'Por delante, por margen':'Ganador por margen'};fix();window.__fixMode=fix}
  const pj=$('projon');if(pj){pj.checked=W.PROJ_ON;pj.onchange=()=>{W.setProj(pj.checked);sync()}}   // ventanas añadidas: [{lv,y}]
  function provAgg(lv,y,prov){const acc={};let tot=0;for(const f of W.MUN().features){if(f.properties.prov!==prov)continue;const t=W.tally(W.rec(lv,y,f.properties.id));if(!t)continue;for(const a of t.arr){acc[a.lead]=acc[a.lead]||{lead:a.lead,lab:a.lab,v:0};acc[a.lead].v+=a.v;tot+=a.v}}
    if(!tot)return null;return {arr:Object.values(acc).sort((a,b)=>b.v-a.v).map(a=>({...a,s:a.v/tot})),tot}}
