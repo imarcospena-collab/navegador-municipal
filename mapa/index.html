@@ -228,6 +228,16 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-flip{display:inline-flex;align-items:center;gap:8px;margin-left:18px;padding:3px 14px 3px 10px;border-radius:999px;font:600 22px Oswald,sans-serif;text-transform:uppercase;white-space:nowrap;vertical-align:middle;border:3px solid currentColor}#rcard .rc-flip small{font:600 17px Oswald,sans-serif;opacity:.85}#rcard .rc-flip.hold{border-color:#c9d0d6;color:#5b6b73;background:#fff}#rcard .rc-flip .ar{font-size:18px}
 #rcard .rc-foot{padding:6px 22px 8px;font:500 15px Barlow,sans-serif;color:#5b6b73;width:0;min-width:100%;box-sizing:border-box}
 #rcard{transform-origin:top left}
+#rcard .rc-cmp{display:grid;gap:1px;background:#dfe4e7;align-items:stretch}#rcard .rc-cmp .cur{background:#fff;min-width:0}#rcard .rc-cmp.has .rc-rib{min-width:560px}
+#rcard .rc-cmp .yr{font:600 15px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d6127e;background:#eef0f3;padding:6px 16px}
+#rcard .rc-ht{background:#f4f6f7;display:flex;flex-direction:column;min-width:0}
+#rcard .rc-ht .bd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;font:600 15px Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+#rcard .rc-ht .bd span{overflow:hidden;text-overflow:ellipsis}#rcard .rc-ht .rc-wx{position:static;flex:none;background:#ffffff40;color:inherit}
+#rcard .rc-ht .tr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #e1e6e9}#rcard .rc-ht .tr.sm{grid-template-columns:12px minmax(0,1fr) 40px auto}
+#rcard .rc-ht .tr:last-child{border-bottom:0}#rcard .rc-ht .tr i{width:12px;height:12px;border-radius:3px}
+#rcard .rc-ht .nm{font:500 20px Oswald,sans-serif;line-height:1.1;color:#13242e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rcard .rc-ht .nm small{display:block;font:500 13px Barlow,sans-serif;color:#5b6b73}
+#rcard .rc-ht .tr b{font:600 20px Oswald,sans-serif;color:#13242e}#rcard .rc-ht .tr.big .nm{font-size:24px;font-weight:600}#rcard .rc-ht .tr.big b{font-size:26px}
+#rcard .rc-ht .se{font:700 24px Oswald,sans-serif;text-align:right}#rcard .rc-oth.sm .r{grid-template-columns:16px 1fr 56px auto 110px}#rcard .rc-oth .se{font:700 26px Oswald,sans-serif;text-align:right}
 #rcard .rc-rest{margin:-4px 0 10px;padding:8px 12px;border-left:5px solid #e8a100;background:#fff3b0;font:500 17px Barlow,sans-serif;color:#13242e;border-radius:0 6px 6px 0}#rcard .rc-rest b{font-weight:700}
 #pcbar{display:none;position:absolute;right:20px;top:16px;z-index:5;width:640px;background:#0f1d25eb;border:1px solid #2b4350;border-radius:16px;padding:14px 18px 12px;color:#eef2f4}
 html.studio #pcbar.on{display:block}
@@ -1315,19 +1325,24 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
        need=x>1?` · <b>${W.esc(b.lead)}</b> necesitaría más votos de los que faltan para alcanzar a ${W.esc(a.lead)}`:` · para empatar, <b>${W.esc(b.lead)}</b> necesitaría el <b>${Math.max(50,Math.round(x*100))}%</b> de lo que falta (frente a ${W.esc(a.lead)})`}
      h+=`<div class="rc-rest">Por contar: <b>${col}</b>${q.R?` · ≈${fmt(Math.round(q.R/100)*100)} votos (estimado)`:''}${need}</div>`}}
    if(allC.length>1)h+=`<div class="rc-circ"><button data-c="" aria-pressed="${!circSel}">Toda la ${lv==='reg'?'demarcación':'provincia'}</button>${allC.map(c=>`<button data-c="${W.esc(c)}" aria-pressed="${c===circSel}">${W.esc(/^\d+$/.test(c)?'C'+c:c.replace(/^.*·\s*/,''))}</button>`).join('')}</div>`;
-   if(!SM&&t){/* Una sola persona gana: cinta del ganador (o de quien va por delante) + el resto en lista + historia en fichas. */
-     const a=t.arr[0],col=W.colOf(a.lead),fg=ink(col),live=y==='2028',pres=lv==='pres';
-     const nm=(lv,yy,k,x)=>pres||lv==='pres'?W.candOf(k,yy):(x&&W.candName?W.candName(lv,yy,id,x.k):null);
-     const who=W.winnerName(lv,y,id)||nm(lv,y,a.lead),diff=t.arr[1]?a.v-t.arr[1].v:null;
-     const kick=live?(pT&&MARKS.has(lv+':'+id)?'Tendencia consolidada':'Por delante'):wait?`Ganó en ${y}`:'Ganó';
-     h+=`<div class="rc-rib" style="background:linear-gradient(90deg,${dark(col,.8)} 0%,${col} 55%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span>
+   if(t){/* Comparación lado a lado: la elección actual completa a la izquierda; cada año añadido es una ficha con banda de color arriba y una fila por candidatura (escaños y % en los niveles de escaños). */
+     const a=t.arr[0],col=W.colOf(a.lead),fg=ink(col),live=y==='2028',cc0=c=>lum(c)>.55?'#13242e':c;
+     const nm=(L2,yy,k,x,uid)=>L2==='pres'?W.candOf(k,yy):(x&&W.candName?W.candName(L2,yy,uid,x.k):null);
+     const who=SM?null:(W.winnerName(lv,y,id)||nm(lv,y,a.lead,a,id)),diff=t.arr[1]?a.v-t.arr[1].v:null;
+     const kick=live?(pT&&MARKS.has(lv+':'+id)?'Tendencia consolidada':(SM?'Más escaños':'Por delante')):SM?(wait?`Más escaños en ${y}`:'Más escaños'):wait?`Ganó en ${y}`:'Ganó';
+     let cur=`<div class="rc-rib" style="background:linear-gradient(90deg,${dark(col,.8)} 0%,${col} 55%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span>
        <div class="who"><div class="k">${W.esc(kick)}${who?` · ${W.esc(a.lab||a.lead)}`:''}</div><div class="n">${W.esc(who||a.lab||a.lead)}</div></div>
-       <div class="pc"><b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)} votos${diff!=null?` · +${fmt(diff)}`:''}</span></div></div>`;
-     const oth=t.arr.slice(1).filter((x,i)=>i<1||(i<4&&x.s>=.02));
-     if(oth.length)h+=`<div class="rc-oth">${oth.map(x=>{const n2=nm(lv,y,x.lead,x);return `<div class="r"><i style="background:${W.swBg(x.lead)}"></i><span class="l">${W.esc(n2||x.lab||x.lead)}${n2?` <small>${W.esc(x.lab||x.lead)}</small>`:''}</span><b>${pc(x.s)}%</b><span class="v">${fmt(x.v)}</span></div>`}).join('')}</div>`;
-     if(cs.length)h+=`<div class="rc-tiles">${cs.map((c,i)=>{const w=c.t.arr[0],cc=W.colOf(w.lead),same=W.L[c.lv].u===W.L[lv].u;
-         const n2=c.lv==='pres'?W.candOf(w.lead,c.y):(same?W.winnerName(c.lv,c.y,id):null);
-         return `<div class="tl" style="border-top-color:${cc}"><button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button><div class="k">${c.y} · ${SHORT[c.lv]}${same||c.lv==='pres'?'':' · provincia'}</div><div class="n">${W.esc(n2||w.lab||w.lead)}</div><div class="p" style="color:${lum(cc)>.55?'#13242e':cc}">${W.esc(w.lead)} · ${pc(w.s)}%</div></div>`}).join('')}</div>`;
+       <div class="pc">${SM?`<b>${a.seats||0}<sup> esc.</sup></b><span>${pc(a.s)}% · ${fmt(a.v)} votos</span>`:`<b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)} votos${diff!=null?` · +${fmt(diff)}`:''}</span>`}</div></div>`;
+     const oth=SM?t.arr.slice(1).filter((x,i)=>x.seats>0||i<1||(i<4&&x.s>=.02)).slice(0,6):t.arr.slice(1).filter((x,i)=>i<1||(i<4&&x.s>=.02));
+     if(oth.length)cur+=`<div class="rc-oth${SM?' sm':''}">${oth.map(x=>{const n2=SM?null:nm(lv,y,x.lead,x,id);return `<div class="r"><i style="background:${W.swBg(x.lead)}"></i><span class="l">${W.esc(n2||x.lab||x.lead)}${n2?` <small>${W.esc(x.lab||x.lead)}</small>`:''}</span>${SM?`<span class="se">${x.seats||0}</span>`:''}<b>${pc(x.s)}%</b><span class="v">${fmt(x.v)}</span></div>`}).join('')}</div>`;
+     const tile=(c,i)=>{const T2=c.t,w=T2.arr[0],cc=W.colOf(w.lead),same=W.L[c.lv].u===W.L[lv].u,sm=!!T2.seats,w2=T2.arr[1],tie=sm&&w2&&w2.seats===w.seats;
+       const lab=sm?(tie?`empate ${w.seats}–${w2.seats}`:`${w.lead} ${w.seats||0} de ${T2.seats}`):`ganó ${w.lead}`;
+       const list=T2.arr.filter((x,j)=>j<2||(j<4&&(x.s>=.02||(sm&&x.seats>0))));
+       const rs=list.map((x,j)=>{const n=c.lv==='pres'?W.candOf(x.lead,c.y):(!same||sm)?null:(j===0?(W.winnerName(c.lv,c.y,id)||W.candName(c.lv,c.y,id,x.k)):W.candName(c.lv,c.y,id,x.k));
+         const big=j===0||(tie&&j===1),xc=W.colOf(x.lead);
+         return `<div class="tr${big?' big':''}${sm?' sm':''}"><i style="background:${W.swBg(x.lead)}"></i><span class="nm">${W.esc(n||(sm?x.lead:x.lab||x.lead))}${n?`<small>${W.esc(x.lab||x.lead)}</small>`:sm&&x.lab&&x.lab!==x.lead?`<small>y aliados</small>`:''}</span>${sm?`<span class="se" style="color:${big?cc0(xc):'#13242e'}">${x.seats||0}</span>`:''}<b style="${big&&!sm?`color:${cc0(xc)}`:''}">${pc(x.s)}%</b></div>`}).join('');
+       return `<div class="rc-ht"><div class="bd" style="background:${tie?'#5b6b73':cc};color:${tie?'#fff':ink(cc)}"><span>${c.y}${c.lv!==lv?' · '+SHORT[c.lv]:''}${same||c.lv==='pres'?'':' · prov.'} · ${W.esc(lab)}</span><button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>${rs}</div>`};
+     h+=`<div class="rc-cmp${nc?' has':''}" style="grid-template-columns:minmax(0,auto)${' 340px'.repeat(nc)}"><div class="cur">${nc?`<div class="yr">${y} · ${SHORT[lv]}${live&&!wait?' · contando':''}</div>`:''}${cur}</div>${cs.map(tile).join('')}</div>`;
    } else {
    h+=`<div class="rc-grid" style="grid-template-columns:minmax(400px,max-content)${SM?' 150px':''} 200px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0">${circN>1?`<span class="circ">${circN} circunscripciones · cifras sumadas</span>`:''}</div>${SM?`<div class="rc-hd">Escaños<small>de ${t.seats}</small></div>`:''}<div class="rc-hd">${y}${wait||nc?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos'+(cR?' contados':''):''}</small></div>`+
      cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${c.t.seats?c.t.seats+' escaños':fmt(c.t.tot)}</small>${c.t.seats?(()=>{const o=c.t.arr.filter(x=>x.seats>0&&!rows.some(a=>a.lead===x.lead));return o.length?`<span class="gw">${o.map(x=>`<span style="color:${lum(W.colOf(x.lead))>.55?'#13242e':W.colOf(x.lead)}">${W.esc(x.lead)} ${x.seats} esc.</span>`).join(' · ')}</span>`:''})():rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${lum(W.colOf(c.t.arr[0].lead))>.55?'#13242e':W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)} · ${pc(c.t.arr[0].s)}%</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
