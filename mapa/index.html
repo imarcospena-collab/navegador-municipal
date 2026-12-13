@@ -240,6 +240,28 @@ html.studio.rc-open .rail{display:none}
 #rcard .rc-ht .tr b{font:600 20px Barlow Semi Condensed,sans-serif;color:#13242e}#rcard .rc-ht .tr.big .nm{font-size:24px;font-weight:600}#rcard .rc-ht .tr.big b{font-size:26px}
 #rcard .rc-ht .se{font:700 24px Barlow Semi Condensed,sans-serif;text-align:right}#rcard .rc-oth.sm .r{grid-template-columns:16px 1fr 56px auto 110px}#rcard .rc-oth .se{font:700 26px Barlow Semi Condensed,sans-serif;text-align:right}
 #rcard .rc-rest{margin:-4px 0 10px;padding:8px 12px;border-left:5px solid #e8a100;background:#fff3b0;font:500 17px Barlow,sans-serif;color:#13242e;border-radius:0 6px 6px 0}#rcard .rc-rest b{font-weight:700}
+#rcard .kw{display:grid;background:#fff;border-top:1px solid #dde1e6}
+#rcard .kh0{display:flex;align-items:center;padding:10px 24px;background:#f3f5f7}
+#rcard .kst{font:600 18px Barlow Semi Condensed,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:6px;background:#dfe3e9;color:#3e4a59;white-space:nowrap}
+#rcard .kst.ren{background:#f6e7b0;color:#5a4300}#rcard .kst.on{background:#13242e;color:#fff}#rcard .kst.fin{background:#0e1b2c;color:#fff}#rcard .kst.sin{color:#6b7682}
+#rcard .kh{position:relative;text-align:center;padding:8px 30px;border-left:1px solid #dde1e6;background:#fff;display:flex;flex-direction:column;justify-content:center}
+#rcard .kh b{text-transform:uppercase;font:600 32px Barlow Semi Condensed,sans-serif;color:#13242e;line-height:1.05;white-space:nowrap}#rcard .kh span{font:500 17px Barlow,sans-serif;color:#5b6b73}
+#rcard .kl{display:grid;grid-template-columns:120px minmax(0,1fr) 200px;align-items:center;min-height:120px;border-left:10px solid transparent;border-bottom:1px solid #e6eaed;color:#13242e;background:#fff}
+#rcard .kl.fl{border-left:0;padding-left:10px;border-bottom-color:#ffffff33}
+#rcard .kl .rc-badge{width:76px;height:76px;font-size:22px;margin-left:20px}
+#rcard .kl .nm{min-width:0;padding-right:16px}
+#rcard .kl .kt{font:500 20px Barlow Semi Condensed,sans-serif;text-transform:uppercase;letter-spacing:.03em;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcard .kl .kn{font:600 46px Barlow Semi Condensed,sans-serif;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcard .kl .pc{align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#rcard .kl .pc b{font:600 56px Barlow Semi Condensed,sans-serif;line-height:1}#rcard .kl .pc b sup{font-size:24px}
+#rcard .kl .pc span{font:500 19px Barlow,sans-serif;margin:6px 24px 0;padding-top:5px;border-top:2px solid currentColor;opacity:.85}
+#rcard .kl.g{color:#7a8590;background:#f7f8f9}#rcard .kl.g .pc span{font-size:15px}
+#rcard .kl .ck{display:inline-block;margin-top:8px;font:600 15px Barlow Semi Condensed,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#13242e;border-radius:999px;padding:3px 10px}
+#rcard .kc{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-left:1px solid #dde1e6;border-bottom:1px solid #e6eaed;padding:6px 12px;min-width:0;background:#fff}
+#rcard .kc .n{font:600 20px Barlow Semi Condensed,sans-serif;text-transform:uppercase;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcard .kc b{font:600 42px Barlow Semi Condensed,sans-serif;line-height:1.05}#rcard .kc b sup{font-size:20px}
+#rcard .kc span{font:500 17px Barlow,sans-serif;border-top:2px solid currentColor;padding-top:3px;margin-top:3px;opacity:.85}
+#rcard .kc.x{color:#9aa3ad;font:500 17px Barlow,sans-serif}
 #rcard .rc-st{display:flex;align-items:center;gap:16px;padding:16px 24px;min-width:560px;box-sizing:border-box;background:#dfe3e9;color:#13242e}
 #rcard .rc-st .dot{width:14px;height:14px;border-radius:50%;background:#d8197a;flex:none}
 #rcard .rc-st .k{font:600 16px Barlow Semi Condensed,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4b5868}
@@ -1217,7 +1239,7 @@ $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 $('umbral').value=String(UMB);if($('umbral').value!==String(UMB)){UMB=0;$('umbral').value='0'}
 $('umbral').onchange=e=>{UMB=+e.target.value;try{localStorage.setItem('rd-wall-umbral',String(UMB))}catch(_){}all();window.__wall&&window.__wall.onUpdate&&window.__wall.onUpdate()};
 
-window.__wall={restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,winnerName:(lv,y,id)=>winnerName(lv,y,id),candName:(lv,y,id,k)=>candName(lv,y,id,k),congress:y=>congress(y),congHTML:(C,n)=>congHTML(C,n),prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={lines,restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,winnerName:(lv,y,id)=>winnerName(lv,y,id),candName:(lv,y,id,k)=>candName(lv,y,id,k),congress:y=>congress(y),congHTML:(C,n)=>congHTML(C,n),prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson','circs.geojson'].map(f=>fetch(f).then(r=>r.json()).catch(()=>null))).then(([m,p,j,x,c,fi,ds,cg])=>{FICHA=fi;DMSHP=ds;CIRCG=cg||{features:[]};for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -1343,37 +1365,36 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
      const g=!SM&&t.arr.length>1?t.arr[0].s-t.arr[1].s:null;
      restLine=`${g!=null?`Diferencia 1.º–2.º: <b>${(g*100).toFixed(1)} pts${g<.02?` (${fmt(t.arr[0].v-t.arr[1].v)} votos)`:''}</b> · `:''}Por contar: <b>${col}</b>${q.R?` (≈${fmt(Math.round(q.R/100)*100)} votos est.)`:''}`}}
    if(allC.length>1)h+=`<div class="rc-circ"><button data-c="" aria-pressed="${!circSel}">Toda la ${lv==='reg'?'demarcación':'provincia'}</button>${allC.map(c=>`<button data-c="${W.esc(c)}" aria-pressed="${c===circSel}">${W.esc(/^\d+$/.test(c)?'C'+c:c.replace(/^.*·\s*/,''))}</button>`).join('')}</div>`;
-   if(t){/* Comparación lado a lado: la elección actual completa a la izquierda; cada año añadido es una ficha con banda de color arriba y una fila por candidatura (escaños y % en los niveles de escaños). */
-     const a=t.arr[0],col=W.colOf(a.lead),fg=ink(col),live=y==='2028',cc0=c=>lum(c)>.55?'#13242e':c;
+   if(t){/* Estilo «muro»: filas por candidatura (iguales) y la historia en columnas alineadas por partido.
+       En 2028 sin proyectar las filas van en blanco con borde de color; con «Proyectar», cómputo final o años cerrados, se llenan de color. */
+     const live=y==='2028',L28c=L28&&(live||wait),mk28=L28c&&!wait&&!!pT&&MARKS.has(lv+':'+id),fin28=L28c&&!wait&&r&&(r.final||pct>=100);
+     const called=!L28c||mk28||fin28,blank=wait||nod,E=W.esc;
+     const st=L28c?(blank?'sin':fin28?'fin':mk28?'on':(pct<10||(r&&r.proj&&!r.has))?'tem':((r&&r.proj&&r.conf!=null&&r.conf<.85)||(!SM&&t.arr[1]&&t.arr[0].s-t.arr[1].s<.02))?'ren':'cur'):'closed';
+     const A0=mk28?pT.arr[0]:t.arr[0];
+     const chip={sin:['Sin datos','sin'],tem:['Muy temprano · pocos colegios',''],cur:['Conteo en curso',''],ren:['Reñido','ren'],on:['Tendencia consolidada · '+A0.lead,'on'],fin:['Cómputo final JCE · ganó '+A0.lead,'fin'],closed:[(SM?'Más escaños: ':'Ganó ')+A0.lead,'on']}[st];
      const nm=(L2,yy,k,x,uid)=>L2==='pres'?W.candOf(k,yy):(x&&W.candName?W.candName(L2,yy,uid,x.k):null);
-     const who=SM?null:(W.winnerName(lv,y,id)||nm(lv,y,a.lead,a,id)),diff=t.arr[1]?a.v-t.arr[1].v:null;
-     const kick=live?(pT&&MARKS.has(lv+':'+id)?'Tendencia consolidada':(SM?'Más escaños':'Por delante')):SM?(wait?`Más escaños en ${y}`:'Más escaños'):wait?`Ganó en ${y}`:'Ganó';
-     const L28c=L28&&(live||wait),mk28=L28c&&!wait&&!!pT&&MARKS.has(lv+':'+id),fin28=L28c&&!wait&&r&&(r.final||pct>=100);
-     let cur;if(L28c){const st=(wait||nod)?'sin':fin28?'fin':mk28?'on':(pct<10||(r&&r.proj&&!r.has))?'tem':((r&&r.proj&&r.conf!=null&&r.conf<.85)||(!SM&&t.arr[1]&&t.arr[0].s-t.arr[1].s<.02))?'ren':'cur';
-       const A=mk28?pT.arr[0]:a,ac=W.colOf(A.lead);
-       const band=st==='sin'?`<div class="rc-st sin"><span class="dot"></span><div><div class="n">Sin datos</div></div></div>`
-        :st==='tem'?`<div class="rc-st"><span class="dot"></span><div><div class="k">Muy temprano</div><div class="n">Pocos colegios contados</div></div></div>`
-        :st==='ren'?`<div class="rc-st ren"><span class="dot"></span><div><div class="n">Reñido</div></div></div>`
-        :st==='cur'?`<div class="rc-st"><span class="dot"></span><div><div class="n">Conteo en curso</div></div></div>`
-        :`<div class="rc-st ${st}" style="${st==='on'?`background:${ac};color:${ink(ac)}`:''}"><span class="rc-badge" style="background:${W.swBg(A.lead)};color:${st==='on'?ink(ac):'#fff'}">${W.esc(A.lead)}</span><div><div class="k">${st==='on'?'Tendencia consolidada · proyección propia':'Cómputo final JCE · 100% de colegios'}</div><div class="n">${st==='fin'?'Ganó ':''}${W.esc(A.lab||A.lead)}</div></div></div>`;
-       const list=t.arr.filter((x,i)=>i<2||(i<5&&(x.s>=.02||(SM&&x.seats>0))));
-       cur=band+`<div class="rc-oth eq${SM?' sm':''}">${list.map(x=>{const n2=SM||wait||nod?null:nm(lv,y,x.lead,x,id);return `<div class="r"><i style="background:${W.swBg(x.lead)}"></i><span class="l">${W.esc(n2||x.lab||x.lead)}${n2?` <small>${W.esc(x.lab||x.lead)}</small>`:''}</span>${SM?`<span class="se">${wait||nod?'—':x.seats||0}</span>`:''}<b>${wait||nod?'—':pc(x.s)+'%'}</b><span class="v">${wait||nod?'—':fmt(x.v)}</span></div>`}).join('')}</div>`+
-        `<div class="rc-cl">${wait||nod?'Esperando el primer boletín de la JCE':fin28?`${!SM&&t.arr[1]?`Diferencia 1.º–2.º: <b>${((t.arr[0].s-t.arr[1].s)*100).toFixed(1)} pts (${fmt(t.arr[0].v-t.arr[1].v)} votos)</b> · `:''}boletín final de la JCE`:st==='tem'?`${restLine?restLine+' · ':''}los primeros colegios no suelen representar a toda la demarcación`:restLine||'Conteo en curso'}</div>`;
-     } else {
-     cur=`<div class="rc-rib" style="background:linear-gradient(90deg,${dark(col,.8)} 0%,${col} 55%);color:${fg}"><span class="rc-badge" style="background:${W.swBg(a.lead)};color:${fg}">${W.esc(a.lead)}</span>
-       <div class="who"><div class="k">${W.esc(kick)}${who?` · ${W.esc(a.lab||a.lead)}`:''}</div><div class="n">${W.esc(who||a.lab||a.lead)}</div></div>
-       <div class="pc">${SM?`<b>${a.seats||0}<sup> esc.</sup></b><span>${pc(a.s)}% · ${fmt(a.v)} votos</span>`:`<b>${pc(a.s)}<sup>%</sup></b><span>${fmt(a.v)} votos${diff!=null?` · +${fmt(diff)}`:''}</span>`}</div></div>`;
-     }
-     const oth=L28c?[]:SM?t.arr.slice(1).filter((x,i)=>x.seats>0||i<1||(i<4&&x.s>=.02)).slice(0,6):t.arr.slice(1).filter((x,i)=>i<1||(i<4&&x.s>=.02));
-     if(oth.length)cur+=`<div class="rc-oth${SM?' sm':''}">${oth.map(x=>{const n2=SM?null:nm(lv,y,x.lead,x,id);return `<div class="r"><i style="background:${W.swBg(x.lead)}"></i><span class="l">${W.esc(n2||x.lab||x.lead)}${n2?` <small>${W.esc(x.lab||x.lead)}</small>`:''}</span>${SM?`<span class="se">${x.seats||0}</span>`:''}<b>${pc(x.s)}%</b><span class="v">${fmt(x.v)}</span></div>`}).join('')}</div>`;
-     const tile=(c,i)=>{const T2=c.t,w=T2.arr[0],cc=W.colOf(w.lead),same=W.L[c.lv].u===W.L[lv].u,sm=!!T2.seats,w2=T2.arr[1],tie=sm&&w2&&w2.seats===w.seats;
-       const lab=sm?(tie?`empate ${w.seats}–${w2.seats}`:`${w.lead} ${w.seats||0} de ${T2.seats}`):`ganó ${w.lead}`;
-       const list=T2.arr.filter((x,j)=>j<2||(j<4&&(x.s>=.02||(sm&&x.seats>0))));
-       const rs=list.map((x,j)=>{const n=c.lv==='pres'?W.candOf(x.lead,c.y):(!same||sm)?null:(j===0?(W.winnerName(c.lv,c.y,id)||W.candName(c.lv,c.y,id,x.k)):W.candName(c.lv,c.y,id,x.k));
-         const big=j===0||(tie&&j===1),xc=W.colOf(x.lead);
-         return `<div class="tr${big?' big':''}${sm?' sm':''}"><i style="background:${W.swBg(x.lead)}"></i><span class="nm">${W.esc(n||(sm?x.lead:x.lab||x.lead))}${n?`<small>${W.esc(x.lab||x.lead)}</small>`:sm&&x.lab&&x.lab!==x.lead?`<small>y aliados</small>`:''}</span>${sm?`<span class="se" style="color:${big?cc0(xc):'#13242e'}">${x.seats||0}</span>`:''}<b style="${big&&!sm?`color:${cc0(xc)}`:''}">${pc(x.s)}%</b></div>`}).join('');
-       return `<div class="rc-ht"><div class="bd" style="background:${tie?'#5b6b73':cc};color:${tie?'#fff':ink(cc)}"><span>${c.y}${c.lv!==lv?' · '+SHORT[c.lv]:''}${same||c.lv==='pres'?'':' · prov.'} · ${W.esc(lab)}</span>${c.auto?'':`<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button>`}</div>${rs}</div>`};
-     h+=`<div class="rc-cmp${nc?' has':''}" style="grid-template-columns:minmax(0,auto)${' 340px'.repeat(nc)}"><div class="cur">${nc?`<div class="yr">${L28c?y0:y}${cs.some(c=>c.lv!==lv)?' · '+RACE[lv]:''}</div>`:''}${cur}</div>${cs.map(tile).join('')}</div>`;
+     const list=t.arr.filter((x,i)=>i<2||(i<5&&(x.s>=.02||(SM&&x.seats>0))));
+     const extra=[];cs.forEach(c=>c.t.arr.forEach((x,j)=>{if((j<2||x.s>=.1)&&!list.some(a=>a.lead===x.lead)&&!extra.some(e=>e.lead===x.lead)){const own=t.arr.find(a=>a.lead===x.lead);extra.push(own||{lead:x.lead,k:x.k,lab:x.lab,ghost:1})}}));
+     const rowsK=[...list,...extra.slice(0,3)];
+     const tail=x=>x.lab&&x.lab!==x.lead?x.lab.replace(new RegExp('^'+x.lead.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),''):'';
+     const hcell=(c,i)=>{const T2=c.t,same=W.L[c.lv].u===W.L[lv].u;return `<div class="kh"><b>${c.y} · ${SHORT[c.lv]}</b><span>${T2.seats?T2.seats+' escaños':fmt(T2.tot)+' votos'}${same||c.lv==='pres'?'':' · prov.'}</span>${c.auto?'':`<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button>`}</div>`};
+     const hc=(c,x)=>{const T2=c.t,sm=!!T2.seats,m=T2.arr.find(a=>a.lead===x.lead);
+       if(!m){const ls=T2.rec?W.lines(T2.rec):[],ln=ls.find(l=>l.party===x.lead&&l.bloc);let host=ln&&T2.arr.find(a=>a.k===ln.bloc);
+         if(!host&&W.candName&&c.lv!=='pres'){const cn=W.candName(c.lv,c.y,id,x.lead);if(cn)host=T2.arr.find(a=>a.lead!==x.lead&&W.candName(c.lv,c.y,id,a.k)===cn)}
+         return `<div class="kc x">${host?`dentro de ${E(host.lab||host.lead)}`:'No compitió'}</div>`}
+       const won=T2.arr[0]===m,col=W.colOf(m.lead),same=W.L[c.lv].u===W.L[lv].u;
+       const n=c.lv==='pres'?W.candOf(m.lead,c.y):(!same||sm)?null:(won?(W.winnerName(c.lv,c.y,id)||W.candName(c.lv,c.y,id,m.k)):W.candName(c.lv,c.y,id,m.k));
+       return `<div class="kc${won?' w':''}" style="${won?`background:${col};color:${ink(col)}`:`color:${lum(col)>.55?'#13242e':col}`}"><div class="n">${E(n||m.lab||m.lead)}</div><b>${sm?(m.seats||0)+'<sup> esc.</sup>':pc(m.s)+'<sup>%</sup>'}</b><span>${sm?pc(m.s)+'% · ':''}${fmt(m.v)}</span></div>`};
+     const lc=x=>{const col=W.colOf(x.lead);
+       if(x.ghost)return `<div class="kl g"><span class="rc-badge" style="background:#c9d0d9;color:#46545c">${E(x.lead)}</span><div class="nm"><div class="kt">${E(tail(x))}</div><div class="kn">${E(x.lead)}</div></div><div class="pc"><b>—</b><span>${L28c?'sin votos en 2028':'no compitió'}</span></div></div>`;
+       const n2=SM||blank?null:lv==='pres'?W.candOf(x.lead,y):L28c?null:(x===t.arr[0]?(W.winnerName(lv,y,id)||nm(lv,y,x.lead,x,id)):nm(lv,y,x.lead,x,id));
+       const top=n2?(x.lab||x.lead):tail(x),big=n2||x.lead,fill=called;
+       return `<div class="kl${fill?' fl':''}" style="${fill?`background:linear-gradient(90deg,${dark(col,.8)},${col} 60%);color:${ink(col)}`:`border-left-color:${col}`}"><span class="rc-badge" style="background:${W.swBg(x.lead)};color:${ink(col)}">${E(x.lead)}</span><div class="nm"><div class="kt">${E(top)}</div><div class="kn">${E(big)}</div>${mk28&&x.lead===A0.lead?'<span class="ck">✓ Tendencia consolidada</span>':''}</div><div class="pc"${fill?' style="background:#0002"':''}>${SM?`<b>${blank?'—':(x.seats||0)}<sup> esc.</sup></b><span>${blank?'—':pc(x.s)+'% · '+fmt(x.v)}</span>`:`<b>${blank?'—':pc(x.s)+'<sup>%</sup>'}</b><span>${blank?'—':fmt(x.v)}</span>`}</div></div>`};
+     let g=`<div class="kw" style="grid-template-columns:minmax(560px,auto)${' 250px'.repeat(nc)}"><div class="kh0"><span class="kst ${chip[1]}">${E(chip[0])}</span></div>${cs.map(hcell).join('')}`;
+     rowsK.forEach(x=>{g+=lc(x)+cs.map(c=>hc(c,x)).join('')});g+='</div>';
+     const d12=!SM&&t.arr[1]?`Diferencia 1.º–2.º: <b>${((t.arr[0].s-t.arr[1].s)*100).toFixed(1)} pts${!L28c||fin28||t.arr[0].s-t.arr[1].s<.02?` (${fmt(t.arr[0].v-t.arr[1].v)} votos)`:''}</b>`:'';
+     const foot=L28c?(blank?'Esperando el primer boletín de la JCE':fin28?`${d12?d12+' · ':''}boletín final de la JCE`:st==='tem'?`${restLine?restLine+' · ':''}los primeros colegios no suelen representar a toda la demarcación`:restLine||'Conteo en curso'):d12;
+     h+=g+(foot?`<div class="rc-cl">${foot}</div>`:'');
    } else {
    h+=`<div class="rc-grid" style="grid-template-columns:minmax(400px,max-content)${SM?' 150px':''} 200px${' 190px'.repeat(nc)}"><div class="rc-hd" style="border-left:0">${circN>1?`<span class="circ">${circN} circunscripciones · cifras sumadas</span>`:''}</div>${SM?`<div class="rc-hd">Escaños<small>de ${t.seats}</small></div>`:''}<div class="rc-hd">${y}${wait||nc?' · '+SHORT[lv]:''}<small>${t?fmt(t.tot)+' votos'+(cR?' contados':''):''}</small></div>`+
      cs.map((c,i)=>`<div class="rc-hd rc-w">${c.y} · ${SHORT[c.lv]}<small>${c.t.seats?c.t.seats+' escaños':fmt(c.t.tot)}</small>${c.t.seats?(()=>{const o=c.t.arr.filter(x=>x.seats>0&&!rows.some(a=>a.lead===x.lead));return o.length?`<span class="gw">${o.map(x=>`<span style="color:${lum(W.colOf(x.lead))>.55?'#13242e':W.colOf(x.lead)}">${W.esc(x.lead)} ${x.seats} esc.</span>`).join(' · ')}</span>`:''})():rows.some(a=>a.lead===c.t.arr[0].lead)?'':`<span class="gw" style="color:${lum(W.colOf(c.t.arr[0].lead))>.55?'#13242e':W.colOf(c.t.arr[0].lead)}">Ganó ${W.esc(c.t.arr[0].lead)} · ${pc(c.t.arr[0].s)}%</span>`}<button class="rc-wx" data-i="${i}" aria-label="Quitar ${c.y}">×</button></div>`).join('');
