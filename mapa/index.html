@@ -254,6 +254,22 @@ html.studio #presbar.on{display:block}
 #presbar .sv{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;text-transform:uppercase}
 #presbar .sv b{padding:3px 10px;border-radius:6px;color:#13242e}
 #presbar .nt{margin-top:6px;font:500 14px Barlow,sans-serif;color:#9fb3bc}
+#congbar{display:none;position:absolute;right:20px;top:16px;z-index:5;width:640px;background:#0f1d25eb;border:1px solid #2b4350;border-radius:16px;padding:14px 18px;color:#eef2f4}
+html.studio:not(.rc-open) #congbar.on{display:block}
+.cg{font-family:Oswald,sans-serif;--cgbg:light-dark(#f4f6f7,#16262f);--cgmut:light-dark(#5b6b73,#9fb3bc);--cgtr:light-dark(#dfe4e7,#2b4350);margin:4px 0 14px}
+#congbar .cg{--cgbg:#16262f;--cgmut:#9fb3bc;--cgtr:#2b4350;margin:0}
+.cg .hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.cg .hd small{font:500 13px Barlow,sans-serif;letter-spacing:.06em;color:var(--cgmut);text-transform:uppercase}
+.cg .hd b{font-size:25px;font-weight:600;text-transform:uppercase;line-height:1.1}.cg .hd b.pv{font-weight:500}
+.cg .ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+.cg .tl{background:var(--cgbg);border-radius:8px;padding:10px 12px 12px;border-top:5px solid var(--c)}
+.cg .tl .k{font:500 13px Barlow,sans-serif;letter-spacing:.06em;color:var(--cgmut);text-transform:uppercase}
+.cg .tl .n{font-size:30px;font-weight:600;line-height:1.15}.cg .tl .n{white-space:nowrap}.cg .tl .n span{font-size:16px;font-weight:500;color:var(--cgmut)}
+.cg .pl{display:inline-block;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:600;text-transform:uppercase;border:2px solid var(--c);margin:2px 0 8px}
+.cg .br{position:relative;height:14px;border-radius:3px;background:var(--cgtr);display:flex;overflow:visible}.cg .br i{display:block;height:100%}
+.cg .br em{position:absolute;top:-4px;bottom:-4px;width:2px;background:currentColor}.cg .br em.t{background:#e6b800}
+.cg .ax{position:relative;height:16px;font:500 12px Barlow,sans-serif;color:var(--cgmut)}.cg .ax span{position:absolute;transform:translateX(-50%);top:3px;white-space:nowrap}
+.cg .sb{font:500 14px Barlow,sans-serif;color:var(--cgmut);margin-top:6px;line-height:1.35}
+.cg .ft{font:500 13px Barlow,sans-serif;color:var(--cgmut);margin-top:8px}
 #senbar{display:none;position:absolute;right:20px;top:16px;z-index:5;background:#0f1d25e6;border:1px solid #2b4350;border-radius:14px;padding:10px 14px 12px;font-family:Oswald,sans-serif;color:#eef2f4}
 html.studio.rc-open #senbar.on{display:block}
 #senbar .t{display:flex;gap:12px;align-items:baseline;font-size:18px;font-weight:600;text-transform:uppercase;margin-bottom:6px}
@@ -345,7 +361,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
     <div class="tip" id="tip"></div>
     <div id="rcard" role="region" aria-label="Tarjeta de la carrera"></div>
     <div id="rtick" role="toolbar" aria-label="Carreras"></div>
-    <div id="senbar" aria-label="Mayoría en el Senado"></div>
+    <div id="senbar" aria-label="Mayoría en el Senado"></div><div id="congbar" aria-label="Control del Congreso"></div>
     <div id="presbar" aria-label="Presidencial: votos y estimación nacional"></div>
     <div id="svbar" aria-label="Seguimiento de la segunda vuelta"></div>
     <canvas id="tele" aria-hidden="true"></canvas>
@@ -883,6 +899,38 @@ function chamber(lv,y){const t={},add=(f,n)=>t[f]=(t[f]||0)+n;
   for(const c of C){const d=dh(c.agr,c.seats);for(const s in d.seats)if(d.seats[s])add(s,d.seats[s])}
   if(y!=='2028'){(CONG[y].extFixed||[]).forEach(([s,n])=>add(s,n));CONG[y].nac.forEach(([s,n])=>add(s,n))}
   return t}
+/* «Control del Congreso»: estado de cada cámara (sin mayoría · mayoría · dos tercios) y un titular para las dos.
+   Años cerrados: firme. En 2028 solo es firme si lo ya decidido (demarcaciones al 100%) fija el estado pase lo que pase con el resto;
+   si no, el texto dice «camino a…» / «con lo contado» y el sello va sin relleno. Nunca declara ganadores antes de tiempo. */
+const chN=(lv,y)=>lv==='sen'?32:(y==='2028'?170:190);
+function chamberState(lv,y){if(y!=='2028'&&!L[lv].ys.includes(y))return null;if(y==='2028'&&lv==='dip'&&!Object.keys(LIVE.dip).length)return null;
+  const N=chN(lv,y),t=chamber(lv,y),parts=Object.entries(t).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),A=parts.reduce((a,p)=>a+p[1],0);if(!A)return null;
+  const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),block=N-two+1,[lf,ln]=parts[0],cat=n=>n>=two?'dos':n>=maj?'may':'sin',st=cat(ln);let firm=true;
+  if(y==='2028'){const dec={};let dN=0;
+    if(lv==='sen'){for(const id of allIds()){const r=rec('sen',y,id),T=tally(r);if(T&&T.win&&r.pct>=100){dec[T.win.lead]=(dec[T.win.lead]||0)+1;dN++}}}
+    else for(const c of Object.values(LIVE.dip)){if(c.pct>=100){const d=dh(c.agr,c.seats);for(const k in d.seats)if(d.seats[k]){dec[k]=(dec[k]||0)+d.seats[k];dN+=d.seats[k]}}}
+    const und=Math.max(0,N-dN),lo=dec[lf]||0;firm=cat(lo)===st&&cat(lo+und)===st;if(firm&&st==='sin')firm=parts.every(([k])=>(dec[k]||0)+und<maj)}
+  return {lv,y,N,parts,lf,ln,maj,two,block,st,opp:A-ln,un:Math.max(0,N-A),firm}}
+function congress(y){const s=chamberState('sen',y),d=chamberState('dip',y);if(!s&&!d)return null;
+  const firm=(!s||s.firm)&&(!d||d.firm),mj=x=>x&&x.st!=='sin'?x.lf:null,a=mj(s),b=mj(d);let head;
+  if(s&&d){if(a&&a===b)head=firm?`${a} controla las dos cámaras`+(s.st==='dos'&&d.st==='dos'?', con dos tercios':''):`${a} por delante en las dos cámaras`;
+    else if(a&&b)head=firm?`Congreso dividido: Senado ${a}, Cámara ${b}`:`Congreso dividido: Senado ${a}, Cámara ${b}`;
+    else if(a||b){const p=a||b;head=firm?`${p} controla ${a?'el Senado':'la Cámara'}; ${a?'la Cámara':'el Senado'}, sin mayoría`:`${p} por delante en ${a?'el Senado':'la Cámara'}; ${a?'la Cámara':'el Senado'}, sin mayoría`}
+    else head=firm?'Ningún partido controla el Congreso':'Nadie llega a la mayoría en el Congreso'}
+  else{const x=s||d;head=(x.lv==='sen'?'Senado: ':'Cámara: ')+chLabel(x)}
+  return {s,d,firm,head,y}}
+function chLabel(x){if(x.firm)return x.st==='dos'?`dos tercios ${x.lf}`:x.st==='may'?`mayoría ${x.lf}`:'sin mayoría';
+  return x.st==='dos'?`${x.lf}, camino a los dos tercios`:x.st==='may'?`${x.lf}, camino a la mayoría`:'nadie llega a la mayoría'}
+function congHTML(C,note){if(!C)return '';const tile=x=>{const c=x.st==='sin'?'#7d8b93':colOf(x.lf),lab=chLabel(x),fill=x.firm&&x.st!=='sin';
+    const sub=x.st==='dos'?`Tiene los dos tercios de esta cámara (${x.two}).`:x.st==='may'?(x.opp>=x.block?`La oposición junta (${x.opp}) bloquea los dos tercios.`:`Le faltan ${x.two-x.ln} para los dos tercios (${x.two}).`):`${esc(x.lf)} necesita ${x.maj-x.ln} más para la mayoría (${x.maj}).`;
+    return `<div class="tl" style="--c:${c}"><div class="k">${x.lv==='sen'?'Senado':'Diputados'} · ${x.N}</div><div class="n">${esc(x.lf)} ${x.ln} <span>de ${x.N}</span></div>
+      <span class="pl" style="${fill?`background:${c};color:${lumH(c)>.55?'#13242e':'#fff'}`:`color:${x.st==='sin'?'inherit':c}`}">${esc(lab)}</span>
+      <div class="br">${x.parts.map(([k,n])=>`<i style="width:${n/x.N*100}%;background:${colOf(k)}"></i>`).join('')}<em style="left:${x.maj/x.N*100}%"></em><em class="t" style="left:${x.two/x.N*100}%"></em></div>
+      <div class="ax"><span style="left:${x.maj/x.N*100}%;transform:translateX(calc(-100% - 4px))">mayoría ${x.maj}</span><span style="left:${x.two/x.N*100}%;transform:translateX(4px);color:#c99a00">⅔ ${x.two}</span></div>
+      <div class="sb">${sub}${x.un?` ${x.un} escaños por asignar.`:''}</div></div>`};
+  return `<div class="cg"><div class="hd"><small>Control del Congreso · ${C.y}${note||''}</small><b class="${C.firm?'':'pv'}">${esc(C.head)}</b></div><div class="ts">${[C.s,C.d].filter(Boolean).map(tile).join('')}</div>
+    <div class="ft">${C.firm?(C.y==='2028'?'Lo decidido ya fija el resultado. ':'Resultados oficiales de la JCE. '):'Con lo contado: puede cambiar. Análisis propio, no oficial. '}Senado por el partido que más votos aportó al ganador; diputados por agrupación.</div></div>`}
+const lumH=hx=>{hx=(hx||'#888').replace('#','');const c=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)/255);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 function nationalVotes(lv,y){const c={},al={};let tot=0;for(const id of allIds()){const T=tally(rec(lv,y,id));if(!T)continue;for(const a of T.arr){c[a.lead]=(c[a.lead]||0)+a.v;tot+=a.v}}
   return {arr:Object.entries(c).map(([k,v])=>({k,lead:k,lab:k,v,s:v/tot})).sort((a,b)=>b.v-a.v),tot}}
 
@@ -936,7 +984,7 @@ function natBlock(lv,y){if(y===ESCY)return escCtl(lv)+`<div id="escres">${escRes
 function natBlock0(lv,y){
   if(lv==='dir')return natBlockSafe('dir');
   if(lv==='sen'||lv==='dip'){const t=chamber(lv,y),fs=Object.keys(t).sort((a,b)=>t[b]-t[a]),N0=fs.reduce((a,f)=>a+t[f],0),N=lv==='sen'?32:(y==='2028'?170:190),parts=fs.map(f=>[f,t[f]]);
-    let h=thresholds(parts,N,lv)+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto del borrador de Resolución 00-2026 de la JCE: un escaño por cada 46,087 electores del padrón de 2024, mínimo 2 por provincia; Puerto Plata pasa a una sola circunscripción), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
+    const CG=y!==ESCY?congress(y):null;let h=(CG?congHTML(CG):thresholds(parts,N,lv))+classroom(parts,N,L[lv].n)+`<div>${fs.map(f=>`<span class="chip"><span class="sw" style="background:${swBg(f)}"></span>${esc(f)} ${t[f]}</span>`).join('')}${N0<N?`<span class="chip">Sin asignar ${N-N0}</span>`:''}</div><p class="note">${lv==='dip'&&y!=='2028'?'Incluye 7 diputados del exterior y 5 nacionales. ':''}${lv==='dip'&&y==='2028'?'En 2028 la Cámara tendrá 170 escaños: 158 territoriales (reparto del borrador de Resolución 00-2026 de la JCE: un escaño por cada 46,087 electores del padrón de 2024, mínimo 2 por provincia; Puerto Plata pasa a una sola circunscripción), 7 del exterior y 5 nacionales, aún sin asignar. ':''}Los dos tercios hacen falta, entre otras cosas, para aprobar o modificar leyes orgánicas (dos tercios de los presentes en ambas cámaras) y para las decisiones de la Asamblea Nacional Revisora que reforma la Constitución. Aquí se cuentan sobre el total de miembros. ${lv==='dip'?'Diputados contados por agrupación (partido y aliados), como los reporta la JCE.':'Senado contado por el partido que más votos aportó a la candidatura ganadora.'}</p>`;
     if(lv==='dip'){const C=y==='2028'?Object.values(LIVE.dip):CONG[y].circs;const J=C.map(c=>({c,r:dh(c.agr,c.seats)})).filter(x=>x.r.flip).sort((a,b)=>a.r.flip.n-b.r.flip.n).slice(0,8);
       h+=`<h3>Escaños en juego</h3><ul class="jl">${J.map(({c,r})=>`<li><b>${esc(c.id)}</b>: último escaño ${esc(r.last.s)}; ${esc(r.flip.s)} necesita <b>+${fmt(r.flip.n)}</b> votos</li>`).join('')}</ul>`}
     return h}
@@ -1108,7 +1156,7 @@ $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 $('umbral').value=String(UMB);if($('umbral').value!==String(UMB)){UMB=0;$('umbral').value='0'}
 $('umbral').onchange=e=>{UMB=+e.target.value;try{localStorage.setItem('rd-wall-umbral',String(UMB))}catch(_){}all();window.__wall&&window.__wall.onUpdate&&window.__wall.onUpdate()};
 
-window.__wall={restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,congress:y=>congress(y),congHTML:(C,n)=>congHTML(C,n),prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson','circs.geojson'].map(f=>fetch(f).then(r=>r.json()).catch(()=>null))).then(([m,p,j,x,c,fi,ds,cg])=>{FICHA=fi;DMSHP=ds;CIRCG=cg||{features:[]};for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -1299,7 +1347,10 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    el.innerHTML=h;requestAnimationFrame(()=>{const pb=$('presbar');el.style.top=(pb&&pb.classList.contains('on')&&pb.offsetHeight)?(pb.offsetTop+pb.offsetHeight+12)+'px':''})}
  {const a=$('pvv'),b=$('pvs');if(a)a.onclick=()=>{PV.v=!PV.v;pvSave();presbar()};if(b)b.onclick=()=>{PV.s=!PV.s;pvSave();presbar()};
   document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(!root.classList.contains('pres28'))return;if(e.key==='v'||e.key==='V'){PV.v=!PV.v;pvSave();presbar()}else if(e.key==='2'){PV.s=!PV.s;pvSave();presbar()}})}
- function sync(){placeNav();render();ticker();senbar();presbar()}
+ function congbar(){const el=$('congbar');if(!el)return;const S=W.S,on=root.classList.contains('studio')&&(S.lv==='sen'||S.lv==='dip')&&!W.lockY(S.lv);let C=on?W.congress(S.year):null,note='';
+   if(on&&!C&&S.year==='2028'){C=W.congress(W.prevYear('dip'));note=' · último resultado'}
+   el.classList.toggle('on',!!C);if(C)el.innerHTML=W.congHTML(C,note)}
+ function sync(){placeNav();render();ticker();senbar();presbar();congbar()}
  W.onUpdate=sync;
  const tb=document.querySelector('.topbar');new ResizeObserver(()=>{root.style.setProperty('--tb',tb.offsetHeight+'px')}).observe(tb);
  let wasS=null;new MutationObserver(()=>{const s=root.classList.contains('studio');if(s!==wasS){wasS=s;sync()}}).observe(root,{attributes:true,attributeFilter:['class']});
