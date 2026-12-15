@@ -824,7 +824,7 @@ function buildDots(){DOTS=[];if(S.mode!=='dots'||!isSeatLv(S.lv)){gdot.selectAll
     for(const G of groups){const t=G.t;if(!t||!t.arr)continue;const seats=[];for(const a of t.arr.slice().sort((a,b)=>(b.seats||0)-(a.seats||0)||b.v-a.v))for(let i=0;i<(a.seats||0);i++)seats.push(a.lead);if(!seats.length)continue;
       const c=G.at;if(!c||!isFinite(c[0]))continue;const n=seats.length,cols=Math.ceil(Math.sqrt(n*1.15)),rows=Math.ceil(n/cols);
       seats.forEach((p,i)=>{const row=Math.floor(i/cols),inRow=Math.min(cols,n-row*cols),col=i%cols;DOTS.push({id,key:G.key,p,cx:c[0],cy:c[1],dx:col-(inRow-1)/2,dy:row-(rows-1)/2,cols,rows,gh,sel:id===S.sel})})}}
-  const s=gdot.selectAll('circle').data(DOTS);s.exit().remove();s.enter().append('circle').merge(s).attr('fill',d=>mapFill(d.p)).attr('fill-opacity',d=>d.gh?.5:1).attr('stroke',d=>d.sel?'#ffd400':'#fff').classed('dsel',d=>d.sel);layDots()}
+  const MK=new Set((()=>{try{return JSON.parse(localStorage.getItem('rd-wall-marks')||'[]')}catch(e){return []}})());const s=gdot.selectAll('circle').data(DOTS);s.exit().remove();s.enter().append('circle').merge(s).attr('fill',d=>S.year==='2028'&&!d.gh&&!(MK.has(S.lv+':'+d.id)||((rec(S.lv,'2028',d.id)||{}).pct>=100))?'#c3cad1':mapFill(d.p)).attr('fill-opacity',d=>d.gh?.5:1).attr('stroke',d=>d.sel?'#ffd400':'#fff').classed('dsel',d=>d.sel);layDots()}
 function layDots(){const k=curK||1,f=Math.sqrt(Math.max(1,k*.6)),lvR=(S.lv==='reg'?3.4:6.6)/f,pitch=(S.lv==='reg'?3.4*2+2:6.6*2+2)/f,r=lvR,gap=3/k;
   const C={};for(const d of DOTS){if(!C[d.key]){const lab=d.key.includes('#')&&k>=1.6?7/f:0;C[d.key]={x:d.cx,y:d.cy-lab,hw:d.cols*pitch/2+gap,hh:d.rows*pitch*.92/2+gap+lab,h0:d.rows*pitch*.92/2,lab,ox:0,oy:0}}}const L_=Object.values(C);
   for(let it=0;it<40;it++){let moved=false;for(let i=0;i<L_.length;i++)for(let j=i+1;j<L_.length;j++){const a=L_[i],b=L_[j],dx=(b.x+b.ox)-(a.x+a.ox),dy=(b.y+b.oy)-(a.y+a.oy),px=a.hw+b.hw-Math.abs(dx),py=a.hh+b.hh-Math.abs(dy);
@@ -893,8 +893,8 @@ function legend(){const Lg=$('legend'),y=shownYear(),vote=L[S.lv].vote;
   Lg.innerHTML=`<b>${L[S.lv].seat?'Más escaños':(y==='2028'?'Votos contados':fut(y)?'Por delante':'Ganador')} · ${y}</b>`+[...ks].map(k=>`<div class="k"><span class="sw" style="background:${swBg(k)}"></span>${esc(k)}</div>`).join('')+
    (y==='2028'&&S.ghost?`<div class="note" style="margin-top:4px">Tono claro: resultado ${prevYear(S.lv)}, aún sin votos 2028</div>`:'')}
 function focusRight(id){const f=[...PRV.features,...MUN.features].find(f=>f.properties.id===id);if(!f)return;const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds(geoOf(f));
-  const k=Math.min(14,.5/Math.max((b[1][0]-b[0][0])/(W*.3),(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
-  svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W*.83-k*cx,H/2-k*cy).scale(k))}
+  const BX=document.documentElement.classList.contains('bx'),k=Math.min(14,.5/Math.max((b[1][0]-b[0][0])/(W*(BX?.5:.3)),(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
+  svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W*(BX?.5:.83)-k*cx,H/2-k*cy).scale(k))}
 function zoomTo(fs,max){const W=fig.clientWidth,H=fig.clientHeight,b=path.bounds({type:'FeatureCollection',features:fs});
   const k=Math.min(max||40,.85/Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H)),cx=(b[0][0]+b[1][0])/2,cy=(b[0][1]+b[1][1])/2;
   svg.transition().duration(matchMedia('(prefers-reduced-motion:reduce)').matches?0:600).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*cx,H/2-k*cy).scale(k))}
@@ -1504,6 +1504,9 @@ html.studio.bx #bxl{display:block}
 #bx-k{position:fixed;z-index:61;left:36px;bottom:186px;opacity:.4;font-size:15px;color:#fff;border:1px solid #ffffff55;border-radius:22px;padding:8px 16px;background:transparent;cursor:pointer;min-height:44px;font-family:inherit}
 #bx-nat{position:fixed;z-index:59;right:36px;top:110px;width:560px;background:#f4f6f8;color:#0b2a4a;border-radius:14px;padding:28px 30px;box-shadow:0 12px 40px #0008}
 html.studio.bx.rc-open #bx-nat{display:none}
+html.studio.bx #senbar,html.studio.bx #congbar{display:none!important}
+html.bxhideseat #rcard .kl:not(.g) .pc b{display:none!important}html.bxhideseat #rcard .kl:not(.g) .pc span{font-size:30px!important}
+#bx-nat .hemi{margin-bottom:46px}#bx-nat .hemi svg{width:100%;height:auto}#bx-nat .chips{display:flex;flex-wrap:wrap;gap:8px}#bx-nat .chips .chip{font-size:20px}#bx-nat .chips .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px}
 #bx-nat .y{font-size:30px;font-weight:600;color:#1d4f8f;text-transform:uppercase}#bx-nat .tt{font-size:46px;font-weight:600;line-height:1;text-transform:uppercase;margin-bottom:14px}
 #bx-nat .row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #d5dbe1;padding:14px 0}
 #bx-nat .row b{font-size:40px;font-weight:600}#bx-nat .row span{font-size:20px;color:#4b5a69}
@@ -1524,10 +1527,10 @@ html:not(.studio) #studio.air{background:#e6157a;color:#fff;border-color:#e6157a
 </div>
 <script>
 /* Modo estudio · emisión. Fase 1: alcaldías y directores DM. Neutral: el partido solo aparece tras «Proyectar» o con el cómputo final. */
-(()=>{const root=document.documentElement,$=id=>document.getElementById(id),LV=['alc','dir'];
- const NAME={alc:'Alcaldías',dir:'Directores DM'},RACEOF={alc:n=>'la alcaldía '+(/^distrito nacional/i.test(n)?'del ':'de ')+n,dir:n=>'el distrito municipal '+n};
+(()=>{const root=document.documentElement,$=id=>document.getElementById(id),LV=['alc','dir','reg','dip','sen'],SEAT=['reg','dip','sen'];
+ const NAME={alc:'Alcaldías',dir:'Directores DM',reg:'Regidores',dip:'Diputados',sen:'Senado'},RACEOF={alc:n=>'la alcaldía '+(/^distrito nacional/i.test(n)?'del ':'de ')+n,dir:n=>'el distrito municipal '+n};
  const ART={FP:'La FP',ALPAIS:'Alianza País',PP:'País Posible'},art=p=>ART[p]||('El '+p);
- const MAG='#e6157a';const cur=()=>{const l=document.querySelector('#lv button[aria-pressed=true]'),y=document.querySelector('#yr button[aria-pressed=true]');return{lv:l?l.dataset.l:'',year:y?y.dataset.y:''}};let S={lv:'',year:''};let was=null,ctlT=null,last='';
+ const MAG='#e6157a',MKS=()=>{try{return new Set(JSON.parse(localStorage.getItem('rd-wall-marks')||'[]'))}catch(e){return new Set()}};const cur=()=>{const l=document.querySelector('#lv button[aria-pressed=true]'),y=document.querySelector('#yr button[aria-pressed=true]');return{lv:l?l.dataset.l:'',year:y?y.dataset.y:''}};let S={lv:'',year:''};let was=null,ctlT=null,last='';
  const sb=$('studio');
  function label(){if(!root.classList.contains('studio')){sb.classList.add('air');sb.innerHTML='● Pasar al aire <small style="opacity:.75;margin-left:6px">E</small>'}else{sb.classList.remove('air')}}
  function ctl(on){root.classList.toggle('bxctl',on);clearTimeout(ctlT);if(on)ctlT=setTimeout(()=>ctl(false),8000)}
@@ -1536,7 +1539,7 @@ html:not(.studio) #studio.air{background:#e6157a;color:#fff;border-color:#e6157a
  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;
    if((e.key==='k'||e.key==='K')&&root.classList.contains('bx')){ctl(!root.classList.contains('bxctl'));e.preventDefault()}});
  const tc=t=>t.toLowerCase().replace(/\s+/g,' ').trim().split(' ').map((w,i)=>i&&/^(de|del|la|las|los|el|y)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- function evInfo(){const t=($('ev')||{}).textContent||'';const pc=(t.match(/([\d.]+)%\s*de colegios/)||[])[1],cd=t.match(/(\d+)\s*de\s*(\d+)\s*con datos/);return{pc:pc?+pc:null,cd:cd?[+cd[1],+cd[2]]:null,ens:/Ensayo/i.test(t)}}
+ function evInfo(){const t=($('ev')||{}).textContent||'';const pc=(t.match(/([\d.]+)%\s*de colegios/)||[])[1],cd=t.match(/(\d+)\s*de\s*(\d+)\s*con (?:datos|resultados)/);return{pc:pc?+pc:null,cd:cd?[+cd[1],+cd[2]]:null,ens:/Ensayo/i.test(t)}}
  function low(tag,col,k,h,s){const L=$('bx-low');L.querySelector('.tag').textContent=tag;L.querySelector('.tag').style.background=col;L.style.borderTopColor=col===MAG?'transparent':col;
    L.querySelector('.k').textContent=k;L.querySelector('.h').textContent=h;L.querySelector('.s').textContent=s}
  function update(){S=cur();const on=root.classList.contains('studio')&&LV.includes(S.lv);
@@ -1546,22 +1549,38 @@ html:not(.studio) #studio.air{background:#e6157a;color:#fff;border-color:#e6157a
    const ind=$('bx-ind');ind.querySelector('.t').textContent=`${NAME[S.lv]} ${y} · ${live?(E.ens?'Ensayo':'En vivo'):'Resultado final'}`;
    ind.querySelector('.b i').style.width=Math.min(100,pc)+'%';ind.querySelector('.p').textContent=live?`${(E.pc??0).toFixed(1)}% de colegios`:'Resultados oficiales de la JCE';
    const bl=$('blogo'),xl=$('bx-logo');if(bl&&!bl.hidden&&bl.src){if(xl.src!==bl.src)xl.src=bl.src;xl.hidden=false}else xl.hidden=true;
-   const c=$('rcard');
+   const c=$('rcard'),seat=SEAT.includes(S.lv);root.classList.remove('bxhideseat');
+   const KICK={alc:n=>'Alcaldía '+(/^distrito nacional/i.test(n)?'del ':'de ')+n,dir:n=>'Distrito municipal '+n,reg:n=>'Concejo de '+n,dip:n=>'Diputados por '+n,sen:n=>'Senaduría '+(/^distrito nacional/i.test(n)?'del ':'de ')+n};
    if(c&&c.classList.contains('on')){
-     const place=((c.querySelector('.rc-pl')||{}).firstChild||{}).textContent||'',nm=place.trim();
+     const pl=c.querySelector('.rc-pl'),nm=((pl&&pl.firstChild)||{}).textContent.trim(),cn=pl&&pl.querySelector('.rc-cn')?' · '+pl.querySelector('.rc-cn').textContent.trim():'';
      const chip=c.querySelector('.kst'),st=chip?[...chip.classList].find(x=>x!=='kst'):'';
      const cnt=(c.textContent.match(/([\d.]+)%\s*contado/i)||[])[1];
-     const row=c.querySelector('.kl:not(.g)'),badge=row&&row.querySelector('.rc-badge'),p=badge?badge.textContent.trim():'',col=badge?getComputedStyle(badge).backgroundColor:MAG;
+     const rows=[...c.querySelectorAll('.kl:not(.g)')],row=rows[0],badge=row&&row.querySelector('.rc-badge'),p=badge?badge.textContent.trim():'',col=badge?getComputedStyle(badge).backgroundColor:MAG;
      const flip=c.querySelector('.rc-flip'),verb=flip&&flip.classList.contains('hold')?'retiene':'gana';
-     const de=/^distrito nacional/i.test(nm)?'del':'de';const k=`${S.lv==='alc'?'Alcaldía':'Distrito municipal'} ${de} ${nm} · ${y}`;
-     const decided=(live&&(st==='on'||st==='fin'))||!live;
-     if(decided&&p){const tag=live&&st==='on'?'Proyección':'Final';
-       low(tag,col,k,`${art(p)} ${verb} ${RACEOF[S.lv](nm)}`,live&&st==='on'?`Proyección del canal con el ${cnt||pc}% de los colegios · Análisis propio, no oficial`:'Resultados oficiales de la JCE')}
+     const k=`${KICK[S.lv](nm)}${cn} · ${y}`,decided=!live||st==='on'||st==='fin';
+     if(seat&&live&&!decided)root.classList.add('bxhideseat');
+     const seatsOf=r=>{const b=r.querySelector('.pc b');const m=b&&b.textContent.match(/\d+/);return m?+m[0]:0};
+     if(decided&&p){const tag=live&&st==='on'?'Proyección':'Final',sub=live&&st==='on'?`Proyección del canal con el ${cnt||pc}% de los colegios · Análisis propio, no oficial`:'Resultados oficiales de la JCE';let h;
+       if(S.lv==='sen')h=`${art(p)} ${verb} la senaduría ${/^distrito nacional/i.test(nm)?'del':'de'} ${nm}`;
+       else if(seat){const tot=rows.reduce((a,r)=>a+seatsOf(r),0),w=seatsOf(row);h=S.lv==='dip'?`${art(p)} obtiene ${w} de los ${tot} diputados de ${nm}${cn}`:`${art(p)} obtiene ${w} de los ${tot} regidores de ${nm}${cn}`}
+       else h=`${art(p)} ${verb} ${RACEOF[S.lv](nm)}`;
+       low(tag,col,k,h,sub)}
      else if(st==='sin'||!cnt||+cnt===0)low('Conteo',MAG,k,`Aún no hay votos contados en ${nm}`,'Votos: boletines de la JCE')
-     else low('Conteo',MAG,k,`Se ha contado el ${cnt}% de los colegios en ${nm}`,'Votos: boletines de la JCE · Tendencias: análisis propio, no oficial');
+     else low('Conteo',MAG,k,`Se ha contado el ${cnt}% de los colegios en ${nm}`,seat?'Los escaños se muestran al proyectar o al cierre · Votos: boletines de la JCE':'Votos: boletines de la JCE · Tendencias: análisis propio, no oficial');
    }else{
-     let html;
-     if(live){const ch=[...document.querySelectorAll('#rtick > *')].map(e=>e.textContent.trim()).filter(x=>x&&!/ALCALD|DIRECTOR|CERRADAS/i.test(x)).slice(0,6);
+     let html;const W_=window.__wall;
+     if(live&&seat){let n=0;try{for(const id of W_.allIds()){const r=W_.rec(S.lv,'2028',id);if(!r)continue;if(!((r.pct>=100)||MKS().has(S.lv+':'+id)))continue;const t=W_.tally(r);n+=S.lv==='sen'?1:((t&&t.arr)||[]).reduce((a,x)=>a+(x.s||x.seats||0),0)}}catch(e){}
+       html=`<div class=y>${y} · ${NAME[S.lv]}</div><div class=tt>Escaños decididos</div><div class=row><span>Escaños proyectados o finales</span><b>${n}</b></div>`+(E.pc!=null?`<div class=row><span>Colegios computados</span><b>${E.pc.toFixed(1)}%</b></div>`:'')+(E.cd?`<div class=row><span>Con resultados</span><b>${E.cd[0]} de ${E.cd[1]}</b></div>`:'')+`<div class=cl>LOS ESCAÑOS APARECEN AL PROYECTAR O CERRAR CADA CIRCUNSCRIPCIÓN</div>`;
+       low('Conteo',MAG,`${NAME[S.lv]} ${y} · Panorama nacional`,E.pc!=null?`Se ha computado el ${E.pc.toFixed(1)}% de los colegios`:`${NAME[S.lv]} ${y}: conteo en curso`,'Fuente: boletines de la JCE')}
+     else if(!live&&(S.lv==='dip'||S.lv==='sen')){const pn=$('pane'),svg=pn&&(pn.querySelector('svg.svg')||pn.querySelector('svg')),box=pn&&[...pn.children].find(d=>d.tagName==='DIV'&&!d.className&&/\d/.test(d.textContent));
+       const ch=box?[...box.textContent.matchAll(/([A-Z][A-Za-z]+)\s+(\d+)/g)].map(m=>({p:m[1],n:+m[2]})):[],tot=ch.reduce((a,x)=>a+x.n,0);
+       html=`<div class=y>${y} · ${S.lv==='dip'?'Cámara de Diputados':'Senado'}</div><div class=tt>${tot} escaños</div>`+(svg?`<div class=hemi>${svg.outerHTML}</div>`:'')+(box?`<div class=chips>${box.innerHTML}</div>`:'');
+       if(ch.length){const sw=box.querySelector('.sw'),col=sw?getComputedStyle(sw).backgroundColor:MAG;low('Final',col,`${S.lv==='dip'?'Cámara de Diputados':'Senado'} · ${y}`,S.lv==='dip'?`${art(ch[0].p)} obtuvo ${ch[0].n} de los ${tot} diputados`:`${art(ch[0].p)} ganó ${ch[0].n} de las ${tot} senadurías`,'Resultados oficiales de la JCE')}}
+     else if(!live&&S.lv==='reg'){const pn=$('pane'),rr=pn?[...pn.querySelectorAll(':scope > .row')]:[],tp=pn&&[...pn.querySelectorAll(':scope > p')].find(x=>/regidores/.test(x.textContent)),tot=tp?tp.textContent.trim():'';
+       const R=rr.map(r=>{const m=[...r.childNodes].map(n=>n.textContent).join(' ').replace(/\s+/g,' ').trim().match(/^(\S+)\s+([\d,]+)\s*·\s*mayoría en (\d+)/),sw=r.querySelector('.sw,span[style*=background]');return m?{p:m[1],n:m[2],c:+m[3],bg:sw?getComputedStyle(sw).background:'#999',col:sw?getComputedStyle(sw).backgroundColor:MAG}:null}).filter(Boolean);
+       html=`<div class=y>${y} · Regidores</div><div class=tt>${esc(tot.replace(/regidores/,'escaños'))}</div>`+R.slice(0,6).map(x=>`<div class=row><span><i style="background:${x.bg}"></i>${esc(x.p)}${x.c?` <small style="font-size:16px;color:#5b6b7a">· mayoría en ${x.c} concejos</small>`:''}</span><b>${x.n}</b></div>`).join('')+(R.length>6?`<div class=cl>+ ${R.length-6} PARTIDOS MÁS</div>`:'');
+       if(R.length)low('Final',R[0].col,`Concejos municipales · ${y}`,`${art(R[0].p)} obtuvo ${R[0].n} de los ${tot.replace(/\s*regidores/,'')} regidores`,'Resultados oficiales de la JCE · Reparto D\'Hondt')}
+     else if(live){const ch=[...document.querySelectorAll('#rtick > *')].map(e=>e.textContent.trim()).filter(x=>x&&!/ALCALD|DIRECTOR|CERRADAS/i.test(x)).slice(0,6);
        html=`<div class=y>${y} · ${NAME[S.lv]}</div><div class=tt>Conteo nacional</div><div class=row><span>Colegios computados</span><b>${(E.pc??0).toFixed(1)}%</b></div>`+(E.cd?`<div class=row><span>${S.lv==='alc'?'Municipios':'Distritos'} con datos</span><b>${E.cd[0]} de ${E.cd[1]}</b></div>`:'')+(ch.length?`<div class=cl>CARRERAS MÁS CERRADAS</div>`+ch.map(t=>`<span class=chip>${esc(tc(t))}</span>`).join(''):'');
        low('Conteo',MAG,`${NAME[S.lv]} ${y} · Panorama nacional`,`Se ha computado el ${(E.pc??0).toFixed(1)}% de los colegios`,(E.cd?`${E.cd[0]} de ${E.cd[1]} ${S.lv==='alc'?'municipios':'distritos'} ya reportan · `:'')+'Fuente: boletines de la JCE')}
      else{const box=[...document.querySelectorAll('#pane > div')].find(d=>d.querySelector(':scope > .chip'));const ch=box?[...box.querySelectorAll(':scope > .chip')].map(c=>{const sw=c.querySelector('.sw'),m=c.textContent.trim().match(/^(.+?)\s+(\d+)$/);return m?{p:m[1],n:+m[2],bg:sw?sw.getAttribute('style').replace(/^background:/,''):'#999',col:sw?getComputedStyle(sw).backgroundColor:MAG}:null}).filter(Boolean):[];
