@@ -1254,7 +1254,7 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
 <script>
 /* Modo estudio + telestrador */
 (()=>{const root=document.documentElement,sb=document.getElementById('studio');let prevTheme=null;
- function studio(on){on=on??!root.classList.contains('studio');root.classList.toggle('studio',on);sb.setAttribute('aria-pressed',on);sb.textContent=on?'Salir del estudio':'Modo estudio';
+ function studio(on){on=on??!root.classList.contains('studio');root.classList.toggle('studio',on);sb.setAttribute('aria-pressed',on);sb.textContent=on?'Salir del aire':'Modo estudio';
   if(on){prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','dark');try{root.requestFullscreen&&!document.fullscreenElement&&root.requestFullscreen().catch(()=>{})}catch(e){}}
   else{prevTheme?root.setAttribute('data-theme',prevTheme):root.removeAttribute('data-theme');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
   setTimeout(()=>{window.dispatchEvent(new Event('resize'));size();window.__wall&&__wall.recolor()},80)}
@@ -1421,8 +1421,8 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
    card.querySelector('.rc-x').onclick=()=>{W.S.sel=null;W.recolor();W.pane();sync()};
    card.querySelectorAll('.rc-add button[data-lv]').forEach(b=>b.onclick=()=>{wins.push({lv:b.dataset.lv,y:b.dataset.y});render()});
    card.querySelectorAll('.rc-wx').forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.i];wins=wins.filter(w=>!(w.lv===c.lv&&w.y===c.y));render()})}
- function fit(){card.style.transform='';const f=$('fig');if(!f||!card.classList.contains('on'))return;const top=card.offsetTop,availH=f.clientHeight-top-170,availW=f.clientWidth*.62;
-   const s=Math.min(1,availH/card.offsetHeight,availW/card.offsetWidth);if(s<1)card.style.transform=`scale(${Math.max(.45,s).toFixed(3)})`}
+ function fit(){card.style.transform='';const f=$('fig');if(!f||!card.classList.contains('on'))return;const bx=document.documentElement.classList.contains('bx'),top=card.offsetTop,availH=bx?innerHeight-110-200:f.clientHeight-top-170,availW=bx?innerWidth*.62:f.clientWidth*.62;
+   const s=Math.min(bx?innerWidth/2460:1,availH/card.offsetHeight,availW/card.offsetWidth);if(s<1)card.style.transform=`scale(${Math.max(.45,s).toFixed(3)})`}
  window.addEventListener('resize',()=>{fit()});
  function ticker(){if(!root.classList.contains('studio'))return;const S=W.S,lv=S.lv,y=S.year;let items=[];
    let ty=y;if(y==='2028'&&!W.allIds().some(id=>T(lv,'2028',id)))ty=W.prevYear(lv);
@@ -1477,5 +1477,102 @@ Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.
  let wasS=null;new MutationObserver(()=>{const s=root.classList.contains('studio');if(s!==wasS){wasS=s;sync()}}).observe(root,{attributes:true,attributeFilter:['class']});
  sync()})();
 </script>
+<style>
+/* Modo estudio · emisión (fase 1: alcaldías y DM) */
+html.studio.bx header.topbar,html.studio.bx #rtick,html.studio.bx #legend,html.studio.bx .pen,html.studio.bx .rail,html.studio.bx .band,html.studio.bx .fig .zoom,html.studio.bx .fig .mode,html.studio.bx #tip{display:none!important}
+html.studio.bx body,html.studio.bx .wall{background:var(--sea)!important}
+html.studio.bx .fig{position:fixed!important;left:0;top:0;width:calc(100vw - 620px)!important;height:calc(100vh - 180px)!important;min-height:0!important;overflow:visible!important}
+html.studio.bx #map{overflow:visible}
+html.studio.bx #rcard{position:fixed!important;left:auto!important;right:36px!important;top:110px!important;transform-origin:top right!important;z-index:62!important;box-shadow:0 18px 50px #000a!important}
+html.studio.bx #rcard .rc-x{width:60px;height:60px;font-size:30px}
+html.studio.bx #rcard .rc-wx{width:46px!important;height:46px!important;font-size:24px!important}
+html.studio.bx #rcard .rc-add{flex-wrap:wrap!important;gap:8px!important;row-gap:8px!important;height:auto!important}html.studio.bx #rcard .rc-add button{min-height:56px!important;font-size:20px!important;padding:0 14px!important;white-space:nowrap}
+#bxl{display:none;font-family:Barlow Semi Condensed,Barlow,sans-serif}
+html.studio.bx #bxl{display:block}
+#bx-ind{position:fixed;z-index:60;left:36px;top:30px;display:flex;align-items:center;gap:14px;background:rgba(8,18,28,.8);border:1px solid #ffffff22;border-radius:10px;padding:10px 16px;color:#fff}
+#bx-ind .d{width:12px;height:12px;border-radius:50%;background:#e6157a;box-shadow:0 0 0 4px #e6157a33}
+#bx-ind .t{font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+#bx-ind .b{width:150px;height:6px;background:#ffffff22;border-radius:3px;overflow:hidden}#bx-ind .b i{display:block;height:100%;background:#f5c518}
+#bx-ind .p{font-size:18px;color:#c9d3dc}
+#bx-low{position:fixed;z-index:60;left:36px;width:calc(100vw - 740px);max-width:1180px;bottom:40px;min-height:124px;display:flex;align-items:stretch;box-shadow:0 12px 40px #0009;border-top:6px solid transparent}
+#bx-low .tag{background:#e6157a;color:#fff;font-weight:600;font-size:22px;letter-spacing:.08em;padding:0 22px;display:flex;align-items:center;text-transform:uppercase}
+#bx-low .tx{flex:1;background:#f4f6f8;color:#0b2a4a;padding:12px 26px;display:flex;flex-direction:column;justify-content:center}
+#bx-low .k{font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#5b6b7a;font-weight:500}
+#bx-low .h{font-size:42px;font-weight:600;line-height:1.05}
+#bx-low .s{font-size:16px;color:#6b7785;margin-top:4px}
+#bx-logo{position:fixed;z-index:61;right:36px;top:30px;height:52px;width:auto;max-width:220px;object-fit:contain;opacity:.85}
+#bx-k{position:fixed;z-index:61;left:36px;bottom:186px;opacity:.4;font-size:15px;color:#fff;border:1px solid #ffffff55;border-radius:22px;padding:8px 16px;background:transparent;cursor:pointer;min-height:44px;font-family:inherit}
+#bx-nat{position:fixed;z-index:59;right:36px;top:110px;width:560px;background:#f4f6f8;color:#0b2a4a;border-radius:14px;padding:28px 30px;box-shadow:0 12px 40px #0008}
+html.studio.bx.rc-open #bx-nat{display:none}
+#bx-nat .y{font-size:30px;font-weight:600;color:#1d4f8f;text-transform:uppercase}#bx-nat .tt{font-size:46px;font-weight:600;line-height:1;text-transform:uppercase;margin-bottom:14px}
+#bx-nat .row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #d5dbe1;padding:14px 0}
+#bx-nat .row b{font-size:40px;font-weight:600}#bx-nat .row span{font-size:20px;color:#4b5a69}
+#bx-nat .row i{display:inline-block;width:16px;height:16px;border-radius:3px;margin-right:10px;vertical-align:-1px}
+#bx-nat .cl{font-size:16px;letter-spacing:.1em;color:#5b6b7a;margin:18px 0 8px}
+#bx-nat .chip{display:inline-block;background:#e3e8ed;border-radius:6px;padding:6px 12px;margin:0 8px 8px 0;font-size:20px;font-weight:500}
+html.studio.bx.bxctl header.topbar{display:flex!important;position:fixed;top:0;left:0;right:0;z-index:70;background:#0e1d2af2;box-shadow:0 10px 40px #000c}
+html.studio.bx.bxctl #bx-ind{display:none}
+html.studio.bx.bxctl #bx-k{opacity:1;background:#e6157a;border-color:#e6157a}
+html:not(.studio) #studio.air{background:#e6157a;color:#fff;border-color:#e6157a;box-shadow:0 0 0 5px #e6157a33;font-weight:600}
+</style>
+<div id="bxl" aria-hidden="true">
+  <div id="bx-ind"><span class="d"></span><span class="t"></span><span class="b"><i></i></span><span class="p"></span></div>
+  <img id="bx-logo" alt="" hidden>
+  <div id="bx-nat"></div>
+  <button id="bx-k" type="button">⚙ Controles · tecla K</button>
+  <div id="bx-low"><div class="tag"></div><div class="tx"><div class="k"></div><div class="h"></div><div class="s"></div></div></div>
+</div>
+<script>
+/* Modo estudio · emisión. Fase 1: alcaldías y directores DM. Neutral: el partido solo aparece tras «Proyectar» o con el cómputo final. */
+(()=>{const root=document.documentElement,$=id=>document.getElementById(id),LV=['alc','dir'];
+ const NAME={alc:'Alcaldías',dir:'Directores DM'},RACEOF={alc:n=>'la alcaldía '+(/^distrito nacional/i.test(n)?'del ':'de ')+n,dir:n=>'el distrito municipal '+n};
+ const ART={FP:'La FP',ALPAIS:'Alianza País',PP:'País Posible'},art=p=>ART[p]||('El '+p);
+ const MAG='#e6157a';const cur=()=>{const l=document.querySelector('#lv button[aria-pressed=true]'),y=document.querySelector('#yr button[aria-pressed=true]');return{lv:l?l.dataset.l:'',year:y?y.dataset.y:''}};let S={lv:'',year:''};let was=null,ctlT=null,last='';
+ const sb=$('studio');
+ function label(){if(!root.classList.contains('studio')){sb.classList.add('air');sb.innerHTML='● Pasar al aire <small style="opacity:.75;margin-left:6px">E</small>'}else{sb.classList.remove('air')}}
+ function ctl(on){root.classList.toggle('bxctl',on);clearTimeout(ctlT);if(on)ctlT=setTimeout(()=>ctl(false),8000)}
+ $('bx-k').onclick=()=>ctl(!root.classList.contains('bxctl'));
+ document.querySelector('header.topbar').addEventListener('pointerdown',()=>{if(root.classList.contains('bxctl'))ctl(true)});
+ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;
+   if((e.key==='k'||e.key==='K')&&root.classList.contains('bx')){ctl(!root.classList.contains('bxctl'));e.preventDefault()}});
+ const tc=t=>t.toLowerCase().replace(/\s+/g,' ').trim().split(' ').map((w,i)=>i&&/^(de|del|la|las|los|el|y)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function evInfo(){const t=($('ev')||{}).textContent||'';const pc=(t.match(/([\d.]+)%\s*de colegios/)||[])[1],cd=t.match(/(\d+)\s*de\s*(\d+)\s*con datos/);return{pc:pc?+pc:null,cd:cd?[+cd[1],+cd[2]]:null,ens:/Ensayo/i.test(t)}}
+ function low(tag,col,k,h,s){const L=$('bx-low');L.querySelector('.tag').textContent=tag;L.querySelector('.tag').style.background=col;L.style.borderTopColor=col===MAG?'transparent':col;
+   L.querySelector('.k').textContent=k;L.querySelector('.h').textContent=h;L.querySelector('.s').textContent=s}
+ function update(){S=cur();const on=root.classList.contains('studio')&&LV.includes(S.lv);
+   if(on!==was){root.classList.toggle('bx',on);if(!on)root.classList.remove('bxctl');was=on;setTimeout(()=>window.dispatchEvent(new Event('resize')),30)}
+   label();if(!on)return;
+   const y=S.year,live=y==='2028',E=evInfo(),pc=live?(E.pc??0):100;
+   const ind=$('bx-ind');ind.querySelector('.t').textContent=`${NAME[S.lv]} ${y} · ${live?(E.ens?'Ensayo':'En vivo'):'Resultado final'}`;
+   ind.querySelector('.b i').style.width=Math.min(100,pc)+'%';ind.querySelector('.p').textContent=live?`${(E.pc??0).toFixed(1)}% de colegios`:'Resultados oficiales de la JCE';
+   const bl=$('blogo'),xl=$('bx-logo');if(bl&&!bl.hidden&&bl.src){if(xl.src!==bl.src)xl.src=bl.src;xl.hidden=false}else xl.hidden=true;
+   const c=$('rcard');
+   if(c&&c.classList.contains('on')){
+     const place=((c.querySelector('.rc-pl')||{}).firstChild||{}).textContent||'',nm=place.trim();
+     const chip=c.querySelector('.kst'),st=chip?[...chip.classList].find(x=>x!=='kst'):'';
+     const cnt=(c.textContent.match(/([\d.]+)%\s*contado/i)||[])[1];
+     const row=c.querySelector('.kl:not(.g)'),badge=row&&row.querySelector('.rc-badge'),p=badge?badge.textContent.trim():'',col=badge?getComputedStyle(badge).backgroundColor:MAG;
+     const flip=c.querySelector('.rc-flip'),verb=flip&&flip.classList.contains('hold')?'retiene':'gana';
+     const de=/^distrito nacional/i.test(nm)?'del':'de';const k=`${S.lv==='alc'?'Alcaldía':'Distrito municipal'} ${de} ${nm} · ${y}`;
+     const decided=(live&&(st==='on'||st==='fin'))||!live;
+     if(decided&&p){const tag=live&&st==='on'?'Proyección':'Final';
+       low(tag,col,k,`${art(p)} ${verb} ${RACEOF[S.lv](nm)}`,live&&st==='on'?`Proyección del canal con el ${cnt||pc}% de los colegios · Análisis propio, no oficial`:'Resultados oficiales de la JCE')}
+     else if(st==='sin'||!cnt||+cnt===0)low('Conteo',MAG,k,`Aún no hay votos contados en ${nm}`,'Votos: boletines de la JCE')
+     else low('Conteo',MAG,k,`Se ha contado el ${cnt}% de los colegios en ${nm}`,'Votos: boletines de la JCE · Tendencias: análisis propio, no oficial');
+   }else{
+     let html;
+     if(live){const ch=[...document.querySelectorAll('#rtick > *')].map(e=>e.textContent.trim()).filter(x=>x&&!/ALCALD|DIRECTOR|CERRADAS/i.test(x)).slice(0,6);
+       html=`<div class=y>${y} · ${NAME[S.lv]}</div><div class=tt>Conteo nacional</div><div class=row><span>Colegios computados</span><b>${(E.pc??0).toFixed(1)}%</b></div>`+(E.cd?`<div class=row><span>${S.lv==='alc'?'Municipios':'Distritos'} con datos</span><b>${E.cd[0]} de ${E.cd[1]}</b></div>`:'')+(ch.length?`<div class=cl>CARRERAS MÁS CERRADAS</div>`+ch.map(t=>`<span class=chip>${esc(tc(t))}</span>`).join(''):'');
+       low('Conteo',MAG,`${NAME[S.lv]} ${y} · Panorama nacional`,`Se ha computado el ${(E.pc??0).toFixed(1)}% de los colegios`,(E.cd?`${E.cd[0]} de ${E.cd[1]} ${S.lv==='alc'?'municipios':'distritos'} ya reportan · `:'')+'Fuente: boletines de la JCE')}
+     else{const box=[...document.querySelectorAll('#pane > div')].find(d=>d.querySelector(':scope > .chip'));const ch=box?[...box.querySelectorAll(':scope > .chip')].map(c=>{const sw=c.querySelector('.sw'),m=c.textContent.trim().match(/^(.+?)\s+(\d+)$/);return m?{p:m[1],n:+m[2],bg:sw?sw.getAttribute('style').replace(/^background:/,''):'#999',col:sw?getComputedStyle(sw).backgroundColor:MAG}:null}).filter(Boolean):[];
+       const tot=ch.reduce((a,x)=>a+x.n,0),unit=S.lv==='alc'?['alcaldías','las']:['distritos municipales','los'];
+       html=`<div class=y>${y} · ${NAME[S.lv]}</div><div class=tt>Resultado final</div><div class=cl>${unit[0].toUpperCase()} GANADAS${S.lv==='dir'?'/OS':''} (${tot})</div>`+ch.slice(0,6).map(x=>`<div class=row><span><i style="background:${x.bg}"></i>${esc(x.p)}</span><b>${x.n}</b></div>`).join('')+(ch.length>6?`<div class=cl>+ ${ch.length-6} más</div>`:'');
+       if(ch.length)low('Final',ch[0].col,`${NAME[S.lv]} · ${y}`,`${art(ch[0].p)} ganó ${ch[0].n} de ${unit[1]} ${tot} ${unit[0]}`,'Resultados oficiales de la JCE');else low('Final',MAG,`${NAME[S.lv]} · ${y}`,`${NAME[S.lv]} ${y}: resultados oficiales`,'Fuente: JCE')}
+     if(html!==last){$('bx-nat').innerHTML=html;last=html}
+   }}
+ setInterval(update,500);window.addEventListener('resize',()=>setTimeout(update,0));update();
+})();
+</script>
+
 </body>
 </html>
