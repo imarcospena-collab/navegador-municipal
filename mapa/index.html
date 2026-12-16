@@ -1509,7 +1509,7 @@ html.studio.bx #bxl{display:block}
 html.studio.bx.rc-open #bx-nat{display:none}
 html.studio.bx #senbar,html.studio.bx:not(.congv) #congbar{display:none!important}
 html.studio.bx #congbar{position:fixed;right:36px;top:110px;width:600px!important;z-index:60}html.studio.bx.bxcong #bx-nat{display:none}html.studio.bx #pcbar{bottom:auto!important}
-#bx-pp{display:none;position:fixed;right:36px;width:600px;z-index:61;min-height:56px;border-radius:12px;border:2px solid #e6157a;background:#0f1d25eb;color:#fff;font:600 20px Barlow Semi Condensed,Barlow,sans-serif;cursor:pointer}#bx-pp.ok{background:#e6157a}#bx-pp:disabled{opacity:.45;cursor:default;border-color:#5b6b7a}html.studio.bx.bxpreslive #bx-pp{display:block}
+#bx-pp{display:none;position:fixed;right:36px;width:600px;z-index:61;min-height:56px;border-radius:12px;border:2px solid #e6157a;background:#0f1d25eb;color:#fff;font:600 20px Barlow Semi Condensed,Barlow,sans-serif;cursor:pointer}#bx-pp.ok{background:#e6157a}#bx-pp:disabled{opacity:.45;cursor:default;border-color:#5b6b7a}html.studio.bx.bxpreslive.bxctl:not(.rc-open) #bx-pp{display:block}
 html.bxhideseat #rcard .kl:not(.g) .pc b{display:none!important}html.bxhideseat #rcard .kl:not(.g) .pc span{font-size:30px!important}
 #bx-nat .hemi{margin-bottom:46px}#bx-nat .hemi svg{width:100%;height:auto}#bx-nat .chips{display:flex;flex-wrap:wrap;gap:8px}#bx-nat .chips .chip{font-size:20px}#bx-nat .chips .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px}
 #bx-nat .y{font-size:30px;font-weight:600;color:#1d4f8f;text-transform:uppercase}#bx-nat .tt{font-size:46px;font-weight:600;line-height:1;text-transform:uppercase;margin-bottom:14px}
@@ -1545,7 +1545,7 @@ html.studio.bx #presbar,html.studio.bx #svbar,html.studio.bx #pcbar{position:fix
    const est=P.est,h=P.h;let can=null;if(!PP&&est&&est.length>1&&h!=null&&P.pct<100){const t=est[0].s*100,lo=t-h,hi=t+h;
      if(lo>50&&P.sv==='poco probable')can={t:'win',a:est[0].k};else if(hi<50&&P.sv==='probable'&&(!est[2]||(est[1].s-est[2].s)*100>2*h))can={t:'sv',a:est[0].k,b:est[1].k}}
    ppCur=can;const nm=k=>W_.candOf(k,'2028')||k;
-   const txt=PP?'✕ Quitar proyección presidencial':can?(can.t==='win'?`Proyectar: ${nm(can.a)} gana en primera vuelta`:`Proyectar: segunda vuelta ${nm(can.a)} – ${nm(can.b)}`):'Proyectar · aún no hay certeza';
+   const txt=PP?'✕ Quitar proyección presidencial':can?(can.t==='win'?'Proyectar presidencial · primera vuelta':'Proyectar presidencial · segunda vuelta'):'Proyectar · aún no hay certeza';
    if(b.textContent!==txt)b.textContent=txt;b.disabled=!PP&&!can;b.classList.toggle('ok',!!can&&!PP);
    const bars=['presbar','svbar'].map(i=>document.getElementById(i)).filter(e=>e&&e.classList.contains('on'));let top=110;bars.forEach(e=>{const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+12)});b.style.top=top+'px';
    const pc=document.getElementById('pcbar');if(pc)pc.style.top=(top+70)+'px';
