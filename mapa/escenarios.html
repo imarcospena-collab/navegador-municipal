@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muro de escenarios RD</title>
+<meta name="claude:search" content="Mapa interactivo para armar escenarios electorales hipotéticos de la República Dominicana, al estilo de 270toWin. Se elige un partido y se tocan provincias o municipios para asignarlos con distinta seguridad o dejarlos en disputa; arriba se ve la suma del Senado, las alcaldías o el voto presidencial. Permite guardar y compartir cada mapa.">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Barlow Semi Condensed;font-weight:400;font-display:swap;src:url(fonts/s400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Barlow Semi Condensed;font-weight:400;font-display:swap;src:url(fonts/sx400.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Barlow Semi Condensed;font-weight:500;font-display:swap;src:url(fonts/s500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Barlow Semi Condensed;font-weight:500;font-display:swap;src:url(fonts/sx500.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Barlow Semi Condensed;font-weight:600;font-display:swap;src:url(fonts/s500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Barlow Semi Condensed;font-weight:600;font-display:swap;src:url(fonts/sx500.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Barlow Semi Condensed;font-weight:700;font-display:swap;src:url(fonts/s600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Barlow Semi Condensed;font-weight:700;font-display:swap;src:url(fonts/sx600.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/b400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/bx400.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/b500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/bx500.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/b600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/bx600.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#e9e8dd,#152730);--und:light-dark(#b3a78c,#7d745f);--ink:light-dark(#13242e,#e3edf1);--mute:light-dark(#56666e,#9aacb4);--line:light-dark(#d5d9cf,#2a4350);--panel:light-dark(#ffffff,#132834);--pick:#d6127e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
+h1,h2,h3,button,select,input,.tot,.chip{font-family:Barlow Semi Condensed,sans-serif}
+h1{font-size:26px;font-weight:600;line-height:1.05;margin:0}h2{font-size:26px;font-weight:600;line-height:1.1;margin:0}h3{font-size:18px;font-weight:600;margin:20px 0 6px}
+button,select,input{font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px}
+button{font-weight:500;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+p{margin:6px 0}.note{color:var(--mute);font-size:15px}.num{font-variant-numeric:tabular-nums;text-align:right}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.hyp{color:var(--pick);font:600 15px Barlow Semi Condensed,sans-serif}:root[data-theme=dark] .hyp{color:#ff6db5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hyp{color:#ff6db5}}
+.seg{display:flex;gap:6px}.acts{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.tot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:10px 16px 12px}
+.big{display:flex;align-items:center;gap:12px}.big b{font-size:60px;line-height:.9;font-weight:700;font-variant-numeric:tabular-nums}.big i{font-style:normal;font-weight:600;font-size:20px;line-height:1.1;color:#fff;border-radius:6px;padding:4px 9px;max-width:170px}
+.big small{display:block;font-weight:500;font-size:15px;color:var(--mute);margin-top:3px}
+.bar{position:relative;padding-top:24px}.trk{display:flex;height:40px;gap:2px;border-radius:6px;overflow:hidden}.trk>span{position:relative;background:#fff;display:block}.trk>span>i{position:absolute;inset:0}
+.mid{position:absolute;left:50%;top:0;bottom:-4px;border-left:3px solid var(--ink)}.mid span{position:absolute;top:-3px;left:8px;white-space:nowrap;font-weight:600;font-size:16px}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}.chip{display:inline-flex;align-items:center;gap:7px;font-weight:500}.sw{width:16px;height:16px;border-radius:4px;border:1px solid #0003;flex:none;display:inline-block}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0;border-top:1px solid var(--line)}
+#fig{position:relative;background:var(--sea);overflow:hidden;min-height:0}#fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+path.u{cursor:pointer}path.ov{pointer-events:none;stroke:#fffffb;stroke-width:1;vector-effect:non-scaling-stroke}path.u,.co{outline:none}path.u:focus-visible{stroke:var(--pick);stroke-width:8;vector-effect:non-scaling-stroke}.co:focus-visible rect{stroke:var(--pick);stroke-width:4;stroke-opacity:1}path.pv{fill:none;stroke:#13242e;stroke-opacity:.6;stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+path.sel{fill:none;stroke:var(--pick);stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none}
+.lb{font:600 14px Barlow Semi Condensed,sans-serif;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke-width:3px;stroke-linejoin:round}
+.co{cursor:pointer}.co rect{stroke:#13242e;stroke-opacity:.6}.co line{stroke:var(--ink);stroke-opacity:.6}
+.zoom{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.brush{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;pointer-events:none}.brush>div{display:flex;flex-wrap:wrap;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;pointer-events:auto;box-shadow:0 2px 10px #0002}
+.brush button{min-height:48px;padding:0 12px;display:flex;align-items:center;gap:8px;border-color:transparent;font-weight:600}.brush label{display:flex;align-items:center;gap:8px;padding:0 10px;min-height:48px;font:500 16px Barlow Semi Condensed,sans-serif}input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--pick)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 11px;font-size:15px;line-height:1.3;max-width:260px;z-index:3}
+aside{overflow-y:auto;padding:14px 16px 28px;border-left:1px solid var(--line);background:var(--bg)}
+aside select,#nm{width:100%}.row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:36px;border-bottom:1px solid var(--line)}.row.s{grid-template-columns:18px 62px minmax(0,1fr) 62px;border:0;min-height:44px}.row.t{grid-template-columns:18px minmax(0,1fr) 44px 62px 60px}
+input[type=range]{width:100%;padding:0;border:0;background:none;min-height:40px}
+.unit{border:2px solid var(--pick);border-radius:12px;padding:12px;margin-bottom:6px;background:var(--panel)}.unit .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.unit .g button{padding:0 6px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;padding:0;font-size:20px}.step b{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}li button{border:0;background:none;padding:0;text-align:left;flex:1}
+.up{color:light-dark(#0a7a3b,#54d08a)}.dn{color:light-dark(#b3261e,#ff8f86)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(760px,94vw);padding:20px}dialog::backdrop{background:#0d1c24aa}dialog img{width:100%;display:block;border:1px solid var(--line)}dialog input{width:100%;margin:10px 0}.dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font:500 16px Barlow Semi Condensed,sans-serif}
+.air main{grid-template-columns:minmax(0,1fr)}.air aside,.air .np{display:none}.air .big b{font-size:88px}.air .big i{font-size:26px;max-width:260px}.air .trk{height:54px}.air .chips{font-size:20px}.air h1{font-size:34px}.air .hyp{font-size:20px}.air .lb{font-size:17px}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 320px}.big b{font-size:46px}.big i{font-size:17px}}
+@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto;overflow-x:clip}main,.air main{display:block}#fig{height:72vh;min-height:470px}aside{border-left:0;overflow:visible}.acts{margin-left:0}.tot{grid-template-columns:1fr 1fr;gap:8px}.bar{grid-row:2;grid-column:1/-1}.big:last-of-type{justify-self:end}.big b,.air .big b{font-size:40px}.trk{height:30px}.brush button{min-height:44px;padding:0 9px}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" type="button">← Resultados</button>
+  <div><h1 id="ttl">Muro de escenarios</h1><div class="hyp">Escenario hipotético · no es encuesta ni proyección</div></div>
+  <div class="seg" id="lv" role="group" aria-label="Nivel"></div>
+  <div class="acts"><button id="undo" class="np" type="button">Deshacer</button><button id="redo" class="np" type="button">Rehacer</button><button id="reset" class="np" type="button">Reiniciar</button><button id="share" class="np" type="button">Compartir</button><button id="img" class="np" type="button">Imagen</button><button id="air" type="button" aria-pressed="false">Presentar</button></div>
+</header>
+<section class="tot" id="tot" aria-live="polite"></section>
+<main>
+  <div id="fig"><svg role="group" aria-label="Mapa del escenario"></svg><div class="zoom" id="zoom"></div><div class="brush" id="brush"></div><div id="tip" hidden></div></div>
+  <aside id="pane"><p>Cargando los resultados…</p></aside>
+</main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script src="vendor/d3.min.js"></script>
+<script src="escenario-motor.js"></script>
+<script src="escenarios.js"></script>
+</body>
+</html>

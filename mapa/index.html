@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa electoral RD</title>
-<meta name="claude:search" content="Mapa electoral interactivo de la República Dominicana al estilo de una pared de televisión: se toca un municipio o provincia para ver resultados de alcaldías, regidores, senado, diputados y presidencial de 2016, 2020 y 2024. Incluye reparto D'Hondt de escaños con umbral opcional, mapas de participación y su cambio entre elecciones, y un modo estudio para transmisión.">
+<meta name="claude:search" content="Mapa electoral interactivo de la República Dominicana al estilo de una pared de televisión: se toca un municipio o provincia para ver resultados de alcaldías, regidores, senado, diputados y presidencial de 2016, 2020 y 2024. Incluye reparto D'Hondt de escaños con umbral opcional, mapas de participación y su cambio entre elecciones, un modo estudio para transmisión y un muro aparte para armar escenarios hipotéticos.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -496,7 +496,7 @@ const PALIAS={'la estrelleta':'Elías Piña','elias pina':'Elías Piña','salced
 const MALIAS={'santiago':'Santiago de los Caballeros','higuey':'Salvaleón de Higüey','la vega':'Concepción de la Vega','puerto plata':'San Felipe de Puerto Plata','montecristi':'San Fernando de Monte Cristi','monte cristi':'San Fernando de Monte Cristi','barahona':'Santa Cruz de Barahona','el seibo':'Santa Cruz del Seybo','el seybo':'Santa Cruz del Seybo','samana':'Santa Bárbara de Samaná','sabaneta':'San Ignacio de Sabaneta','hato mayor':'Hato Mayor del Rey','azua':'Azua de Compostela','san juan':'San Juan de la Maguana','neyba':'Neiba','comendador':'Comendador','elias pina':'Comendador','yaguate':'San Gregorio de Yaguate','tabara arriba':'Tábara Arriba','villa tabara arriba':'Tábara Arriba','haina':'Bajos de Haina','bajos de haina':'Bajos de Haina','cotui':'Cotuí','jimani':'Jimaní','eugenio maria de hostos':'Hostos','villa vasquez':'Villa Vázquez','villa isabela':'La Isabela','villa montellano':'Montellano','san gregorio de nigua':'Nigua','villa la mata':'La Mata','villa los almacigos':'Los Almácigos','san antonio de guerra':'Guerra'};
 const SIGN={'F.AMPLIO':'FAMP','F. AMPLIO':'FAMP','AMPLIO':'FAMP','FRENTE AMPLIO':'FAMP','VERDE':'PASOVE'};
 const MUNI_DAY=new Date('2028-02-20T06:00:00-04:00'),GEN_DAY=new Date('2028-05-21T06:00:00-04:00');
-const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1,esc:1},dip:{n:'Diputados',u:'prov',ys:['2016','2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1,esc:1},dir:{n:'Directores DM',u:'dm',ys:['2016','2020','2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2016','2020','2024'],seat:1}};
+const L={pres:{n:'Presidencial',u:'mun',ys:['2016','2020','2024'],gen:1,vote:1},sen:{n:'Senado',u:'prov',ys:['2016','2020','2024'],gen:1,vote:1},dip:{n:'Diputados',u:'prov',ys:['2016','2020','2024'],gen:1,seat:1},alc:{n:'Alcaldías',u:'mun',ys:['2016','2020','2024'],vote:1},dir:{n:'Directores DM',u:'dm',ys:['2016','2020','2024'],vote:1},reg:{n:'Regidores',u:'mun',ys:['2016','2020','2024'],seat:1}};
 const S={lv:'alc',year:'2028',sel:null,cmp:null,mode:'win',party:'PRM',from:'2024',cby:'lead',ghost:false,ensayo:false,showYear:null};
 let MUN,PRV,DATA,X,CONG,DMSHP={type:'FeatureCollection',features:[]},CIRCG={features:[]},FICHA={},EXTRA_U={},LIVE={alc:{},reg:{},sen:{},dip:{},pres:{},dir:{}};
 try{const s=JSON.parse(localStorage.getItem('rd-wall-live')||'null');if(s)LIVE=Object.assign(LIVE,s)}catch(e){}
@@ -665,6 +665,7 @@ function restOf(lv,id){const cR=(lv==='alc'||lv==='dir'||lv==='pres')?countRec(l
   else{const r=LIVE[lv]&&LIVE[lv][id];if(r){pct=r.pct!=null?r.pct:100;V=(r.lines||[]).reduce((a,l)=>a+l[2],0)||(r.circs||[]).reduce((a,c)=>a+c.agr.reduce((b,x)=>b+x[2],0),0)}}
   if(pct==null)return {rem:1,none:true};const rem=Math.max(0,1-pct/100);return {rem,pct,comp,totc,V,R:pct>0?V*(100-pct)/pct:null}}
 /* ---------- escenario (modo juego) ----------
+   17 dic. 2026: sustituido por el muro de escenarios (escenarios.html). Este código queda apagado: ningún nivel tiene «esc».
    Swing uniforme sobre 2024: cada control suma o resta puntos al bloque que encabeza ese partido en todas las demarcaciones;
    el resto de bloques se ajusta en proporción. Opción: FP y PLD juntos. Hipotético: no es encuesta ni proyección. */
 const ESC_P=['PRM','FP','PLD'],ESC_MAX=15;
@@ -786,7 +787,7 @@ function placeNames(){const t=d3.zoomTransform(svg.node()),on=t.k>=NM_K;gnm.sele
 function nameLines(n){if(n.length<=13)return [n];const w=n.split(' ');let b=null,m=1e9;for(let i=1;i<w.length;i++){if(/^(de|del|la|las|los|el|y)$/i.test(w[i-1]))continue;const a=w.slice(0,i).join(' '),c=w.slice(i).join(' '),x=Math.max(a.length,c.length);if(x<m){m=x;b=[a,c]}}return b||[n]}
 function layNames(){const t=d3.zoomTransform(svg.node());if(!MUN||t.k<NM_K||!NM_MODES.includes(S.mode)||locked(S.lv)){NMS=[];gnm.selectAll('text').remove();return}
   const R=svg.node().getBoundingClientRect(),bx=document.documentElement.classList.contains('bx'),V=bx?[-R.left,-R.top,innerWidth-R.left,innerHeight-R.top]:[0,0,R.width,R.height],fs=bx?24:15,busy=[];
-  for(const e of document.querySelectorAll('#rcard.on,#bx-low,#bx-ind,#bx-nat,#bx-k,#bx-logo,#legend,.fig .mode,.fig .zoom,#pen,#presbar,#svbar,#congbar')){const b=e.getBoundingClientRect(),c=getComputedStyle(e);if(b.width&&b.height&&c.visibility!=='hidden'&&+c.opacity>.05)busy.push([b.left-R.left-6,b.top-R.top-6,b.right-R.left+6,b.bottom-R.top+6])}
+  for(const e of document.querySelectorAll('#rcard.on,#td,#ts.on,#bx-low,#bx-ind,#bx-nat,#bx-k,#bx-logo,#legend,.fig .mode,.fig .zoom,#pen,#presbar,#svbar,#congbar')){const b=e.getBoundingClientRect(),c=getComputedStyle(e);if(b.width&&b.height&&c.visibility!=='hidden'&&+c.opacity>.05)busy.push([b.left-R.left-6,b.top-R.top-6,b.right-R.left+6,e.id==='bx-low'||e.id==='td'?1e5:b.bottom-R.top+6])}
   if(S.lv==='dip')gcirc.selectAll('text').each(function(){const b=this.getBoundingClientRect();if(b.width)busy.push([b.left-R.left,b.top-R.top,b.right-R.left,b.bottom-R.top])});
   const hit=(b)=>b[0]<V[0]+4||b[1]<V[1]+4||b[2]>V[2]-4||b[3]>V[3]-4||busy.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
   const F=(L[S.lv].u==='dm'?gds:gu).selectAll('path.u').nodes().map(n=>{const d=n.__data__,f=L[S.lv].u==='dm'?d:geoOf(d),b=path.bounds(f),x=[t.applyX(b[0][0]),t.applyY(b[0][1]),t.applyX(b[1][0]),t.applyY(b[1][1])];return {n,d,f,x,a:(x[2]-x[0])*(x[3]-x[1]),sel:d.properties.id===S.sel}}).filter(o=>o.x[2]>V[0]&&o.x[0]<V[2]&&o.x[3]>V[1]&&o.x[1]<V[3]&&o.x[2]-o.x[0]>fs*2).sort((a,b)=>b.sel-a.sel||b.a-a.a);
@@ -941,8 +942,14 @@ function status(){const y=S.year,E=$('ev');const gen=L[S.lv].gen,day=gen?GEN_DAY
   E.innerHTML=rep?`<span class="live"></span><b>En vivo · ${L[S.lv].n} 2028</b> · ${rep} de ${ids.length} con resultados`:`<b>${gen?'Elecciones presidenciales y congresuales':'Elecciones municipales'} · ${gen?'21 de mayo':'20 de febrero'} de 2028</b> · ${days(day)>0?`faltan ${days(day)} días`:'sin resultados cargados'}`}
 function lvBar(){$('lv').innerHTML=Object.entries(L).map(([k,v])=>`<button data-l="${k}" aria-pressed="${S.lv===k}" class="${locked(k)?'lock':''}">${v.n}<small>${locked(k)?'🔒 desde el 21 de mayo de 2028':v.gen?'Mayo 2028':'Febrero 2028'}</small></button>`).join('');
   $('lv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const was=S.lv;S.lv=b.dataset.l;if(isSeatLv(S.lv)&&!isSeatLv(was))S.mode=S.mode==='flip'?'sflip':'dots';if(!isSeatLv(S.lv)&&S.mode==='sflip')S.mode='flip';if(!years(S.lv).includes(S.year))S.year='2028';if(locked(S.lv)&&S.year==='2028')S.year=prevYear(S.lv);S.showYear=null;S.sel=null;S.cmp=null;svg.call(zoom.transform,d3.zoomIdentity);all()})}
-function yrBar(){$('yr').innerHTML=years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}"${y==='2028'&&locked(S.lv)?' class="lock" title="Se activa el 21 de mayo de 2028"':''}>${y}${y==='2028'&&locked(S.lv)?' 🔒':''}</button>`).join('');
-  $('yr').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
+/* Muro de escenarios: página aparte, abierta encima para que la pared conserve su estado debajo. */
+function openEsc(lv){if($('escw'))return;const f=document.createElement('iframe'),back=document.activeElement;f.id='escw';f.title='Muro de escenarios';f.allow='clipboard-write';f.src='escenarios.html#'+lv;f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:var(--bg)';
+  const ov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+  const on=e=>{if(e.source!==f.contentWindow)return;if(e.data==='rd-esc:listo'){f.contentWindow.postMessage('rd-esc:tema:'+(document.documentElement.getAttribute('data-theme')||''),'*');f.focus()}
+    if(e.data==='rd-esc:cerrar'){removeEventListener('message',on);f.remove();document.documentElement.style.overflow=ov;back&&back.focus&&back.focus()}};addEventListener('message',on);document.body.append(f)}
+function yrBar(){$('yr').innerHTML=years(S.lv).slice().reverse().map(y=>`<button data-y="${y}" aria-pressed="${S.year===y}"${y==='2028'&&locked(S.lv)?' class="lock" title="Se activa el 21 de mayo de 2028"':''}>${y}${y==='2028'&&locked(S.lv)?' 🔒':''}</button>`).join('')+(['pres','sen','alc'].includes(S.lv)?'<button type="button" data-escw>Escenarios</button>':'');
+  {const b=$('yr').querySelector('[data-escw]');if(b)b.onclick=()=>openEsc(S.lv)}
+  $('yr').querySelectorAll('button[data-y]').forEach(b=>b.onclick=()=>{S.year=b.dataset.y;S.showYear=null;S.cmp=null;all()})}
 const isSeatLv=lv=>lv==='dip'||lv==='reg';
 function modeBar(){const vote=L[S.lv].vote,m=$('mode');[...m.options].forEach(o=>o.hidden=isPart(o.value)?(S.lv==='dir'||fut(S.year)||(o.value==='partc'&&L[S.lv].ys.length<2)):o.value==='dots'?!isSeatLv(S.lv):o.value==='last'?S.lv!=='dip':o.value==='arr'?S.lv!=='sen':o.value==='flip'?isSeatLv(S.lv):o.value==='sflip'?!isSeatLv(S.lv):o.value==='rest'?S.year!=='2028':o.value==='proj'?!projLv():!vote&&o.value!=='win'&&o.value!=='mar');if(S.mode==='dots'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='last'&&S.lv!=='dip')S.mode='win';if(S.mode==='arr'&&S.lv!=='sen')S.mode='win';if(S.mode==='flip'&&isSeatLv(S.lv))S.mode='win';if(S.mode==='sflip'&&!isSeatLv(S.lv))S.mode='win';if(S.mode==='rest'&&S.year!=='2028')S.mode='win';if(S.mode==='proj'&&!projLv())S.mode='win';if(!vote&&(S.mode==='str'||S.mode==='swg'))S.mode='win';if(isPart(S.mode)&&(S.lv==='dir'||fut(S.year)||(S.mode==='partc'&&L[S.lv].ys.length<2)))S.mode=isSeatLv(S.lv)?'dots':'win';m.value=S.mode;
   const ps=new Set();for(const y of L[S.lv].ys)for(const id of allIds()){const r=rec(S.lv,y,id);for(const l of lines(r))ps.add(l.party);if(r&&r.blocs)r.blocs.forEach(b=>ps.add(b[0]))}
@@ -1658,5 +1665,6 @@ html.studio.bx #presbar,html.studio.bx #svbar,html.studio.bx #pcbar{position:fix
 })();
 </script>
 
+<script src="controles.js"></script>
 </body>
 </html>
