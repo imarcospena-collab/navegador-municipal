@@ -436,7 +436,7 @@ html.studio .pen .c{width:48px;min-width:48px;min-height:48px}
       <button class="pvb" id="pvv" aria-pressed="true" title="Panel de votos presidenciales (tecla V)">Votos</button>
       <button class="pvb" id="pvs" aria-pressed="false" title="Seguimiento de la segunda vuelta (tecla 2)">2ª vuelta</button>
       <button class="pvb" id="pvc" aria-pressed="false" title="Marcador del Congreso (tecla C)">Congreso</button>
-      <button class="pvb cgb" id="pvm" aria-pressed="false" title="Marcador del Congreso (tecla M)">Marcador</button>
+      <button class="pvb cgb" id="pvm" aria-pressed="false" title="Marcador del Congreso (tecla G)">Marcador</button>
       <button class="c x" data-c="#ffd400" style="background:#ffd400" aria-pressed="true" aria-label="Amarillo"></button>
       <button class="c x" data-c="#d6127e" style="background:#d6127e" aria-pressed="false" aria-label="Magenta"></button>
       <button class="c x" data-c="#ffffff" style="background:#ffffff" aria-pressed="false" aria-label="Blanco"></button>
@@ -1506,7 +1506,7 @@ function isInc(lv,y,id,n){if(!['alc','dir','sen'].includes(lv))return false;cons
    else h+=`<div class="nt">${fin?'Cómputo al 100%. La JCE declara el resultado oficial.':'Votos contados. Para evitar la segunda vuelta hace falta más de la mitad de los votos válidos.'}${!fin&&!W.PROJ_ON?' Activa «Mostrar tendencias» para ver la estimación.':''}</div>`;
    el.innerHTML=h;requestAnimationFrame(()=>{const pb=$('presbar');el.style.top=(pb&&pb.classList.contains('on')&&pb.offsetHeight)?(pb.offsetTop+pb.offsetHeight+12)+'px':''})}
  {const a=$('pvv'),b=$('pvs');if(a)a.onclick=()=>{PV.v=!PV.v;pvSave();presbar()};if(b)b.onclick=()=>{PV.s=!PV.s;pvSave();presbar()};const c=$('pvc');if(c)c.onclick=()=>{PV.c=!PV.c;pvSave();presbar()};const m=$('pvm');if(m)m.onclick=()=>{PV.m=!PV.m;pvSave();congbar()};
-  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if((e.key==='m'||e.key==='M')&&root.classList.contains('congv')&&root.classList.contains('studio')){PV.m=!PV.m;pvSave();congbar();return}if(!root.classList.contains('pres28'))return;if(e.key==='v'||e.key==='V'){PV.v=!PV.v;pvSave();presbar()}else if(e.key==='2'){PV.s=!PV.s;pvSave();presbar()}else if(e.key==='c'||e.key==='C'){PV.c=!PV.c;pvSave();presbar()}})}
+  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if((e.key==='g'||e.key==='G')&&root.classList.contains('congv')&&root.classList.contains('studio')){PV.m=!PV.m;pvSave();congbar();return}if(!root.classList.contains('pres28'))return;if(e.key==='v'||e.key==='V'){PV.v=!PV.v;pvSave();presbar()}else if(e.key==='2'){PV.s=!PV.s;pvSave();presbar()}else if(e.key==='c'||e.key==='C'){PV.c=!PV.c;pvSave();presbar()}})}
  function congbar(){const el=$('congbar');if(!el)return;const S=W.S,lvOk=(S.lv==='sen'||S.lv==='dip')&&!W.lockY(S.lv)&&S.year!=='Escenario';root.classList.toggle('congv',lvOk);const b=$('pvm');if(b)b.setAttribute('aria-pressed',!!PV.m);const on=root.classList.contains('studio')&&lvOk&&PV.m;let C=on?W.congress(S.year):null,note='';
    if(on&&!C&&S.year==='2028'){C=W.congress(W.prevYear('dip'));note=' · último resultado'}
    el.classList.toggle('on',!!C);if(C)el.innerHTML=W.congHTML(C,note)}

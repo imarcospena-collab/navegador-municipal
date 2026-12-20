@@ -1,5 +1,5 @@
 /* Controles táctiles al aire + «Mis carreras».
-   Al aire: cinco botones grandes junto a la cinta (Elección, Vista, Zona, Carreras, Dibujar). Tecla B: ocultarlos o mostrarlos. Flechas: carrera anterior o siguiente.
+   Al aire: cinco botones grandes junto a la cinta (Elección, Vista, Zona, Carreras, Dibujar). Tecla B: ocultarlos o mostrarlos. Tecla M: solo el mapa; quita todo lo que tapa el mapa; tocar un lugar abre su tarjeta. Flechas: carrera anterior o siguiente.
    Fuera del aire: caja «Mis carreras» en el panel, para preparar la lista antes del programa. Se guarda en este navegador. */
 (()=>{
 const W=window.__wall,$=i=>document.getElementById(i),root=document.documentElement,esc=W.esc,KEY='rd-wall-races';
@@ -28,6 +28,8 @@ html.studio.bx #ts.on{display:block;position:fixed;z-index:72;right:36px;bottom:
 #ts .ls{display:grid;gap:6px;margin-top:12px}#ts .ls button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:60px;padding:6px 16px;font-size:22px}#ts .ls small{font-size:17px;font-weight:500;color:#c9d3dc;text-align:right}
 html.studio.bx.bxleg #legend{display:block!important;position:fixed;left:auto;top:auto;right:704px;bottom:184px;z-index:59}
 html.studio.bx.bxctl .snav .lv button,html.studio.bx.bxctl .snav .yrs button{min-height:52px}
+html.studio.bx.solo :is(#bx-ind,#bx-low,#bx-nat,#bx-logo,#bx-k,#bx-pp,#presbar,#svbar,#pcbar,#senbar,#congbar,#legend,#td,#ts){display:none!important}
+html.studio.bx.solo .fig{width:100vw!important;height:100vh!important}
 #mc{margin-top:18px}#mc li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;align-items:center;border-bottom:1px solid var(--line)}#mc ul{list-style:none;margin:8px 0;padding:0}
 #mc li button{border:0;background:none;color:var(--ink);font:600 17px Barlow Semi Condensed,sans-serif;min-height:48px;cursor:pointer;padding:0}#mc li button:first-child{text-align:left}#mc li button:disabled{opacity:.25}#mc li small{display:block;font-weight:400;color:var(--mute,inherit);opacity:.75}
 #mc .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}`;document.head.append(css);
@@ -71,6 +73,7 @@ function render(){
      (L.length?`<div class="ls">${L.map((x,i)=>`<button type="button" data-i="${i}">${esc(nm(x.id))}<small>${x.s?esc(x.s):LN[x.lv]}</small></button>`).join('')}</div>`:`<p>${tab==='my'?'Tu lista está vacía. Toca una carrera en el mapa y añádela aquí.':['reg','dip'].includes(lv)?'En los niveles con reparto de escaños no hay margen entre dos candidatos. Prueba con alcaldías, distritos o Senado.':'Ninguna en este nivel.'}</p>`)}
   sheet.classList.toggle('on',!!s);if(s!==lastS){const y=sheet.scrollTop;sheet.innerHTML=s;sheet.scrollTop=y;lastS=s}
   box();W.namesSoon()}
+const solo=v=>{if(v){open='';if(root.classList.contains('bxctl'))$('bx-k').click();window.__studio.setDraw(false);shut()}root.classList.toggle('solo',v);render()};
 const shut=()=>{const x=document.querySelector('#rcard.on .rc-x');if(x)x.click()};
 dock.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.pc)document.querySelector(`#pen .c[data-c="${d.pc}"]`).click();
@@ -93,6 +96,8 @@ sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 document.addEventListener('pointerdown',e=>{if(open&&!e.target.closest('#ts,#td')){open='';render()}},true);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey||!onAir())return;
   if(e.key==='b'||e.key==='B'){root.classList.toggle('tdoff');open='';render()}
+  else if(e.key==='m'||e.key==='M')solo(!root.classList.contains('solo'));
+  else if(e.key==='Escape'&&root.classList.contains('solo'))solo(false);
   else if(e.key==='Escape'&&open){open='';render()}
   else if(RUN&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();go(RUN.i+(e.key==='ArrowRight'?1:-1))}});
 
@@ -112,5 +117,5 @@ mc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   else if(a==='see'){const it=MY[i];if(S.lv!==it.lv){const q=document.querySelector(`#lv button[data-l="${it.lv}"]`);if(q)q.click()}W.pick(it.id)}});
 let q=0;const soon=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;render()})}};
 for(const [id,o] of [['pane',{childList:true}],['lv',{childList:true}],['mode',{attributes:true,subtree:true}],['pen',{attributes:true,subtree:true,attributeFilter:['class','aria-pressed']}]])new MutationObserver(soon).observe($(id),o);
-new MutationObserver(()=>{if(!onAir())open='';soon()}).observe(root,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!onAir()){open='';if(root.classList.contains('solo'))root.classList.remove('solo')}soon()}).observe(root,{attributes:true,attributeFilter:['class']});
 })();
