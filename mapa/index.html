@@ -510,13 +510,19 @@ const prevYear=lv=>L[lv].ys[L[lv].ys.length-1];
 const LVID='La Victoria|Santo Domingo',LVDM=222,isNew28=id=>id===LVID;
 const hideLVdm=()=>S.year==='2028'&&NP.mode==='live';
 function ghostRec(lv,id){if(isNew28(id)){if(lv==='alc')return dirRec(LVDM);if(lv==='pres')return X.presLV&&X.presLV[prevYear('pres')]||null;return null}return rec(lv,prevYear(lv),id)}
+/* Senado 2028 en vivo: no hay modelo; la «tendencia» es lo contado. Con «Mostrar tendencias», «Proyectar» se habilita
+   cuando la ventaja supera el umbral calibrado (Reglas.senado). */
+function senMargin(r){const T=r&&tally(r);return T&&T.arr.length>1?(T.arr[0].s-T.arr[1].s)*100:null}
+function senLive(r){if(!r||!PROJ_ON||r.pct==null||r.pct>=100)return r||null;const m=senMargin(r);if(m==null)return r;
+  return {...r,proj:true,has:true,final:false,conf:Reglas.senado(r.pct,m).ok?.99:m<2?.8:.9}}
+const senCalled=(id,r)=>!!r&&(r.pct==null||r.pct>=100||(PROJ_ON&&marksSet().has('sen:'+id)&&Reglas.senado(r.pct,senMargin(r)).ok));
 function rec(lv,y,id){
   if(isNew28(id)&&y!=='2028')return null;
   if(y===ESCY)return L[lv].esc?escRec(lv,id):null;
   if(lv==='dir')return y==='2028'?(PROJ_ON?projRec('dir',dmIdx(id)):countRec('dir',id)):(y==='2024'?dirRec(dmIdx(id)):((DMHIST[y]||{})[dmIdx(id)]||null));
   if(lv==='alc'&&y==='2028'&&NP.D)return PROJ_ON?projRec('alc',NP.alcIdx[id]):countRec('alc',id);
   if(lv==='pres'&&y==='2028'&&NP.D&&NP.D.prs)return PROJ_ON?projRec('prs',NP.prsIdx[id]):countRec('pres',id);
-  if(y==='2028'){if(lv==='dip'){const C=Object.values(LIVE.dip).filter(c=>c.prov===id);return C.length?{circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead})),pct:C[0].pct}:null}return LIVE[lv][id]||null}
+  if(y==='2028'){if(lv==='dip'){const C=Object.values(LIVE.dip).filter(c=>c.prov===id);return C.length?{circs:C.map(c=>({circ:c.id,seats:c.seats,agr:c.agr,lead:c.lead})),pct:C[0].pct}:null}return lv==='sen'?senLive(LIVE.sen[id]):LIVE[lv][id]||null}
   if(lv==='alc')return DATA.alcalde[y]?.[id]||null;
   if(lv==='sen')return DATA.senador[y]?.[id]||null;
   if(lv==='pres')return X.pres[y]?.[id]||null;
@@ -651,11 +657,12 @@ const BASE=()=>{const t=document.documentElement.getAttribute('data-theme');retu
 const REST=r=>d3.interpolateRgb('#fff3b0','#d96a00')(Math.pow(Math.min(r,1),.85));
   /* vista «Proyectados»: qué demarcaciones tienen «Tendencia consolidada» marcada y cuáles ya se podrían proyectar.
      Misma condición que el botón «Proyectar» de la tarjeta: con datos y (100% contado, o ≥25% con confianza ≥0.97). */
-  const projLv=()=>S.year==='2028'&&(S.lv==='alc'||S.lv==='dir'||(S.lv==='pres'&&!!(NP.D&&NP.D.prs)));
+  const projLv=()=>S.year==='2028'&&(S.lv==='alc'||S.lv==='dir'||S.lv==='sen'||(S.lv==='pres'&&!!(NP.D&&NP.D.prs)));
   const PJ_C={rev:'#c0392b',ready:'#f2b705'};
   function marksSet(){const W=window.__wall;return (W&&W.MARKS)||new Set()}
   function projState(lv,id){const mk=marksSet().has(lv+':'+id);let r=null;
     if(NP.D){if(lv==='alc')r=projRec('alc',NP.alcIdx[id]);else if(lv==='dir')r=projRec('dir',dmIdx(id));else if(lv==='pres'&&NP.D.prs)r=projRec('prs',NP.prsIdx[id])}
+    if(lv==='sen')r=rec('sen','2028',id);
     const ok=!!(r&&r.has&&(r.final||(r.conf>=.97&&r.pct>=25))),t=r?tally(r):null,lead=t&&t.arr.length?t.arr[0].lead:null;
     return {c:mk?(ok?'on':'rev'):(ok?'ready':'no'),lead,pct:r?r.pct:null}}
 /* lo que falta por contar en una demarcación en 2028: fracción de colegios y votos estimados */
@@ -1025,7 +1032,7 @@ function chamberState(lv,y){if(y!=='2028'&&!L[lv].ys.includes(y))return null;if(
   const N=chN(lv,y),t=chamber(lv,y),parts=Object.entries(t).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),A=parts.reduce((a,p)=>a+p[1],0);if(!A)return null;
   const maj=Math.floor(N/2)+1,two=Math.ceil(N*2/3),block=N-two+1,[lf,ln]=parts[0],cat=n=>n>=two?'dos':n>=maj?'may':'sin',st=cat(ln);let firm=true;
   if(y==='2028'){const dec={};let dN=0;
-    if(lv==='sen'){for(const id of PRV.features.map(f=>f.properties.id)){const r=rec('sen',y,id),T=tally(r);if(T&&T.win&&r.pct>=100){dec[T.win.lead]=(dec[T.win.lead]||0)+1;dN++}}}
+    if(lv==='sen'){for(const id of PRV.features.map(f=>f.properties.id)){const r=rec('sen',y,id),T=tally(r);if(T&&T.win&&senCalled(id,r)){dec[T.win.lead]=(dec[T.win.lead]||0)+1;dN++}}}
     else for(const c of Object.values(LIVE.dip)){if(c.pct>=100){const d=dh(c.agr,c.seats);for(const k in d.seats)if(d.seats[k]){dec[k]=(dec[k]||0)+d.seats[k];dN+=d.seats[k]}}}
     const und=Math.max(0,N-dN),lo=dec[lf]||0;firm=cat(lo)===st&&cat(lo+und)===st;if(firm&&st==='sin')firm=parts.every(([k])=>(dec[k]||0)+und<maj)}
   return {lv,y,N,parts,lf,ln,maj,two,block,st,opp:A-ln,un:Math.max(0,N-A),firm}}
@@ -1276,7 +1283,7 @@ $('ensayo').onchange=e=>{S.ensayo=e.target.checked;all()};
 $('umbral').value=String(UMB);if($('umbral').value!==String(UMB)){UMB=0;$('umbral').value='0'}
 $('umbral').onchange=e=>{UMB=+e.target.value;try{localStorage.setItem('rd-wall-umbral',String(UMB))}catch(_){}all();window.__wall&&window.__wall.onUpdate&&window.__wall.onUpdate()};
 
-window.__wall={namesSoon,lines,restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,winnerName:(lv,y,id)=>winnerName(lv,y,id),candName:(lv,y,id,k)=>candName(lv,y,id,k),congress:y=>congress(y),congHTML:(C,n)=>congHTML(C,n),prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
+window.__wall={senCalled,namesSoon,lines,restOf,parseBol,pdfPagesText,NP,npModel,status,recolor,pane,allIds,tally,rec,chamber,dh,get CONG(){return CONG},L,S,locked,lockY,nameOf,prevYear,colOf,swBg,esc,draw:()=>draw(),isNew28,winnerName:(lv,y,id)=>winnerName(lv,y,id),candName:(lv,y,id,k)=>candName(lv,y,id,k),congress:y=>congress(y),congHTML:(C,n)=>congHTML(C,n),prevOf:(lv,y)=>prevOf(lv,y),escNL:x=>escNL(x),seatFlipOf:(lv,y,id)=>seatFlipOf(lv,y,id),ghostRec:(lv,id)=>ghostRec(lv,id),ficha:id=>FICHA[id],countRec:(lv,id)=>countRec(lv,id),presNat:()=>presNat(),candOf:(p,y)=>candOf(p,y),setCands:t=>{CAND28={};String(t).split(/[,;\n]/).forEach(s=>{const m=s.split('=');if(m.length===2&&m[0].trim()&&m[1].trim())CAND28[m[0].trim().toUpperCase()]=m[1].trim()});try{localStorage.setItem('rd-wall-cands',JSON.stringify(CAND28))}catch(e){}},get CAND28(){return CAND28},get PROJ_ON(){return PROJ_ON},setProj:v=>{PROJ_ON=!!v;try{localStorage.setItem('rd-wall-proj',v?'1':'0')}catch(e){}recolor();pane()},pick:id=>pick(id),MUN:()=>MUN,PRVIDS:()=>PRV.features.map(f=>f.properties.id),focusRight:id=>focusRight(id),onUpdate:null};
 /* ---------- load ---------- */
 Promise.all(['municipios.geojson','provincias.geojson','resultados.json','extra.json','congreso.json','fichas.json','dms.geojson','circs.geojson'].map(f=>fetch(f).then(r=>r.json()).catch(()=>null))).then(([m,p,j,x,c,fi,ds,cg])=>{FICHA=fi;DMSHP=ds;CIRCG=cg||{features:[]};for(const f of DMSHP.features)f.dm=1;
   MUN=m;PRV=p;for(const f of PRV.features)f.properties.prov='';X=x;CONG=c;EXTRA_U=Object.fromEntries(Object.entries(j.extra).filter(([k])=>!MUN.features.some(f=>f.properties.id===k)));if(X.presLV)for(const y in X.presLV)X.presLV[y].lines=X.presLV[y].lines.map(([party,bloc,votes])=>({party,bloc,votes}));DATA={alcalde:{},senador:{}};
@@ -1450,7 +1457,7 @@ function isInc(lv,y,id,n){if(!['alc','dir','sen'].includes(lv))return false;cons
    let pjH='';if(pT&&pT.arr.length){const a=pT.arr[0],b=pT.arr[1],key=lv+':'+id,mk=MARKS.has(key),ok=r.has&&(r.final||(r.conf>=.97&&r.pct>=25));
      const fin=r.final||pct>=100;
      pjH=fin?'':mk?`<span class="rc-pj"><span class="ok">✓ Proyectado</span><button class="rc-unmk" title="Quitar la proyección">Deshacer</button></span>`
-       :`<span class="rc-pj"><button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':'Disponible con 25% contado y tendencia clara'}">Proyectar</button></span>`}
+       :`<span class="rc-pj"><button class="rc-mk" ${ok?'':'disabled'} title="${ok?'Mostrar «Tendencia consolidada» en pantalla':lv==='sen'?`Disponible con 25% contado y ventaja suficiente${Reglas.senado(pct,0).umbral?` (${Reglas.senado(pct,0).umbral} pts con este conteo)`:''}`:'Disponible con 25% contado y tendencia clara'}">Proyectar</button></span>`}
    if(t&&y0==='2028'&&!wait)h+=`<div class="rc-foot">Votos: boletines de la JCE${pT?' · Tendencias: análisis propio, no oficial':''}</div>`;
    const opts=options(lv,y,id).filter(o=>!cs.some(w=>w.lv===o.lv&&w.y===o.y)&&(!circSel||o.lv===lv));
    const cmpOn=t&&opts.length&&nc<3;if(cmpOn||pjH)h+=`<div class="rc-add">${cmpOn?`<span>Comparar con</span>${opts.slice(0,4).map(o=>`<button data-lv="${o.lv}" data-y="${o.y}">+ ${o.y}${o.lv!==lv?' '+SHORT[o.lv]:''}</button>`).join('')}`:''}${pjH}</div>`;
@@ -1474,7 +1481,7 @@ function isInc(lv,y,id,n){if(!['alc','dir','sen'].includes(lv))return false;cons
  const snav=$('snav'),lvEl=$('lv'),yrEl=$('yr'),rail=document.querySelector('.rail'),paneEl=$('pane');
  function placeNav(){const s=root.classList.contains('studio');if(s&&lvEl.parentNode!==snav){snav.append(lvEl,yrEl)}else if(!s&&lvEl.parentNode===snav){rail.insertBefore(lvEl,paneEl);rail.insertBefore(yrEl,paneEl)}}
  function senbar(){const el=$('senbar');if(!el)return;const S=W.S,on=root.classList.contains('studio')&&S.lv==='sen';el.classList.toggle('on',on);if(!on)return;
-   let y=S.year,c={},n=0;let pend=0;const count=yy=>{c={};n=0;pend=0;for(const id of W.allIds()){const r=W.rec('sen',yy,id),t=W.tally(r);if(t&&t.win){n++;if(yy==='2028'&&!(r.pct>=100)){pend++;continue}c[t.win.lead]=(c[t.win.lead]||0)+1}}};count(y);let note='';
+   let y=S.year,c={},n=0;let pend=0;const count=yy=>{c={};n=0;pend=0;for(const id of W.allIds()){const r=W.rec('sen',yy,id),t=W.tally(r);if(t&&t.win){n++;if(yy==='2028'&&!W.senCalled(id,r)){pend++;continue}c[t.win.lead]=(c[t.win.lead]||0)+1}}};count(y);let note='';
    if(!n&&y==='2028'){y=W.prevYear('sen');count(y);note=' · último resultado'}
    const ps=Object.entries(c).sort((a,b)=>b[1]-a[1]),cells=[];for(const [p,k] of ps)for(let i=0;i<k;i++)cells.push(p);for(let i=0;i<pend;i++)cells.push('·');while(cells.length<32)cells.push(null);
    const x=i=>i*17-1.5;
@@ -1608,7 +1615,8 @@ html.studio.bx #presbar,html.studio.bx #svbar,html.studio.bx #pcbar{position:fix
    label();if(!on)return;
    const y=S.year,live=y==='2028',E=evInfo();if(live&&S.lv==='pres'){try{const P0=window.__wall.presNat();if(P0)E.pc=P0.pct}catch(e){}}const pc=live?(E.pc??0):100;
    const ind=$('bx-ind');ind.querySelector('.t').textContent=`${NAME[S.lv]} ${y} · ${live?(E.ens?'Ensayo':'En vivo'):'Resultado final'}`;
-   ind.querySelector('.b i').style.width=Math.min(100,pc)+'%';ind.querySelector('.p').textContent=live?`${(E.pc??0).toFixed(1)}% de colegios`:'Resultados oficiales de la JCE';
+   /* Senado, Diputados y Regidores no traen % nacional de colegios: se muestra cuántas demarcaciones tienen datos. */
+   const byU=live&&E.pc==null&&E.cd;ind.querySelector('.b i').style.width=Math.min(100,byU?100*E.cd[0]/E.cd[1]:pc)+'%';ind.querySelector('.p').textContent=live?(byU?`${E.cd[0]} de ${E.cd[1]} con datos`:`${(E.pc??0).toFixed(1)}% de colegios`):'Resultados oficiales de la JCE';
    const bl=$('blogo'),xl=$('bx-logo');if(bl&&!bl.hidden&&bl.src){if(xl.src!==bl.src)xl.src=bl.src;xl.hidden=false}else xl.hidden=true;
    {const cg=$('congbar');root.classList.toggle('bxcong',!!(cg&&cg.classList.contains('on')&&root.classList.contains('congv')))}
    const c=$('rcard'),seat=SEAT.includes(S.lv);root.classList.remove('bxhideseat');if(S.lv!=='pres'||!live)root.classList.remove('bxpreslive');

@@ -148,5 +148,14 @@ for (const T of [47, 48, 49, 49.5, 50.5, 51, 52, 53]) for (const set of ['P24', 
 ok(malSV / nSV < 0.01, `segunda vuelta: etiqueta clara equivocada < 1% (${(malSV / nSV * 100).toFixed(2)}%)`);
 ok(vaivenes / nSV < 0.01, `segunda vuelta: etiqueta clara que luego cambia < 1% (${(vaivenes / nSV * 100).toFixed(2)}%)`);
 
+// Senado: ventaja mínima para «Proyectar»
+{ const s = R.senado;
+  ok(!s(24.9, 40).ok, 'senado: nunca antes del 25%');
+  ok(s(30, 7).ok && !s(30, 6.9).ok, 'senado: 7 pts entre 25% y 40%');
+  ok(s(55, 3.5).ok && !s(55, 3.4).ok, 'senado: 3.5 pts entre 50% y 60%');
+  ok(s(80, 1.5).ok && !s(80, 1.4).ok, 'senado: 1.5 pts desde el 75%');
+  ok(s(100, 0).ok, 'senado: al 100% siempre');
+  ok(R.SEN.every((x, i, a) => !i || (x[0] > a[i - 1][0] && x[1] < a[i - 1][1])), 'senado: umbrales bajan a medida que se cuenta'); }
+
 console.log(fallos ? `\n${fallos} de ${pruebas} pruebas fallaron` : `\nTodas las pruebas pasaron (${pruebas})`);
 process.exit(fallos ? 1 : 0);

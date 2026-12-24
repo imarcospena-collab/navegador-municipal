@@ -90,6 +90,19 @@
     return out;
   }
 
-  const api = { NATBIAS, MIN_PCT, SV_MIN_PCT, SV_IN, SV_OUT, TEND_K, TEND_KEEP, VAL_COL, TAM, rango, corregir, tamBanda, fueraDePatron, tendencia, segundaVuelta, evaluar };
+  /* Senado (y cualquier carrera de una provincia): ventaja mínima, en puntos, para poder «Proyectar» según el % de colegios
+     contados. Calibrada el 24 dic. 2026 con el orden real de llegada de 2024 (presidencial de mayo y alcaldías de febrero,
+     colegio a colegio, sumados por provincia), desplazando el voto para crear carreras de −15 a +15 puntos al final.
+     Con estas ventajas el líder mostrado perdió en menos del 0.6% de las repeticiones (órdenes al azar: menos del 0.1%).
+     Por debajo del 25% contado no se proyecta: el orden de llegada sesga el primer tramo. */
+  const SEN = [[25, 7], [40, 5], [50, 3.5], [60, 2], [75, 1.5]];
+  function senado(pct, margen) {
+    if (pct == null || margen == null) return { ok: false, umbral: null };
+    if (pct >= 100) return { ok: true, umbral: 0 };
+    let u = null; for (const [p, m] of SEN) if (pct >= p) u = m;
+    return { ok: u != null && margen >= u, umbral: u };
+  }
+
+  const api = { SEN, senado, NATBIAS, MIN_PCT, SV_MIN_PCT, SV_IN, SV_OUT, TEND_K, TEND_KEEP, VAL_COL, TAM, rango, corregir, tamBanda, fueraDePatron, tendencia, segundaVuelta, evaluar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Reglas = api;
 })(typeof window !== 'undefined' ? window : globalThis);
